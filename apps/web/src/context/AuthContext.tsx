@@ -26,6 +26,7 @@ export interface RegisterPayload {
   fullName: string;
   clubName: string;
   preferredLocale?: "en" | "fr" | "ar";
+  planCode?: "SCOUT" | "AGENT" | "CLUB_STARTER" | "CLUB_PRO";
 }
 
 interface AuthApiResponse {

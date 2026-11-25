@@ -131,6 +131,13 @@ export function PreLoginLanding() {
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/pricing"
+              className="hidden text-xs font-medium text-[#94A3B8] transition-colors hover:text-[#F1F5F9] sm:inline-block"
+            >
+              {t("nav.pricing")}
+            </Link>
+
             <nav
               aria-label={t("nav.languageAria")}
               className="flex items-center rounded border border-[#1E293B] bg-[#111927] p-0.5"
@@ -676,6 +683,12 @@ export function PreLoginLanding() {
           </div>
 
           <div className="flex flex-wrap items-center gap-4 text-xs">
+            <Link
+              href="/pricing"
+              className="text-[#94A3B8] transition-colors hover:text-[#F1F5F9]"
+            >
+              {t("footer.pricing")}
+            </Link>
             <Link
               href="/login"
               className="text-[#94A3B8] transition-colors hover:text-[#F1F5F9]"

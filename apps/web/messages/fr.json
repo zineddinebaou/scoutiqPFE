@@ -69,6 +69,7 @@
       "pipeline": "Pipeline",
       "assistant": "Assistant IA",
       "notifications": "Notifications",
+      "billing": "Abonnement & Facturation",
       "settings": "Paramètres"
     },
     "badges": {
@@ -109,7 +110,8 @@
       "fullNamePlaceholder": "Karim Benali",
       "clubName": "Nom du club / espace",
       "clubNamePlaceholder": "CR Belouizdad Recrutement",
-      "preferredLocale": "Langue préférée"
+      "preferredLocale": "Langue préférée",
+      "plan": "Forfait annuel"
     },
     "errors": {
       "invalidEmail": "Veuillez saisir une adresse e-mail valide.",
@@ -735,6 +737,7 @@
   },
   "Landing": {
     "nav": {
+      "pricing": "Tarifs",
       "signIn": "Se connecter",
       "createWorkspace": "Créer un espace club",
       "languageAria": "Changer de langue"
@@ -836,8 +839,130 @@
     },
     "footer": {
       "tagline": "Plateforme SaaS d'intelligence de recrutement football",
+      "pricing": "Tarifs",
       "signIn": "Se connecter",
       "createWorkspace": "Créer un espace club"
+    }
+  },
+  "Pricing": {
+    "nav": {
+      "home": "Accueil",
+      "signIn": "Se connecter",
+      "createWorkspace": "Créer un espace club",
+      "dashboard": "Retour à l'espace"
+    },
+    "hero": {
+      "badge": "ABONNEMENTS ANNUELS UNIQUEMENT",
+      "title": "Tarification annuelle transparente pour les cellules de recrutement",
+      "subtitle": "Chaque espace ScoutIQ fonctionne sur abonnement annuel en EUR avec des quotas appliqués côté serveur—sans offre gratuite ni essai non vérifié.",
+      "annualOnlyNotice": "Facturation annuelle en EUR · Sans offre gratuite · Isolation stricte par club"
+    },
+    "cards": {
+      "customPrice": "Sur devis",
+      "perYear": "/ an",
+      "annualBillingTag": "Facturation annuelle",
+      "enterpriseBillingTag": "Contrat annuel sur mesure",
+      "recommendedTag": "LE PLUS CHOISI",
+      "selectPlan": "Choisir {plan}",
+      "managePlan": "Gérer dans Facturation",
+      "highlights": {
+        "aiRequests": "{limit} requêtes IA / mois",
+        "aiUnlimited": "Requêtes IA illimitées / mois",
+        "reports": "{limit} rapports de scouting / an",
+        "reportsUnlimited": "Rapports de scouting illimités / an",
+        "members": "Jusqu'à {limit} membres d'équipe",
+        "membersSingle": "1 membre d'espace",
+        "membersUnlimited": "Membres illimités",
+        "shortlists": "Jusqu'à {limit} shortlists",
+        "shortlistsUnlimited": "Shortlists illimitées"
+      }
+    },
+    "matrix": {
+      "title": "Matrice comparative des fonctionnalités & quotas",
+      "subtitle": "Générée dynamiquement depuis la configuration active des plans ScoutIQ",
+      "capabilityCol": "Fonctionnalité / Quota",
+      "unlimited": "Illimité",
+      "included": "Inclus",
+      "notIncluded": "Non inclus",
+      "rows": {
+        "annualPrice": "Tarif annuel (EUR)",
+        "maxMembers": "Membres de l'espace",
+        "maxShortlists": "Shortlists actives",
+        "maxShortlistPlayers": "Plafond de joueurs en shortlist",
+        "maxPipelineEntries": "Plafond du pipeline",
+        "maxReportsPerYear": "Rapports annuels (YYYY)",
+        "maxAiRequestsPerMonth": "Requêtes IA mensuelles (YYYY-MM)",
+        "maxExportsPerYear": "Exports annuels (YYYY)",
+        "maxComparePlayers": "Joueurs max. en comparaison",
+        "csvImport": "Importateur CSV / JSON",
+        "aiAssistant": "Assistant IA ancré sur données",
+        "pipelineKanban": "Pipeline Kanban en 8 étapes",
+        "prioritySupport": "Support prioritaire",
+        "customIntegrations": "Intégrations API & données sur mesure"
+      }
+    },
+    "loading": "Chargement des forfaits annuels...",
+    "errorTitle": "Impossible de charger les tarifs",
+    "retry": "Réessayer"
+  },
+  "Billing": {
+    "title": "Abonnement & Facturation",
+    "subtitle": "Suivez votre abonnement annuel, la consommation en temps réel et les changements de forfait",
+    "loading": "Chargement de l'abonnement et de la consommation...",
+    "errorTitle": "Impossible de charger les informations de facturation",
+    "retry": "Réessayer",
+    "currentPlanTitle": "Abonnement actif du club",
+    "planCodeLabel": "Forfait",
+    "statusLabel": "Statut",
+    "priceLabel": "Tarif annuel",
+    "customPrice": "Sur devis",
+    "perYear": "EUR / an",
+    "startDateLabel": "Date de début",
+    "renewalDateLabel": "Prochain renouvellement",
+    "paymentStatusLabel": "Statut du paiement",
+    "statuses": {
+      "PENDING": "En attente",
+      "ACTIVE": "Actif",
+      "PAST_DUE": "Impayé",
+      "SUSPENDED": "Suspendu",
+      "CANCELLED": "Annulé",
+      "EXPIRED": "Expiré"
+    },
+    "usageSectionTitle": "Quotas & consommation en direct",
+    "usageSectionSubtitle": "Capacités appliquées côté serveur et cycles de réinitialisation UTC",
+    "unlimited": "Illimité",
+    "usedOfLimit": "{used} / {limit}",
+    "usedUnlimited": "{used} utilisé(s) (Illimité)",
+    "resetsOn": "Réinitialisation le {date}",
+    "staticCapacity": "Capacité active de l'espace",
+    "metrics": {
+      "aiRequests": "Requêtes IA mensuelles",
+      "scoutingReports": "Rapports annuels",
+      "shortlists": "Shortlists actives",
+      "shortlistPlayers": "Joueurs en shortlist",
+      "members": "Membres de l'espace"
+    },
+    "upgradeSectionTitle": "Changer ou mettre à niveau le forfait annuel",
+    "upgradeSectionSubtitle": "Activez un forfait supérieur pour ajuster immédiatement les quotas de votre club",
+    "adminOnlyNotice": "Seuls les Administrateurs du club peuvent modifier l'abonnement. Votre rôle ({role}) dispose d'un accès en lecture seule.",
+    "currentPlanButton": "Forfait actuel",
+    "switchToPlan": "Activer {plan}",
+    "switching": "Activation...",
+    "subscribeSuccess": "Abonnement mis à jour vers {plan} (actif pour 12 mois).",
+    "subscribeError": "Impossible de mettre à jour l'abonnement.",
+    "comparePlansLink": "Voir le comparatif complet",
+    "limitBanner": {
+      "title": "Quota d'abonnement atteint",
+      "description": "La limite de votre forfait pour {metric} ({currentUsage}/{limit}) est atteinte.",
+      "resetsAt": "Réinitialisation prévue le {date}.",
+      "upgradeButton": "Mettre à niveau l'abonnement",
+      "metricLabels": {
+        "AI_REQUEST": "Requêtes IA mensuelles",
+        "SCOUTING_REPORT": "Rapports annuels",
+        "SHORTLISTS": "Shortlists actives",
+        "SHORTLIST_PLAYERS": "Joueurs en shortlist",
+        "WORKSPACE_MEMBERS": "Membres de l'espace"
+      }
     }
   }
 }

@@ -69,6 +69,7 @@
       "pipeline": "Pipeline",
       "assistant": "AI Assistant",
       "notifications": "Notifications",
+      "billing": "Subscription & Billing",
       "settings": "Settings"
     },
     "badges": {
@@ -109,7 +110,8 @@
       "fullNamePlaceholder": "Karim Benali",
       "clubName": "Club / Workspace Name",
       "clubNamePlaceholder": "CR Belouizdad Scouting",
-      "preferredLocale": "Preferred Language"
+      "preferredLocale": "Preferred Language",
+      "plan": "Annual Subscription Plan"
     },
     "errors": {
       "invalidEmail": "Please enter a valid email address.",
@@ -735,6 +737,7 @@
   },
   "Landing": {
     "nav": {
+      "pricing": "Pricing",
       "signIn": "Sign In",
       "createWorkspace": "Create Club Workspace",
       "languageAria": "Switch language"
@@ -836,8 +839,130 @@
     },
     "footer": {
       "tagline": "Multi-Tenant Football Recruitment Intelligence",
+      "pricing": "Pricing",
       "signIn": "Sign In",
       "createWorkspace": "Create Club Workspace"
+    }
+  },
+  "Pricing": {
+    "nav": {
+      "home": "Home",
+      "signIn": "Sign In",
+      "createWorkspace": "Create Club Workspace",
+      "dashboard": "Back to Workspace"
+    },
+    "hero": {
+      "badge": "ANNUAL SUBSCRIPTIONS ONLY",
+      "title": "Transparent Annual Pricing for Football Recruitment Teams",
+      "subtitle": "Every ScoutIQ workspace operates on an annual EUR subscription with backend-enforced quotas—zero free plans or unverified trials.",
+      "annualOnlyNotice": "Annual billing in EUR · No free plan or trial · Strict club isolation"
+    },
+    "cards": {
+      "customPrice": "Custom",
+      "perYear": "/ year",
+      "annualBillingTag": "Billed annually",
+      "enterpriseBillingTag": "Custom annual agreement",
+      "recommendedTag": "MOST POPULAR",
+      "selectPlan": "Select {plan}",
+      "managePlan": "Manage in Billing",
+      "highlights": {
+        "aiRequests": "{limit} AI requests / month",
+        "aiUnlimited": "Unlimited AI requests / month",
+        "reports": "{limit} scouting reports / year",
+        "reportsUnlimited": "Unlimited scouting reports / year",
+        "members": "Up to {limit} workspace members",
+        "membersSingle": "1 workspace member",
+        "membersUnlimited": "Unlimited workspace members",
+        "shortlists": "Up to {limit} club shortlists",
+        "shortlistsUnlimited": "Unlimited club shortlists"
+      }
+    },
+    "matrix": {
+      "title": "Feature & Limit Comparison Matrix",
+      "subtitle": "Dynamically generated from active ScoutIQ plan definitions",
+      "capabilityCol": "Capability / Quota",
+      "unlimited": "Unlimited",
+      "included": "Included",
+      "notIncluded": "Not included",
+      "rows": {
+        "annualPrice": "Annual Price (EUR)",
+        "maxMembers": "Workspace Members",
+        "maxShortlists": "Active Shortlists",
+        "maxShortlistPlayers": "Saved Shortlist Players Cap",
+        "maxPipelineEntries": "Pipeline Targets Cap",
+        "maxReportsPerYear": "Annual Scouting Reports (YYYY)",
+        "maxAiRequestsPerMonth": "Monthly AI Requests (YYYY-MM)",
+        "maxExportsPerYear": "Annual Data Exports (YYYY)",
+        "maxComparePlayers": "Max Players in Comparison",
+        "csvImport": "CSV / JSON Telemetry Importer",
+        "aiAssistant": "Data-Grounded AI Assistant",
+        "pipelineKanban": "8-Stage Recruitment Kanban",
+        "prioritySupport": "Priority Support",
+        "customIntegrations": "Custom Data & API Integrations"
+      }
+    },
+    "loading": "Loading annual subscription plans...",
+    "errorTitle": "Unable to load subscription plans",
+    "retry": "Retry"
+  },
+  "Billing": {
+    "title": "Subscription & Billing",
+    "subtitle": "Monitor your club workspace's annual subscription, live quota consumption, and plan upgrades",
+    "loading": "Loading workspace subscription and usage...",
+    "errorTitle": "Unable to load workspace billing details",
+    "retry": "Retry",
+    "currentPlanTitle": "Active Club Subscription",
+    "planCodeLabel": "Plan Tier",
+    "statusLabel": "Status",
+    "priceLabel": "Annual Rate",
+    "customPrice": "Custom",
+    "perYear": "EUR / year",
+    "startDateLabel": "Start Date",
+    "renewalDateLabel": "Next Renewal",
+    "paymentStatusLabel": "Payment Status",
+    "statuses": {
+      "PENDING": "Pending",
+      "ACTIVE": "Active",
+      "PAST_DUE": "Past Due",
+      "SUSPENDED": "Suspended",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired"
+    },
+    "usageSectionTitle": "Live Quota & Usage Metering",
+    "usageSectionSubtitle": "Backend-enforced workspace capacities and UTC reset cycles",
+    "unlimited": "Unlimited",
+    "usedOfLimit": "{used} / {limit}",
+    "usedUnlimited": "{used} used (Unlimited)",
+    "resetsOn": "Resets on {date}",
+    "staticCapacity": "Active workspace capacity",
+    "metrics": {
+      "aiRequests": "Monthly AI Requests",
+      "scoutingReports": "Annual Scouting Reports",
+      "shortlists": "Active Shortlists",
+      "shortlistPlayers": "Saved Shortlist Players",
+      "members": "Workspace Members"
+    },
+    "upgradeSectionTitle": "Switch or Upgrade Annual Plan",
+    "upgradeSectionSubtitle": "Activate a different annual plan tier to update your club's quotas immediately",
+    "adminOnlyNotice": "Only Club Admin users can activate or switch plans. Your current role ({role}) has read-only billing access.",
+    "currentPlanButton": "Current Plan",
+    "switchToPlan": "Activate {plan}",
+    "switching": "Activating...",
+    "subscribeSuccess": "Workspace subscription updated to {plan} (Active for 12 months).",
+    "subscribeError": "Unable to update workspace subscription.",
+    "comparePlansLink": "View Full Plan Comparison",
+    "limitBanner": {
+      "title": "Subscription Limit Reached",
+      "description": "Your plan quota for {metric} ({currentUsage}/{limit}) has been reached.",
+      "resetsAt": "Quota resets on {date}.",
+      "upgradeButton": "Upgrade Subscription",
+      "metricLabels": {
+        "AI_REQUEST": "Monthly AI Requests",
+        "SCOUTING_REPORT": "Annual Scouting Reports",
+        "SHORTLISTS": "Active Shortlists",
+        "SHORTLIST_PLAYERS": "Saved Shortlist Players",
+        "WORKSPACE_MEMBERS": "Workspace Members"
+      }
     }
   }
 }

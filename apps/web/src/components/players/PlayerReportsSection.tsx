@@ -9,6 +9,7 @@ import {
   FilePlus2,
   UserCheck,
 } from "lucide-react";
+import { SubscriptionLimitBanner } from "@/components/billing/SubscriptionLimitBanner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,11 +23,13 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { apiClient } from "@/lib/api-client";
+import { extractSubscriptionLimitError } from "@/lib/billing-errors";
 import {
   getRatingBadgeClass,
   getRecommendationBadgeClass,
 } from "@/lib/player-metrics";
 import { cn } from "@/lib/utils";
+import type { SubscriptionLimitErrorPayload } from "@/types/billing";
 import type {
   CreateScoutingReportPayload,
   PlayerScoutingReport,
@@ -74,6 +77,8 @@ export function PlayerReportsSection({
   const [overallAssessment, setOverallAssessment] = React.useState("");
 
   const [submitting, setSubmitting] = React.useState(false);
+  const [limitError, setLimitError] =
+    React.useState<SubscriptionLimitErrorPayload | null>(null);
   const [formFeedback, setFormFeedback] = React.useState<{
     type: "success" | "error";
     text: string;
@@ -127,6 +132,7 @@ export function PlayerReportsSection({
     };
 
     setSubmitting(true);
+    setLimitError(null);
     try {
       const created = await apiClient.post<PlayerScoutingReport>(
         "/scouting/reports",
@@ -142,6 +148,11 @@ export function PlayerReportsSection({
         text: t("reportCreated"),
       });
     } catch (err: unknown) {
+      const limitPayload = extractSubscriptionLimitError(err);
+      if (limitPayload) {
+        setLimitError(limitPayload);
+        return;
+      }
       setFormFeedback({
         type: "error",
         text: err instanceof Error ? err.message : t("reportError"),
@@ -505,6 +516,13 @@ export function PlayerReportsSection({
               className="border-border bg-secondary text-xs text-foreground"
             />
           </div>
+
+          {limitError && (
+            <SubscriptionLimitBanner
+              limitError={limitError}
+              onDismiss={() => setLimitError(null)}
+            />
+          )}
 
           {formFeedback && (
             <div

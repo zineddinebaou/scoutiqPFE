@@ -13,6 +13,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { SubscriptionLimitBanner } from "@/components/billing/SubscriptionLimitBanner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,8 +37,10 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
 import { apiClient, ApiError } from "@/lib/api-client";
+import { extractSubscriptionLimitError } from "@/lib/billing-errors";
 import { getPeerGroup, getRatingBadgeClass } from "@/lib/player-metrics";
 import { cn } from "@/lib/utils";
+import type { SubscriptionLimitErrorPayload } from "@/types/billing";
 import type {
   PlayerProfile,
   PlayerSeasonStatDetail,
@@ -95,6 +98,8 @@ export function PlayerProfileHeader({
     type: "success" | "error";
     text: string;
   } | null>(null);
+  const [limitError, setLimitError] =
+    React.useState<SubscriptionLimitErrorPayload | null>(null);
 
   const rating = activeStat?.scoutIqRating ?? player.latestStat?.scoutIqRating ?? null;
   const minutesPlayed =
@@ -144,6 +149,12 @@ export function PlayerProfileHeader({
         text: t("pipelineSuccess", { name: player.fullName }),
       });
     } catch (err: unknown) {
+      const limitPayload = extractSubscriptionLimitError(err);
+      if (limitPayload) {
+        setShortlistDialogOpen(false);
+        setLimitError(limitPayload);
+        return;
+      }
       if (err instanceof ApiError && err.status === 409) {
         setAddedToPipeline(true);
         setFeedback({
@@ -187,6 +198,12 @@ export function PlayerProfileHeader({
         }),
       });
     } catch (err: unknown) {
+      const limitPayload = extractSubscriptionLimitError(err);
+      if (limitPayload) {
+        setShortlistDialogOpen(false);
+        setLimitError(limitPayload);
+        return;
+      }
       if (err instanceof ApiError && err.status === 409) {
         setShortlistDialogOpen(false);
         setFeedback({
@@ -566,6 +583,15 @@ export function PlayerProfileHeader({
             </div>
           </div>
         </div>
+
+        {limitError && (
+          <div className="mt-4">
+            <SubscriptionLimitBanner
+              limitError={limitError}
+              onDismiss={() => setLimitError(null)}
+            />
+          </div>
+        )}
 
         {feedback && (
           <div

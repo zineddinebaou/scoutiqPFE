@@ -18,6 +18,13 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useAuth } from "@/context/AuthContext";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { isRtlLocale, routing, type AppLocale } from "@/i18n/routing";
@@ -25,6 +32,28 @@ import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 
 type AuthMode = "login" | "register";
+type SelfServePlanCode = "SCOUT" | "AGENT" | "CLUB_STARTER" | "CLUB_PRO";
+
+const SELF_SERVE_PLANS: Array<{
+  code: SelfServePlanCode;
+  name: string;
+  price: number;
+}> = [
+  { code: "SCOUT", name: "Scout", price: 99 },
+  { code: "AGENT", name: "Agent", price: 249 },
+  { code: "CLUB_STARTER", name: "Club Starter", price: 499 },
+  { code: "CLUB_PRO", name: "Club Professional", price: 999 },
+];
+
+function parsePlanParam(raw: string | null): SelfServePlanCode {
+  if (raw === "SCOUT" || raw === "AGENT" || raw === "CLUB_STARTER" || raw === "CLUB_PRO") {
+    return raw;
+  }
+  if (raw === "CLUB_ENTERPRISE") {
+    return "CLUB_PRO";
+  }
+  return "CLUB_STARTER";
+}
 
 export function LoginView() {
   const locale = useLocale() as AppLocale;
@@ -33,13 +62,18 @@ export function LoginView() {
   const pathname = usePathname();
   const tCommon = useTranslations("Common");
   const tAuth = useTranslations("Authentication");
+  const tPricing = useTranslations("Pricing");
   const searchParams = useSearchParams();
   const { login, register, isAuthenticated, isHydrated } = useAuth();
 
   const initialQueryMode: AuthMode =
     searchParams.get("mode") === "register" ? "register" : "login";
+  const initialQueryPlan = parsePlanParam(searchParams.get("plan"));
   const [modeOverride, setModeOverride] = React.useState<AuthMode | null>(null);
+  const [planOverride, setPlanOverride] =
+    React.useState<SelfServePlanCode | null>(null);
   const mode = modeOverride ?? initialQueryMode;
+  const planCode = planOverride ?? initialQueryPlan;
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [fullName, setFullName] = React.useState("");
@@ -96,6 +130,7 @@ export function LoginView() {
           fullName: fullName.trim(),
           clubName: clubName.trim(),
           preferredLocale,
+          planCode,
         });
       }
     } catch (err) {
@@ -288,6 +323,48 @@ export function LoginView() {
                       className="h-10 rounded-md border-border bg-secondary ps-9 text-sm text-foreground placeholder:text-muted-foreground/60 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
                     />
                   </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="planCode"
+                    className="block text-xs font-medium text-foreground"
+                  >
+                    {tAuth("fields.plan")}
+                  </label>
+                  <Select
+                    value={planCode}
+                    onValueChange={(value) =>
+                      setPlanOverride(value as SelfServePlanCode)
+                    }
+                  >
+                    <SelectTrigger
+                      id="planCode"
+                      className="h-10 w-full rounded-md border-border bg-secondary text-xs text-foreground"
+                    >
+                      <SelectValue>
+                        {(() => {
+                          const found = SELF_SERVE_PLANS.find(
+                            (p) => p.code === planCode
+                          );
+                          return found
+                            ? `${found.name} (€${found.price} ${tPricing("cards.perYear")})`
+                            : planCode;
+                        })()}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent className="border border-border-elevated bg-popover text-popover-foreground">
+                      {SELF_SERVE_PLANS.map((p) => (
+                        <SelectItem
+                          key={p.code}
+                          value={p.code}
+                          className="text-xs"
+                        >
+                          {`${p.name} (€${p.price} ${tPricing("cards.perYear")})`}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </>
             )}

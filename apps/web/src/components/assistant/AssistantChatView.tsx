@@ -13,11 +13,13 @@ import {
   User,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { SubscriptionLimitBanner } from "@/components/billing/SubscriptionLimitBanner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
 import { apiClient, ApiError } from "@/lib/api-client";
+import { extractSubscriptionLimitError } from "@/lib/billing-errors";
 import { getRatingBadgeClass } from "@/lib/player-metrics";
 import { cn } from "@/lib/utils";
 import type {
@@ -25,6 +27,7 @@ import type {
   AssistantMessage,
   AssistantMode,
 } from "@/types/assistant";
+import type { SubscriptionLimitErrorPayload } from "@/types/billing";
 
 const STARTER_PROMPT_KEYS = [
   "u23Midfielders",
@@ -43,6 +46,8 @@ export function AssistantChatView() {
   const [latestMode, setLatestMode] = React.useState<AssistantMode | null>(
     null
   );
+  const [limitError, setLimitError] =
+    React.useState<SubscriptionLimitErrorPayload | null>(null);
 
   const bottomAnchorRef = React.useRef<HTMLDivElement | null>(null);
   const msgCounterRef = React.useRef(0);
@@ -68,6 +73,7 @@ export function AssistantChatView() {
 
     setMessages((prev) => [...prev, userMsg]);
     setInputValue("");
+    setLimitError(null);
     setSending(true);
 
     try {
@@ -93,6 +99,11 @@ export function AssistantChatView() {
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 401) return;
+      const limitPayload = extractSubscriptionLimitError(err);
+      if (limitPayload) {
+        setLimitError(limitPayload);
+        return;
+      }
       const errMsg: AssistantMessage = {
         id: nextMsgId("error"),
         role: "assistant",
@@ -371,6 +382,13 @@ export function AssistantChatView() {
         </div>
 
         {/* Bottom Composer */}
+        {limitError && (
+          <SubscriptionLimitBanner
+            limitError={limitError}
+            onDismiss={() => setLimitError(null)}
+          />
+        )}
+
         <form
           onSubmit={handleSubmit}
           className="space-y-2 rounded-xl border border-border bg-card p-3"

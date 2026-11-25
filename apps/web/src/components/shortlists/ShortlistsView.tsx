@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { SubscriptionLimitBanner } from "@/components/billing/SubscriptionLimitBanner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,8 +48,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/context/AuthContext";
 import { Link } from "@/i18n/navigation";
 import { apiClient, ApiError } from "@/lib/api-client";
+import { extractSubscriptionLimitError } from "@/lib/billing-errors";
 import { getRatingBadgeClass } from "@/lib/player-metrics";
 import { cn } from "@/lib/utils";
+import type { SubscriptionLimitErrorPayload } from "@/types/billing";
 import type {
   CreateShortlistPayload,
   PriorityLevel,
@@ -83,6 +86,8 @@ export function ShortlistsView() {
     React.useState<PriorityLevel>("HIGH");
   const [createBusy, setCreateBusy] = React.useState(false);
   const [dialogError, setDialogError] = React.useState<string | null>(null);
+  const [limitError, setLimitError] =
+    React.useState<SubscriptionLimitErrorPayload | null>(null);
 
   const [removingKey, setRemovingKey] = React.useState<string | null>(null);
   const [feedback, setFeedback] = React.useState<{
@@ -150,6 +155,12 @@ export function ShortlistsView() {
       });
       setReloadNonce((n) => n + 1);
     } catch (err: unknown) {
+      const limitPayload = extractSubscriptionLimitError(err);
+      if (limitPayload) {
+        setLimitError(limitPayload);
+        setCreateOpen(false);
+        return;
+      }
       setDialogError(
         err instanceof Error ? err.message : t("dialog.createError")
       );
@@ -349,6 +360,13 @@ export function ShortlistsView() {
         </div>
 
         {/* Status Feedback */}
+        {limitError && (
+          <SubscriptionLimitBanner
+            limitError={limitError}
+            onDismiss={() => setLimitError(null)}
+          />
+        )}
+
         {feedback && (
           <div
             role="status"

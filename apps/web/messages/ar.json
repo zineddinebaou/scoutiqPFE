@@ -69,6 +69,7 @@
       "pipeline": "مسار التعاقدات",
       "assistant": "المساعد الذكي",
       "notifications": "الإشعارات",
+      "billing": "الاشتراك والفوترة",
       "settings": "الإعدادات"
     },
     "badges": {
@@ -109,7 +110,8 @@
       "fullNamePlaceholder": "كريم بن علي",
       "clubName": "اسم النادي / مساحة العمل",
       "clubNamePlaceholder": "شباب بلوزداد للاستقطاب",
-      "preferredLocale": "اللغة المفضلة"
+      "preferredLocale": "اللغة المفضلة",
+      "plan": "خطة الاشتراك السنوي"
     },
     "errors": {
       "invalidEmail": "يرجى إدخال بريد إلكتروني صحيح.",
@@ -735,6 +737,7 @@
   },
   "Landing": {
     "nav": {
+      "pricing": "الأسعار",
       "signIn": "تسجيل الدخول",
       "createWorkspace": "إنشاء مساحة نادي",
       "languageAria": "تغيير اللغة"
@@ -836,8 +839,130 @@
     },
     "footer": {
       "tagline": "منصة استخبارات استقطاب اللاعبين للأندية",
+      "pricing": "الأسعار",
       "signIn": "تسجيل الدخول",
       "createWorkspace": "إنشاء مساحة نادي"
+    }
+  },
+  "Pricing": {
+    "nav": {
+      "home": "الرئيسية",
+      "signIn": "تسجيل الدخول",
+      "createWorkspace": "إنشاء مساحة نادي",
+      "dashboard": "العودة إلى مساحة العمل"
+    },
+    "hero": {
+      "badge": "اشتراكات سنوية فقط",
+      "title": "تسعير سنوي واضح لفرق الاستقطاب والكشافة",
+      "subtitle": "تعمل كل مساحة عمل في ScoutIQ باشتراك سنوي باليورو مع حدود مفروضة على الخادم—دون باقة مجانية أو فترة تجريبية غير موثقة.",
+      "annualOnlyNotice": "فوترة سنوية باليورو · دون باقة مجانية · عزل تام للنادي"
+    },
+    "cards": {
+      "customPrice": "تسعير مخصص",
+      "perYear": "/ سنة",
+      "annualBillingTag": "دفع سنوي",
+      "enterpriseBillingTag": "عقد سنوي مخصص",
+      "recommendedTag": "الأكثر اختياراً",
+      "selectPlan": "اختيار {plan}",
+      "managePlan": "الإدارة في الفوترة",
+      "highlights": {
+        "aiRequests": "{limit} طلب ذكاء اصطناعي / شهر",
+        "aiUnlimited": "طلبات ذكاء اصطناعي غير محدودة / شهر",
+        "reports": "{limit} تقرير كشاف / سنة",
+        "reportsUnlimited": "تقارير كشاف غير محدودة / سنة",
+        "members": "حتى {limit} أعضاء في مساحة العمل",
+        "membersSingle": "عضو واحد في مساحة العمل",
+        "membersUnlimited": "عدد غير محدود من الأعضاء",
+        "shortlists": "حتى {limit} قوائم مختصرة",
+        "shortlistsUnlimited": "قوائم مختصرة غير محدودة"
+      }
+    },
+    "matrix": {
+      "title": "مصفوفة مقارنة المزايا والحدود",
+      "subtitle": "مُولّدة تلقائياً من تعريفات الخطط النشطة في خادم ScoutIQ",
+      "capabilityCol": "الميزة / الحد الأقصى",
+      "unlimited": "غير محدود",
+      "included": "مشمول",
+      "notIncluded": "غير مشمول",
+      "rows": {
+        "annualPrice": "السعر السنوي (EUR)",
+        "maxMembers": "أعضاء مساحة العمل",
+        "maxShortlists": "القوائم المختصرة النشطة",
+        "maxShortlistPlayers": "سقف اللاعبين في القوائم",
+        "maxPipelineEntries": "سقف مسار التعاقدات",
+        "maxReportsPerYear": "تقارير الكشافين السنوية (YYYY)",
+        "maxAiRequestsPerMonth": "طلبات المساعد الذكي الشهرية (YYYY-MM)",
+        "maxExportsPerYear": "عمليات التصدير السنوية (YYYY)",
+        "maxComparePlayers": "أقصى عدد لاعبين في المقارنة",
+        "csvImport": "مستورد البيانات CSV / JSON",
+        "aiAssistant": "المساعد الذكي المستند للبيانات",
+        "pipelineKanban": "لوحة كانبان من 8 مراحل",
+        "prioritySupport": "دعم فني ذو أولوية",
+        "customIntegrations": "تكاملات بيانات و API مخصصة"
+      }
+    },
+    "loading": "جارٍ تحميل باقات الاشتراك السنوي...",
+    "errorTitle": "تعذر تحميل باقات الاشتراك",
+    "retry": "إعادة المحاولة"
+  },
+  "Billing": {
+    "title": "الاشتراك والفوترة",
+    "subtitle": "متابعة باقة ناديك السنوية، استهلاك الحصص اللحظي، وترقية الاشتراك",
+    "loading": "جارٍ تحميل تفاصيل الاشتراك والاستهلاك...",
+    "errorTitle": "تعذر تحميل بيانات الفوترة",
+    "retry": "إعادة المحاولة",
+    "currentPlanTitle": "اشتراك النادي النشط",
+    "planCodeLabel": "الباقة",
+    "statusLabel": "الحالة",
+    "priceLabel": "التعرفة السنوية",
+    "customPrice": "مخصص",
+    "perYear": "يورو / سنة",
+    "startDateLabel": "تاريخ البدء",
+    "renewalDateLabel": "موعد التجديد القادم",
+    "paymentStatusLabel": "حالة الدفع",
+    "statuses": {
+      "PENDING": "قيد الانتظار",
+      "ACTIVE": "نشط",
+      "PAST_DUE": "متأخر الدفع",
+      "SUSPENDED": "معلّق",
+      "CANCELLED": "ملغى",
+      "EXPIRED": "منتهي الصلاحية"
+    },
+    "usageSectionTitle": "مقاييس الحصص والاستهلاك المباشر",
+    "usageSectionSubtitle": "سعات مفروضة على الخادم ودورات تجديد بتوقيت UTC",
+    "unlimited": "غير محدود",
+    "usedOfLimit": "{used} / {limit}",
+    "usedUnlimited": "{used} مستخدم (غير محدود)",
+    "resetsOn": "يتجدد في {date}",
+    "staticCapacity": "السعة الحالية لمساحة العمل",
+    "metrics": {
+      "aiRequests": "طلبات الذكاء الاصطناعي الشهرية",
+      "scoutingReports": "تقارير الكشافين السنوية",
+      "shortlists": "القوائم المختصرة النشطة",
+      "shortlistPlayers": "اللاعبون المحفوظون في القوائم",
+      "members": "أعضاء مساحة العمل"
+    },
+    "upgradeSectionTitle": "تبديل أو ترقية الباقة السنوية",
+    "upgradeSectionSubtitle": "فعّل باقة سنوية أخرى لتحديث حصص ناديك فوراً",
+    "adminOnlyNotice": "يقتصر تعديل الاشتراك على مدير النادي (Club Admin). دورك الحالي ({role}) للعرض فقط.",
+    "currentPlanButton": "الباقة الحالية",
+    "switchToPlan": "تفعيل {plan}",
+    "switching": "جارٍ التفعيل...",
+    "subscribeSuccess": "تم تحديث اشتراك النادي إلى {plan} (نشط لمدة 12 شهراً).",
+    "subscribeError": "تعذر تحديث اشتراك مساحة العمل.",
+    "comparePlansLink": "عرض مقارنة الباقات الكاملة",
+    "limitBanner": {
+      "title": "تم بلوغ حد الاشتراك",
+      "description": "تم استهلاك الحد المسموح لـ {metric} ({currentUsage}/{limit}) في باقتك الحالية.",
+      "resetsAt": "تتجدد الحصة في {date}.",
+      "upgradeButton": "ترقية الاشتراك",
+      "metricLabels": {
+        "AI_REQUEST": "طلبات الذكاء الاصطناعي الشهرية",
+        "SCOUTING_REPORT": "تقارير الكشافين السنوية",
+        "SHORTLISTS": "القوائم المختصرة النشطة",
+        "SHORTLIST_PLAYERS": "اللاعبون المحفوظون في القوائم",
+        "WORKSPACE_MEMBERS": "أعضاء مساحة العمل"
+      }
     }
   }
 }

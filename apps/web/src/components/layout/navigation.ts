@@ -4,6 +4,7 @@ import {
   Bot,
   ClipboardList,
   Compass,
+  CreditCard,
   Database,
   FileText,
   GitBranch,
@@ -31,6 +32,7 @@ export type NavItemKey =
   | "pipeline"
   | "assistant"
   | "notifications"
+  | "billing"
   | "settings";
 
 export type NavBadgeKey = "assignmentsCount" | "phaseEight" | "notificationsCount";
@@ -128,6 +130,11 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
         href: "/notifications",
         icon: Bell,
         badgeKey: "notificationsCount",
+      },
+      {
+        key: "billing",
+        href: "/billing",
+        icon: CreditCard,
       },
       {
         key: "settings",
