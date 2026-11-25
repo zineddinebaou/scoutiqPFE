@@ -5,10 +5,39 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
+import { getJwtExpiresIn, getJwtSecret } from '../../common/config/jwt.config.js';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
+import { JwtStrategy } from '../../common/strategies/jwt.strategy.js';
+import { AuthController } from './auth.controller.js';
+import { AuthService } from './auth.service.js';
 let AuthModule = class AuthModule {
 };
 AuthModule = __decorate([
-    Module({})
+    Module({
+        imports: [
+            PassportModule.register({ defaultStrategy: 'jwt' }),
+            JwtModule.registerAsync({
+                useFactory: () => ({
+                    secret: getJwtSecret(),
+                    signOptions: {
+                        expiresIn: getJwtExpiresIn(),
+                    },
+                }),
+            }),
+        ],
+        controllers: [AuthController],
+        providers: [AuthService, JwtStrategy, JwtAuthGuard, WorkspaceGuard],
+        exports: [
+            AuthService,
+            JwtModule,
+            PassportModule,
+            JwtAuthGuard,
+            WorkspaceGuard,
+        ],
+    })
 ], AuthModule);
 export { AuthModule };
 //# sourceMappingURL=auth.module.js.map
