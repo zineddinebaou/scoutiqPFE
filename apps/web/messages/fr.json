@@ -1,0 +1,179 @@
+{
+  "Common": {
+    "brandName": "Scout",
+    "brandSuffix": "IQ",
+    "brandTagline": "Intelligence",
+    "demoWorkspaceBadge": "ESPACE DÉMO",
+    "syntheticDataBadge": "DONNÉES DÉMO SYNTHÉTIQUES",
+    "seedVersionBadge": "JEU MVP v0.1",
+    "searchPlaceholder": "Rechercher joueurs, shortlists, recruteurs...",
+    "shortcutSearch": "⌘K",
+    "collapseSidebar": "Réduire la barre latérale",
+    "expandSidebar": "Développer la barre latérale",
+    "openMenu": "Ouvrir le menu de navigation",
+    "closeMenu": "Fermer le menu de navigation",
+    "newReport": "Nouveau rapport",
+    "notifications": "Notifications",
+    "language": "Langue",
+    "workspaceName": "Club Recrutement Démo",
+    "roleLabel": "Directeur Sportif",
+    "switchWorkspace": "Changer d'espace club",
+    "activeWindow": "Mercato actif 2025/26",
+    "accountProfile": "Profil utilisateur",
+    "workspaceSettings": "Paramètres de l'espace",
+    "signOut": "Déconnexion",
+    "viewAll": "Tout voir",
+    "minutesUnit": "min",
+    "yearsOldUnit": "ans",
+    "percentileSuffix": "e%",
+    "primaryNavigationAria": "Navigation principale",
+    "breadcrumbAria": "Fil d'Ariane",
+    "languages": {
+      "en": "English",
+      "fr": "Français",
+      "ar": "العربية"
+    },
+    "languageCodes": {
+      "en": "EN",
+      "fr": "FR",
+      "ar": "AR"
+    }
+  },
+  "Navigation": {
+    "sections": {
+      "overview": "Vue d'ensemble",
+      "intelligence": "Intelligence",
+      "scouting": "Supervision",
+      "recruitment": "Recrutement",
+      "workspace": "Espace"
+    },
+    "items": {
+      "dashboard": "Tableau de bord",
+      "players": "Base de joueurs",
+      "discovery": "Découverte",
+      "compare": "Comparaison de joueurs",
+      "assignments": "Missions",
+      "reports": "Rapports de scouting",
+      "shortlists": "Shortlists",
+      "pipeline": "Pipeline",
+      "assistant": "Assistant IA",
+      "notifications": "Notifications",
+      "settings": "Paramètres"
+    },
+    "badges": {
+      "assignmentsCount": "8",
+      "phaseEight": "Phase 8",
+      "notificationsCount": "3"
+    },
+    "breadcrumbs": {
+      "root": "Recrutement",
+      "module": "Intelligence",
+      "current": "Tableau de bord"
+    }
+  },
+  "Dashboard": {
+    "title": "Intelligence de Recrutement",
+    "subtitle": "Synthèse du scouting marchés émergents, dynamique du pipeline et évaluations prioritaires.",
+    "marketLabel": "Ligue Professionnelle 1 Algérie",
+    "actions": {
+      "discoverPlayers": "Base de joueurs",
+      "createShortlist": "Shortlists",
+      "comparePlayers": "Comparer"
+    },
+    "kpiSectionAria": "Indicateurs clés de recrutement",
+    "kpis": {
+      "playersTracked": {
+        "label": "Joueurs suivis",
+        "tag": "COUVERTURE MARCHÉ",
+        "hint": "Indexés en Ligue Pro 1",
+        "delta": "+{count} ce mois-ci"
+      },
+      "shortlistedTargets": {
+        "label": "Cibles shortlistées",
+        "tag": "SHORTLISTS CLUB",
+        "hint": "Capacité du mandat actif",
+        "delta": "{count} haute priorité"
+      },
+      "activeAssignments": {
+        "label": "Missions actives",
+        "tag": "TERRAIN & VIDÉO",
+        "hint": "Couverture régionale des recruteurs",
+        "delta": "{count} matchs en direct"
+      },
+      "reportsAwaitingReview": {
+        "label": "Rapports à valider",
+        "tag": "FILE DE VALIDATION",
+        "hint": "En attente de revue direction sportive",
+        "delta": "{count} échantillons signalés"
+      }
+    },
+    "pipeline": {
+      "title": "Vue du Pipeline de Recrutement",
+      "subtitle": "Répartition des cibles par étape d'évaluation",
+      "totalCandidates": "Total des candidats actifs",
+      "avgRatingLabel": "Note moy.",
+      "stages": {
+        "discovered": "Identifiés",
+        "initial_review": "Revue initiale",
+        "watching": "En observation",
+        "shortlisted": "Shortlistés",
+        "recommended": "Recommandés"
+      }
+    },
+    "priorityTargets": {
+      "title": "Cibles Prioritaires",
+      "subtitle": "Profils Ligue Pro 1 à percentiles élevés (/90)",
+      "ratingLabel": "ScoutIQ",
+      "lowSampleWarning": "Échantillon réduit",
+      "roles": {
+        "deepLyingPlaymaker": "Meneur de jeu reculé",
+        "ballPlayingCb": "Défenseur central relanceur",
+        "invertedWinger": "Ailier intérieur inversé",
+        "attackingFullBack": "Latéral offensif",
+        "boxToBox": "Milieu box-to-box récupérateur"
+      },
+      "metrics": {
+        "progPassesPer90": "Passes prog./90",
+        "interceptionsPer90": "Interceptions/90",
+        "aerialWinPct": "% Duels aériens",
+        "progCarriesPer90": "Conduites prog./90",
+        "xaPer90": "xA/90",
+        "takeOnsPer90": "Dribbles réussis/90",
+        "finalThirdEntriesPer90": "Entrées dernier tiers/90",
+        "crossAccPct": "% Centres réussis",
+        "pressuresPer90": "Pressings/90",
+        "duelsWonPct": "% Duels gagnés"
+      }
+    },
+    "recentReports": {
+      "title": "Rapports de Scouting Récents",
+      "subtitle": "Dernières observations de match saisies par les recruteurs",
+      "filters": {
+        "all": "Tous",
+        "pending": "À valider",
+        "approved": "Validés"
+      },
+      "columns": {
+        "player": "Joueur & Match",
+        "position": "Poste",
+        "scout": "Recruteur",
+        "observed": "Minutes",
+        "rating": "Note",
+        "recommendation": "Avis",
+        "status": "Statut"
+      }
+    },
+    "recommendations": {
+      "Shortlist": "Shortlist",
+      "Watch": "À suivre",
+      "Recommend": "Recommandé",
+      "Reject": "Écarté"
+    },
+    "reportStatuses": {
+      "Approved": "Validé",
+      "Pending Review": "À valider",
+      "Draft": "Brouillon",
+      "Flagged": "Signalé"
+    }
+  }
+}

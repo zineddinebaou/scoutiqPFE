@@ -2,7 +2,7 @@
 
 This file is the permanent engineering constitution for **ScoutIQ**. Every AI coding agent and contributor working in this repository MUST read and follow `AGENTS.md`, `PROJECT.md`, and `docs/DESIGN.md` before planning, generating, or modifying any code.
 
-> **Precedence Rule:** `PROJECT.md` defines the product vision, domain concepts, i18n rules, and functional requirements. Where `PROJECT.md` references an earlier stack or monorepo layout draft (NestJS, Prisma, `apps/web`, `apps/api`), **`AGENTS.md` supersedes it**. This repository uses `frontend/` (Next.js App Router) and `backend/` (FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL).
+`PROJECT.md` is the authoritative product, architectural, i18n, and functional specification. `AGENTS.md` aligns 100% with `PROJECT.md`.
 
 ---
 
@@ -13,139 +13,170 @@ ScoutIQ is a **B2B multi-tenant Football Recruitment Intelligence SaaS platform*
 
 ScoutIQ is **not** a football news site, betting app, or fan-oriented platform.
 
-### 1.2 Core MVP Scope (Phases 1–7 of `PROJECT.md`)
+### 1.2 Core MVP Scope (`PROJECT.md` §26 & §27)
 Build incrementally in strict phase order without skipping foundational layers:
-1. **Foundation (`Phase 1`):** `frontend/`, `backend/`, PostgreSQL, Docker & Docker Compose, Alembic setup, healthchecks, and base API/auth plumbing.
-2. **Workspace & Tenant Foundation (`Phase 2`):** Authentication, Users, Clubs (Workspaces), Club Memberships, Roles (`Club Admin`, `Sporting Director`, `Head Scout`, `Scout`, `Analyst`, `Viewer`), and strict backend `club_id` tenant isolation.
-3. **Football Data Foundation (`Phase 3`):** Global football entities (Players, Clubs/Teams, Competitions, Seasons, Positions, Statistics) with explicit data-source provenance, update timestamps, sample-size tracking, and `DEMO`/`SYNTHETIC` flagging where applicable.
-4. **Player Database & Profiles (`Phase 4`):** High-density analytical player table (search, pagination, sorting, multi-facet filtering) and tabbed Player Profiles (`Overview`, `Statistics`, `Scouting Reports`, `Observations`, `Recruitment History`) with explainable ratings and position-peer percentiles.
-5. **Discovery & Comparison (`Phase 5`):** Advanced position/metric discovery and side-by-side Player Comparison (maximum 4 players initially, radar charts, peer percentiles, minutes/confidence warnings).
+1. **Foundation (`Phase 1`):** Monorepo (`apps/web`, `apps/api`, `packages/shared`), PostgreSQL, Docker & Docker Compose, Prisma setup, and base API structure.
+2. **Workspace & Tenant Foundation (`Phase 2`):** Authentication, Users, Workspaces (Clubs), Workspace Memberships, initial Roles (`Club Admin`, `Sporting Director`, `Head Scout`, `Scout`, `Analyst`, `Viewer`), and strict backend tenant isolation (`workspace_id` / `club_id`).
+3. **Football Data Foundation (`Phase 3`):** Global football entities (Players, Clubs, Competitions, Seasons, Player Positions, Statistics, Data Sources) with provenance, update timestamps, sample-size tracking, and `SYNTHETIC` / `DEMO` flagging where applicable.
+4. **Player Intelligence (`Phase 4`):** High-density analytical Player Database (search, pagination, sorting, multi-facet filtering) and tabbed Player Profiles (`Overview`, `Statistics`, `Scouting Reports`, `Observations`, `Recruitment History`) with explainable ratings and position-peer percentiles.
+5. **Discovery & Comparison (`Phase 5`):** Advanced position/metric discovery and side-by-side Player Comparison (maximum 4 players initially, radar charts, peer percentiles, minutes/confidence context).
 6. **Scouting Workspace (`Phase 6`):** Workspace-private Shortlists (`High`/`Medium`/`Low` priority), Scouting Assignments, Structured Scouting Reports, and Observations.
-7. **Recruitment Pipeline (`Phase 7`):** Configurable recruitment stages (`Identified`, `Initial Review`, `Scouting`, `Shortlisted`, `Contact`, `Negotiation`, `Signed`, `Rejected`) with Kanban and Table views plus activity history.
-8. **Multilingual Architecture from Day 1 (`PROJECT.md` §29):** Full architectural support for **English (`en`, default, LTR)**, **French (`fr`, LTR)**, and **Arabic (`ar`, RTL)** using centralized translation dictionaries and logical CSS properties—never hardcode visible UI strings.
+7. **Recruitment (`Phase 7`):** Configurable Recruitment Pipeline (`Identified`, `Initial Review`, `Scouting`, `Shortlisted`, `Contact`, `Negotiation`, `Signed`, `Rejected`) with Kanban and Table views plus activity history.
+8. **Multilingual Architecture from Day 1 (`PROJECT.md` §29):** Full architectural support for **English (`en`, default, LTR)**, **French (`fr`, LTR)**, and **Arabic (`ar`, RTL)** using `next-intl`, structured translation dictionaries, and RTL-safe logical CSS—zero hardcoded visible UI text is permitted.
 
 ### 1.3 Strict Out-of-Scope / Post-MVP Deferrals
-- **Do NOT prematurely introduce:** Redis, Microservices, Kubernetes, message brokers, or distributed caching/orchestration (`PROJECT.md` §5).
-- **Do NOT implement the AI Assistant (`ai` module) early:** Per `PROJECT.md` §19 and §27, AI features (`Phase 8`) MUST wait until the core player database, search, and recruitment workflows are functional and reliable.
-- **Do NOT over-engineer custom RBAC builders** before the foundational workspace membership and role model is complete.
-- **Do NOT implement the entire application in a single pass.** Work one task/module at a time and confirm before moving to the next major phase.
+- **Do NOT prematurely introduce (`PROJECT.md` §5):** Redis, Microservices, Kubernetes, or complex distributed systems.
+- **Do NOT implement the AI Assistant (`ai` module) early (`PROJECT.md` §19, §27):** AI features (`Phase 8`) MUST wait until the core player database, search, and recruitment workflows are functional and reliable.
+- **Do NOT over-engineer custom RBAC builders (`PROJECT.md` §22)** before the foundational workspace membership and role model is complete.
+- **Do NOT implement the entire application in a single operation (`PROJECT.md` §25).** Work incrementally, one task/module at a time, and confirm before advancing to the next major phase.
 
 ---
 
-## 2. Strict Technology Stack Rules
+## 2. Strict Technology Stack Rules (`PROJECT.md` §5)
 
 No stack substitutions or unapproved frameworks are permitted.
 
-### 2.1 Frontend (`frontend/`)
-- **Framework:** Next.js (App Router exclusively — no `pages/` router)
+### 2.1 Frontend (`apps/web`)
+- **Framework:** Next.js (App Router exclusively with `[locale]` segment routing)
 - **Language:** TypeScript (`strict: true`)
-- **Styling:** Tailwind CSS (with logical CSS utilities for LTR/RTL support)
+- **Styling:** Tailwind CSS (using logical CSS properties for LTR/RTL support)
 - **Component Primitives:** `shadcn/ui`
 - **Data Tables:** TanStack Table (`@tanstack/react-table`)
 - **Charts & Telemetry:** Recharts
 - **Forms & Client Validation:** React Hook Form + Zod
-- **i18n:** Centralized dictionary-based localization (`en`, `fr`, `ar`) with dynamic `lang` and `dir` (`ltr` / `rtl`) on `<html>`.
+- **Internationalization:** `next-intl` with `en` (default, LTR), `fr` (LTR), and `ar` (RTL), backed by `messages/en.json`, `messages/fr.json`, and `messages/ar.json`.
 
-### 2.2 Backend (`backend/`)
-- **Framework:** FastAPI (Python)
-- **Validation & Contracts:** Pydantic v2 (`BaseModel`, `ConfigDict`) for all API requests, queries, and responses
-- **ORM:** SQLAlchemy 2.0 (typed `DeclarativeBase`, `Mapped`, `mapped_column`, explicit transactions)
-- **Migrations:** Alembic (versioned schema migrations only — never `create_all()` in production paths)
+### 2.2 Backend (`apps/api`)
+- **Framework:** NestJS (TypeScript, REST API)
+- **ORM & Migrations:** Prisma ORM (versioned Prisma migrations only)
 - **Database:** PostgreSQL
+- **Validation & Contracts:** Strict DTO validation (Zod / `class-validator` + `class-transformer` with NestJS `ValidationPipe`) on all API requests, query params, and serialized responses.
 
 ### 2.3 Infrastructure & Tooling
-- **Containerization:** Docker & Docker Compose (`docker-compose.yml` for local PostgreSQL, backend, and frontend services)
-- **Version Control:** Git / GitHub (never commit `.env` secrets or credentials)
+- **Containerization:** Docker & Docker Compose (`docker-compose.yml`, `infrastructure/`)
+- **Shared Packages:** `packages/shared/` for shared contracts, validation schemas, and domain constants.
+- **Version Control:** Git / GitHub (never commit `.env` secrets or credentials).
 
 ---
 
 ## 3. Modular Monolith Architecture & Multi-Tenant Isolation
 
-### 3.1 Repository Structure
+### 3.1 Monorepo Structure (`PROJECT.md` §6)
 ```text
 /
 ├── AGENTS.md              # Engineering constitution (this file)
 ├── PROJECT.md             # Product & functional specification
 ├── docs/
 │   └── DESIGN.md          # Design tokens & Stitch screen inventory
-├── frontend/              # Next.js App Router application
-├── backend/               # FastAPI Modular Monolith application
+├── apps/
+│   ├── web/               # Next.js App Router application
+│   └── api/               # NestJS Modular Monolith application
+├── packages/
+│   └── shared/            # Shared TypeScript types & validation schemas
+├── infrastructure/        # Dockerfiles, DB init, deployment configs
 └── docker-compose.yml     # Local development orchestration
 ```
 
-### 3.2 Backend Domain Separation
-The backend MUST be organized as a **Modular Monolith** with strict domain boundaries under `backend/app/modules/` (with shared database/security/config primitives under `backend/app/core/`):
-
-1. `auth` — Authentication, token/session lifecycle, password hashing, current-user resolution.
-2. `clubs` — Club/Workspace tenants, memberships, invitations, club-scoped roles & permission guards, club settings.
-3. `players` — Global football entities (players, football clubs/teams, competitions, seasons, positions, data-source provenance) and player search/filter queries.
-4. `analytics` — Raw vs. normalized statistics, position-peer percentile calculations, explainable rating methodologies, comparison datasets, sample-size/confidence indicators.
-5. `scouting` — Tenant-private recruitment workflows: shortlists, scouting assignments, structured scouting reports, observations, recruitment pipeline stages, activity logs, and notifications.
-6. `ai` — Grounded AI Assistant tools and query orchestration (stubbed/deferred until Phase 8).
+### 3.2 Backend Domain Separation (`apps/api/src/modules/`)
+The NestJS backend MUST be organized as a **Modular Monolith** (`PROJECT.md` §6 & §7) with strict domain module boundaries:
+- `auth` & `users` — Authentication, JWT/session lifecycle, password hashing, user preferences (including language preference).
+- `workspaces` (Clubs) — Club workspaces, workspace memberships, invitations, roles & permission guards.
+- `players` — Global football entities (players, clubs, competitions, seasons, positions, data sources) and search/filter queries.
+- `analytics` — Raw vs. normalized statistics, position-peer percentiles, explainable rating methodologies, discovery, and comparison calculations.
+- `scouting` — Workspace-private recruitment workflows: shortlists, scouting assignments, structured scouting reports, observations, recruitment pipeline stages, activity logs, and notifications.
+- `ai` — Grounded AI Assistant tools and orchestration (deferred until Phase 8).
+- `admin` / `imports` / `audit` — Data administration, validated imports, data quality, and audit logging (Phase 9).
 
 ### 3.3 Module Boundary Rules
-- Each domain module owns its own `models.py` (or `models/`), `schemas.py`, `router.py`, `service.py`, and `repository.py`.
-- Modules MUST communicate through explicit service functions/interfaces and Pydantic schemas.
-- **Forbidden:** Directly importing or querying another module's internal ORM models from a foreign router or bypassing a module's service/tenant-guard layer.
-- Keep FastAPI routers thin: HTTP parsing, dependency injection, Pydantic response serialization, and delegation to `service.py`.
+- Each NestJS module owns its controller(s), service(s), DTOs, and Prisma persistence access.
+- Cross-module interaction MUST go through exported NestJS module services and explicit DTOs/contracts—never bypass another module's service/guard layer.
+- Keep controllers thin: HTTP/auth/tenant guard decoration, DTO validation, and delegation to domain services.
 
-### 3.4 Strict Multi-Tenant Data Isolation (`club_id`)
-ScoutIQ enforces strict separation between **Global Football Data** and **Club-Private Tenant Data**:
-
-- **Global Data (Shared, Read-Only to Tenants):** Public player profiles, football clubs, competitions, seasons, positions, and publicly sourced statistics (`players`, `analytics` global metrics).
-- **Tenant-Private Data (Isolated per Club via `club_id`):** Shortlists, shortlist items, scouting assignments, scouting reports, observations, recruitment pipeline stages/entries, activity logs, notifications, workspace members, internal notes, and private AI conversation history.
+### 3.4 Strict Multi-Tenant Data Isolation (`PROJECT.md` §8)
+ScoutIQ enforces strict separation between **Global Football Data** and **Workspace-Private Tenant Data**:
+- **Global Data (Shared, Read-Only to Tenants):** Public player profiles, football clubs, competitions, seasons, and publicly sourced statistics.
+- **Workspace-Private Data (Isolated per Club via `workspace_id` / `club_id`):** Scouting reports, scout observations, shortlists, shortlist items, recruitment pipeline stages/entries, scouting assignments, workspace members, internal notes, private recruitment decisions, notifications, and private AI conversations.
 
 **Non-Negotiable Isolation Rules:**
-1. Every tenant-private database table MUST include a non-nullable `club_id` foreign key (indexed, usually leading composite index `(club_id, ...)`).
-2. `club_id` MUST be resolved and verified on the **backend** from the authenticated user's verified club membership (`CurrentClubContext` dependency)—never trust a raw `club_id` in a request body or query param without verifying membership and role permissions.
-3. Every repository query on tenant-private tables MUST include an explicit `WHERE club_id = :club_id` predicate.
-4. Cross-tenant resource lookups by ID (e.g., `GET /reports/{id}`) MUST filter by both `id` and `club_id` and return `404` / `403`—never leak existence or fields of another club's data.
+1. Every workspace-private database model MUST include a non-nullable `club_id` (or `workspace_id`) foreign key with appropriate indexing.
+2. Tenant context MUST be resolved and verified on the **backend** from the authenticated user's verified workspace membership and role guard—never trust a client-supplied `club_id` / `workspace_id` without backend membership validation.
+3. Every Prisma query on workspace-private tables MUST include an explicit `club_id` / `workspace_id` filter in its `where` clause.
+4. Single-resource lookups by ID (e.g., `GET /reports/:id`) MUST scope by both `id` and `club_id` and return `404` / `403`—never leak existence or fields across workspaces.
 5. Never rely on frontend filtering or UI hiding for tenant security.
 
 ---
 
-## 4. UI/UX Design Source of Truth (Google Stitch)
+## 4. UI/UX Design Source of Truth (`PROJECT.md` §23, §24 & Google Stitch)
 
-All UI components, color palettes, typography, spacing, data density, and page layouts MUST match the Google Stitch project **"ScoutIQ Recruitment Intelligence Platform"** (`projects/9158809810090309007`, Design System `assets/f3d073a92d4a4591a673373ca38254b2`).
+All UI components, color palettes, typography, spacing, data density, and page layouts MUST align with `PROJECT.md` §23–§24 and the Google Stitch project **"ScoutIQ Recruitment Intelligence Platform"** (`projects/9158809810090309007`, `docs/DESIGN.md`).
 
-### 4.1 Mandatory Agent Workflow for UI Work
-1. Read `docs/DESIGN.md` first for all extracted tokens, typography rules, elevation levels, and screen IDs.
-2. Before building or updating any UI screen or shared shell component, fetch the corresponding screen(s) from Google Stitch via the Stitch MCP server (`get_screen` using `projects/9158809810090309007/screens/<screen_id>`) and inspect its layout, hierarchy, HTML structure, and screenshot.
-3. Preserve the **dark navy/charcoal theme** (`#101827` / `#0b1322` canvas, `#172235` / `#141c2b` secondary bays, `#1E293B` / `#18202f` cards, `#334155` 1px borders) and **Pitch Emerald** (`#10B981` / `#4edea3`) primary accents, paired with **Tactical Cyan** (`#0EA5E9`), **Amber** (`#F59E0B`), and **Crimson** (`#EF4444`) semantic signals.
-4. Use **Geist** for titles, KPIs, and monospaced numeric metrics (`tnum`), and **Inter** for dense analytical tables and UI copy.
-5. Implement every UI feature cleanly across **English (`en`, LTR)**, **French (`fr`, LTR)**, and **Arabic (`ar`, RTL)** using logical CSS (`ms-*`, `me-*`, `ps-*`, `pe-*`) and verify against the Stitch RTL reference screens.
+### 4.1 Design Tokens & Visual Standards (`PROJECT.md` §23)
+- **Background:** `#101827`
+- **Secondary Background:** `#172235`
+- **Card Background:** `#1E293B`
+- **Accent (Primary):** `#10B981`
+- **Primary Text:** `#F1F5F9`
+- **Muted Text:** `#94A3B8`
+- **Border:** `#334155`
+- **Typography:** `Geist` for headings & tabular metrics (`font-feature-settings: "tnum" 1`), `Inter` for dense UI and data tables.
+- **Mandatory Stitch Inspection:** Before building or updating any UI screen or shared shell component, read `docs/DESIGN.md` and inspect the corresponding screen(s) in Google Stitch via Stitch MCP (`get_screen` using `projects/9158809810090309007/screens/<screen_id>`).
+- **Avoid:** Excessive gradients, unnecessary animations, overly decorative UI, excessive rounded cards, excessive whitespace in analytical tables, fake data presented as real, and generic dashboard templates.
+
+### 4.2 Sidebar Navigation Structure (`PROJECT.md` §24)
+The collapsible main sidebar MUST organize navigation into these exact 5 groups:
+1. **Overview:** Dashboard (`/`)
+2. **Intelligence:** Player Database (`/players`), Discovery (`/discovery`), Player Comparison (`/compare`)
+3. **Scouting:** Assignments (`/assignments`), Scouting Reports (`/reports`)
+4. **Recruitment:** Shortlists (`/shortlists`), Pipeline (`/pipeline`)
+5. **Workspace:** AI Assistant (`/assistant`), Notifications (`/notifications`), Settings (`/settings`)
+
+Workspace identity must remain visible in the shell, and the sidebar must support collapsing and expanding.
 
 ---
 
-## 5. Coding, Data Integrity & Safety Standards
+## 5. Strict Multilingual & RTL Architecture (`PROJECT.md` §29)
 
-### 5.1 Zero Fabricated Football Data
-- **NEVER fabricate** real-world football statistics, player biographical facts, transfer valuations, ratings, scouting observations, or data sources.
+Multilingual support (`en`, `fr`, `ar`) is an architectural requirement from Day 1, not an afterthought.
+
+1. **Supported Locales & Directionality:**
+   - **English (`en`):** Default language, `dir="ltr"`. Baseline dictionary for all translation keys.
+   - **French (`fr`):** `dir="ltr"`. Natural, professional football recruitment and scouting terminology (never literal machine translations).
+   - **Arabic (`ar`):** `dir="rtl"`. Natural football terminology with full document- and component-level RTL mirroring (`<html lang="ar" dir="rtl">`).
+2. **Zero Hardcoded UI Text:**
+   - Every visible UI label, navigation item, button, tooltip, form label, validation error, empty state, loading state, table header, filter label, badge label, and dialog string MUST come from `next-intl` translation dictionaries (`apps/web/messages/{en,fr,ar}.json`) organized by logical namespaces (`Common`, `Navigation`, `Dashboard`, `Players`, `Discovery`, `Comparison`, `Shortlists`, `Scouting`, `Assignments`, `Reports`, `Recruitment`, `Notifications`, `Settings`, `Authentication`, `Validation`, `Errors`).
+   - Do not leave untranslated strings or mix languages unless the text is a proper noun, football club/player name, acronym, or intentionally language-independent value (`PROJECT.md` §29.8).
+3. **RTL-Safe Logical CSS Only:**
+   - Always use Tailwind logical properties (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `border-s`, `border-e`, `text-start`, `text-end`, `rounded-s-*`, `rounded-e-*`, `rtl:rotate-180`, `rtl:-scale-x-100`).
+   - **Forbidden:** Hardcoded directional margin/padding/positioning (`ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`, `text-left`, `text-right`) for layout structure that should mirror in RTL.
+4. **UI Feature Definition of Done (`PROJECT.md` §29.11):**
+   - No UI feature is complete until it works cleanly in `en` (LTR), `fr` (LTR), and `ar` (RTL) with zero hardcoded text and verified against Stitch RTL layouts.
+
+---
+
+## 6. Coding, Data Integrity & Safety Standards
+
+### 6.1 Zero Fabricated Football Data (`PROJECT.md` §4 & §9)
+- **NEVER fabricate** real-world football statistics, player biographical facts, scouting observations, ratings, or data sources.
 - Always distinguish **missing/unknown data (`null`)** from **`0`**.
-- Track data provenance where applicable: `source`, `source_url` / identifier, `updated_at`, `sample_size` (e.g., minutes played), `data_quality`, and `data_confidence`.
-- Any synthetic or seed dataset created for development, testing, or demos MUST be explicitly flagged in the database/API (`is_synthetic = true` / `data_origin = "SYNTHETIC"`) and visibly badged as **`DEMO`** or **`SYNTHETIC`** in the UI.
-- Explainable ratings only: every rating or percentile must trace back to documented metrics and position-appropriate peer groups—never generate arbitrary opaque numbers.
+- Track data provenance where applicable: `source`, `source_url` / identifier, `updated_at`, `sample_size` (minutes played), `data_quality`, and `data_confidence`.
+- Any synthetic or demo dataset MUST be explicitly flagged (`isSynthetic: true` / `dataOrigin: "SYNTHETIC"`) and visibly badged (`SYNTHETIC DEMO DATA` / `DEMO`) in the UI.
+- Explainable ratings only: every rating or percentile must trace back to documented metrics and position-appropriate peer groups.
 
-### 5.2 API & Input Validation (Pydantic & Zod)
-- **All FastAPI endpoints** MUST validate request payloads, query parameters, and response bodies using **Pydantic v2** schemas.
-- Never return raw SQLAlchemy models or unvalidated dictionaries from API routes.
-- Never silently swallow errors; return structured HTTP errors with explicit status codes (`400`, `401`, `403`, `404`, `422`, `409`).
-- On the frontend, validate all form inputs and API boundary responses using **Zod** and **React Hook Form**.
+### 6.2 API & Input Validation
+- All NestJS API endpoints MUST validate request payloads, query parameters, and responses using strict DTOs / Zod schemas—never return raw unvalidated Prisma models or silently swallow errors.
+- All frontend forms and API boundaries MUST validate inputs using Zod and React Hook Form.
 
-### 5.3 Grounded AI Outputs Only
-- When the `ai` module is implemented (`Phase 8`), all AI outputs MUST be **strictly grounded** in retrieved ScoutIQ database records and tool-call results scoped to the user's `club_id`.
-- The AI MUST cite the underlying statistics, reports, or player records it used.
-- When data is missing or sample size (e.g., minutes played) is insufficient, the AI MUST explicitly state that the data is unavailable or insufficient—never hallucinate or extrapolate unverified stats.
+### 6.3 Grounded AI Outputs Only (`PROJECT.md` §19)
+- When implemented (`Phase 8`), AI Assistant responses MUST be strictly grounded in retrieved ScoutIQ database records and tool outputs scoped to the user's workspace (`club_id`).
+- Cite underlying metrics, reports, and records; explicitly state when data is missing or sample size is insufficient.
 
-### 5.4 Mandatory Confirmation Gates
+### 6.4 Mandatory Confirmation Gates (`PROJECT.md` §25)
 Agents MUST stop and ask the user for explicit confirmation BEFORE:
-1. **Modifying database schemas or creating/running Alembic migrations** (new tables, altered columns, constraints, indexes, or destructive changes).
-2. **Installing new dependencies** (adding Python packages to `backend` or npm packages to `frontend`).
+1. **Modifying database schemas or creating/running Prisma migrations** (new models, altered columns, constraints, indexes, or destructive changes).
+2. **Installing new dependencies** (adding packages to `apps/api`, `apps/web`, or `packages/shared`).
 3. **Advancing to a new major development phase** or performing destructive git/container operations.
 
-### 5.5 General Engineering Discipline
-- Inspect existing files before modifying; never overwrite files blindly.
-- Keep functions modular, typed, and single-purpose.
-- Never hardcode secrets, API keys, JWT secrets, or database passwords—use `.env.example` templates and environment variables.
-- Write automated tests (Pytest for backend domain logic, Pydantic validation, and `club_id` tenant isolation; frontend component/i18n/RTL checks) for every implemented module.
-- After completing any change, report the exact files created/modified and the exact commands/tests run with their observed results.
+### 6.5 General Engineering Discipline
+- Inspect existing files before modifying; work on one task at a time; never hardcode secrets or credentials.
+- Write automated tests for domain logic, DTO validation, tenant isolation, and critical UI/i18n workflows.
+- Report exact files created/modified and exact commands/tests run with their observed results.

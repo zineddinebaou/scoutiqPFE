@@ -1,0 +1,179 @@
+{
+  "Common": {
+    "brandName": "Scout",
+    "brandSuffix": "IQ",
+    "brandTagline": "Intelligence",
+    "demoWorkspaceBadge": "DEMO WORKSPACE",
+    "syntheticDataBadge": "SYNTHETIC DEMO DATA",
+    "seedVersionBadge": "MVP SEED v0.1",
+    "searchPlaceholder": "Search players, shortlists, scouts...",
+    "shortcutSearch": "⌘K",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "newReport": "New Report",
+    "notifications": "Notifications",
+    "language": "Language",
+    "workspaceName": "Demo Recruitment Club",
+    "roleLabel": "Sporting Director",
+    "switchWorkspace": "Switch club workspace",
+    "activeWindow": "2025/26 Active Window",
+    "accountProfile": "Account Profile",
+    "workspaceSettings": "Workspace Settings",
+    "signOut": "Sign Out",
+    "viewAll": "View all",
+    "minutesUnit": "min",
+    "yearsOldUnit": "yrs",
+    "percentileSuffix": "th%",
+    "primaryNavigationAria": "Primary Navigation",
+    "breadcrumbAria": "Breadcrumb",
+    "languages": {
+      "en": "English",
+      "fr": "Français",
+      "ar": "العربية"
+    },
+    "languageCodes": {
+      "en": "EN",
+      "fr": "FR",
+      "ar": "AR"
+    }
+  },
+  "Navigation": {
+    "sections": {
+      "overview": "Overview",
+      "intelligence": "Intelligence",
+      "scouting": "Scouting",
+      "recruitment": "Recruitment",
+      "workspace": "Workspace"
+    },
+    "items": {
+      "dashboard": "Dashboard",
+      "players": "Player Database",
+      "discovery": "Discovery",
+      "compare": "Player Comparison",
+      "assignments": "Assignments",
+      "reports": "Scouting Reports",
+      "shortlists": "Shortlists",
+      "pipeline": "Pipeline",
+      "assistant": "AI Assistant",
+      "notifications": "Notifications",
+      "settings": "Settings"
+    },
+    "badges": {
+      "assignmentsCount": "8",
+      "phaseEight": "Phase 8",
+      "notificationsCount": "3"
+    },
+    "breadcrumbs": {
+      "root": "Recruitment",
+      "module": "Intelligence",
+      "current": "Dashboard"
+    }
+  },
+  "Dashboard": {
+    "title": "Recruitment Intelligence",
+    "subtitle": "Emerging-market scouting overview, pipeline progression, and priority candidate evaluations.",
+    "marketLabel": "Algerian Ligue Professionnelle 1",
+    "actions": {
+      "discoverPlayers": "Player Database",
+      "createShortlist": "Shortlists",
+      "comparePlayers": "Compare"
+    },
+    "kpiSectionAria": "Key Recruitment Metrics",
+    "kpis": {
+      "playersTracked": {
+        "label": "Players Tracked",
+        "tag": "COVERAGE INDEX",
+        "hint": "Indexed across Ligue Pro 1 clubs",
+        "delta": "+{count} this month"
+      },
+      "shortlistedTargets": {
+        "label": "Shortlisted Targets",
+        "tag": "CLUB SHORTLISTS",
+        "hint": "Active mandate capacity",
+        "delta": "{count} High Priority"
+      },
+      "activeAssignments": {
+        "label": "Active Assignments",
+        "tag": "FIELD MISSIONS",
+        "hint": "Assigned regional scout coverage",
+        "delta": "{count} Matchday Live"
+      },
+      "reportsAwaitingReview": {
+        "label": "Reports Awaiting Review",
+        "tag": "REVIEW QUEUE",
+        "hint": "Pending sporting director sign-off",
+        "delta": "{count} Flagged Sample"
+      }
+    },
+    "pipeline": {
+      "title": "Recruitment Pipeline Overview",
+      "subtitle": "Candidate distribution across club evaluation stages",
+      "totalCandidates": "Total Active Candidates",
+      "avgRatingLabel": "Avg Rating",
+      "stages": {
+        "discovered": "Discovered",
+        "initial_review": "Initial Review",
+        "watching": "Watching",
+        "shortlisted": "Shortlisted",
+        "recommended": "Recommended"
+      }
+    },
+    "priorityTargets": {
+      "title": "Priority Player Targets",
+      "subtitle": "High-percentile Ligue Pro 1 prospects (per 90)",
+      "ratingLabel": "ScoutIQ",
+      "lowSampleWarning": "Low sample",
+      "roles": {
+        "deepLyingPlaymaker": "Deep-Lying Playmaker",
+        "ballPlayingCb": "Ball-Playing CB (LCB)",
+        "invertedWinger": "Inverted Inside Forward",
+        "attackingFullBack": "Attacking Full-Back",
+        "boxToBox": "Box-to-Box Ball Winner"
+      },
+      "metrics": {
+        "progPassesPer90": "Prog. Passes/90",
+        "interceptionsPer90": "Interceptions/90",
+        "aerialWinPct": "Aerial Win %",
+        "progCarriesPer90": "Prog. Carries/90",
+        "xaPer90": "xA/90",
+        "takeOnsPer90": "Succ. Take-Ons/90",
+        "finalThirdEntriesPer90": "Final 3rd Entries/90",
+        "crossAccPct": "Cross Acc. %",
+        "pressuresPer90": "Pressures/90",
+        "duelsWonPct": "Duels Won %"
+      }
+    },
+    "recentReports": {
+      "title": "Recent Scouting Reports",
+      "subtitle": "Latest matchday evaluations logged by club scouts",
+      "filters": {
+        "all": "All",
+        "pending": "Pending Review",
+        "approved": "Approved"
+      },
+      "columns": {
+        "player": "Player & Match",
+        "position": "Pos",
+        "scout": "Scout",
+        "observed": "Observed",
+        "rating": "Rating",
+        "recommendation": "Recommendation",
+        "status": "Status"
+      }
+    },
+    "recommendations": {
+      "Shortlist": "Shortlist",
+      "Watch": "Watch",
+      "Recommend": "Recommend",
+      "Reject": "Reject"
+    },
+    "reportStatuses": {
+      "Approved": "Approved",
+      "Pending Review": "Pending Review",
+      "Draft": "Draft",
+      "Flagged": "Flagged"
+    }
+  }
+}

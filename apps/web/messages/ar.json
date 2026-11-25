@@ -1,0 +1,179 @@
+{
+  "Common": {
+    "brandName": "Scout",
+    "brandSuffix": "IQ",
+    "brandTagline": "الاستخبارات الكروية",
+    "demoWorkspaceBadge": "مساحة تجريبية",
+    "syntheticDataBadge": "بيانات تجريبية اصطناعية",
+    "seedVersionBadge": "بيانات أولية v0.1",
+    "searchPlaceholder": "ابحث عن اللاعبين، القوائم المختصرة، الكشافين...",
+    "shortcutSearch": "⌘K",
+    "collapseSidebar": "طي القائمة الجانبية",
+    "expandSidebar": "توسيع القائمة الجانبية",
+    "openMenu": "فتح قائمة التنقل",
+    "closeMenu": "إغلاق قائمة التنقل",
+    "newReport": "تقرير جديد",
+    "notifications": "الإشعارات",
+    "language": "اللغة",
+    "workspaceName": "نادي الاستقطاب التجريبي",
+    "roleLabel": "المدير الرياضي",
+    "switchWorkspace": "تبديل مساحة النادي",
+    "activeWindow": "نافذة الانتقالات 2025/26",
+    "accountProfile": "ملف الحساب",
+    "workspaceSettings": "إعدادات مساحة العمل",
+    "signOut": "تسجيل الخروج",
+    "viewAll": "عرض الكل",
+    "minutesUnit": "د",
+    "yearsOldUnit": "سنة",
+    "percentileSuffix": "%",
+    "primaryNavigationAria": "القائمة الرئيسية",
+    "breadcrumbAria": "مسار التنقل",
+    "languages": {
+      "en": "English",
+      "fr": "Français",
+      "ar": "العربية"
+    },
+    "languageCodes": {
+      "en": "EN",
+      "fr": "FR",
+      "ar": "AR"
+    }
+  },
+  "Navigation": {
+    "sections": {
+      "overview": "نظرة عامة",
+      "intelligence": "الذكاء التحليلي",
+      "scouting": "الاستكشاف",
+      "recruitment": "الاستقطاب",
+      "workspace": "مساحة العمل"
+    },
+    "items": {
+      "dashboard": "لوحة التحكم",
+      "players": "قاعدة بيانات اللاعبين",
+      "discovery": "اكتشاف المواهب",
+      "compare": "مقارنة اللاعبين",
+      "assignments": "مهام الاستكشاف",
+      "reports": "تقارير الاستكشاف",
+      "shortlists": "القوائم المختصرة",
+      "pipeline": "مسار التعاقدات",
+      "assistant": "المساعد الذكي",
+      "notifications": "الإشعارات",
+      "settings": "الإعدادات"
+    },
+    "badges": {
+      "assignmentsCount": "8",
+      "phaseEight": "المرحلة 8",
+      "notificationsCount": "3"
+    },
+    "breadcrumbs": {
+      "root": "الاستقطاب",
+      "module": "الذكاء التحليلي",
+      "current": "لوحة التحكم"
+    }
+  },
+  "Dashboard": {
+    "title": "استخبارات الاستقطاب الكروي",
+    "subtitle": "نظرة شاملة على الاستكشاف في الأسواق الصاعدة، تقدم مسار التعاقدات، وأبرز الأهداف المرشحة.",
+    "marketLabel": "الرابطة المحترفة الأولى الجزائرية",
+    "actions": {
+      "discoverPlayers": "قاعدة اللاعبين",
+      "createShortlist": "القوائم المختصرة",
+      "comparePlayers": "مقارنة"
+    },
+    "kpiSectionAria": "مؤشرات الاستقطاب الرئيسية",
+    "kpis": {
+      "playersTracked": {
+        "label": "اللاعبون المتابعون",
+        "tag": "تغطية الدوري",
+        "hint": "مفهرسون عبر أندية الرابطة الأولى",
+        "delta": "+{count} هذا الشهر"
+      },
+      "shortlistedTargets": {
+        "label": "الأهداف المختارة",
+        "tag": "القوائم المختصرة",
+        "hint": "ضمن سعة الاستقطاب النشطة",
+        "delta": "{count} أولوية قصوى"
+      },
+      "activeAssignments": {
+        "label": "المهام النشطة",
+        "tag": "متابعة ميدانية",
+        "hint": "تغطية الكشافين الإقليمية",
+        "delta": "{count} مباريات مباشرة"
+      },
+      "reportsAwaitingReview": {
+        "label": "تقارير بانتظار المراجعة",
+        "tag": "قائمة الاعتماد",
+        "hint": "بانتظار اعتماد المدير الرياضي",
+        "delta": "{count} ملاحظات عينة"
+      }
+    },
+    "pipeline": {
+      "title": "نظرة عامة على مسار التعاقدات",
+      "subtitle": "توزيع المرشحين عبر مراحل التقييم بالنادي",
+      "totalCandidates": "إجمالي المرشحين النشطين",
+      "avgRatingLabel": "متوسط التقييم",
+      "stages": {
+        "discovered": "مكتشفون",
+        "initial_review": "مراجعة أولية",
+        "watching": "تحت المراقبة",
+        "shortlisted": "قائمة مختصرة",
+        "recommended": "موصى بهم"
+      }
+    },
+    "priorityTargets": {
+      "title": "أهداف ذات أولوية",
+      "subtitle": "مواهب الرابطة الأولى بأعلى المئينات (لكل 90 دقيقة)",
+      "ratingLabel": "ScoutIQ",
+      "lowSampleWarning": "عينة دقائق محدودة",
+      "roles": {
+        "deepLyingPlaymaker": "صانع ألعاب متأخر",
+        "ballPlayingCb": "مدافع أوسط بناء للهجمة",
+        "invertedWinger": "جناح عكسي هجومي",
+        "attackingFullBack": "ظهير أيسر هجومي",
+        "boxToBox": "لاعب وسط متعدد الأدوار"
+      },
+      "metrics": {
+        "progPassesPer90": "تمريرات تقدمية/90",
+        "interceptionsPer90": "افتكاكات/90",
+        "aerialWinPct": "نسبة الكرات الهوائية",
+        "progCarriesPer90": "تقدم بالكرة/90",
+        "xaPer90": "تمريرات متوقعة حاسمة/90",
+        "takeOnsPer90": "مراوغات ناجحة/90",
+        "finalThirdEntriesPer90": "دخول الثلث الأخير/90",
+        "crossAccPct": "دقة العرضيات %",
+        "pressuresPer90": "ضغط دفاعي/90",
+        "duelsWonPct": "نسبة الالتحامات الناجحة"
+      }
+    },
+    "recentReports": {
+      "title": "أحدث تقارير الاستكشاف",
+      "subtitle": "آخر تقييمات المباريات المسجلة من طرف كشافي النادي",
+      "filters": {
+        "all": "الكل",
+        "pending": "قيد المراجعة",
+        "approved": "معتمد"
+      },
+      "columns": {
+        "player": "اللاعب والمباراة",
+        "position": "المركز",
+        "scout": "الكشاف",
+        "observed": "الدقائق",
+        "rating": "التقييم",
+        "recommendation": "التوصية",
+        "status": "الحالة"
+      }
+    },
+    "recommendations": {
+      "Shortlist": "قائمة مختصرة",
+      "Watch": "مراقبة",
+      "Recommend": "توصية بالتعاقد",
+      "Reject": "مستبعد"
+    },
+    "reportStatuses": {
+      "Approved": "معتمد",
+      "Pending Review": "قيد المراجعة",
+      "Draft": "مسودة",
+      "Flagged": "ملاحظة عينة"
+    }
+  }
+}
