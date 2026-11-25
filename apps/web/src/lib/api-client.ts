@@ -1,0 +1,130 @@
+import { routing } from "@/i18n/routing";
+import { clearAuthStorage, readAuthStorage } from "@/lib/auth-storage";
+
+export class ApiError extends Error {
+  status: number;
+  details: unknown;
+
+  constructor(status: number, message: string, details?: unknown) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.details = details;
+  }
+}
+
+type UnauthorizedListener = () => void;
+const unauthorizedListeners = new Set<UnauthorizedListener>();
+
+export function onApiUnauthorized(listener: UnauthorizedListener): () => void {
+  unauthorizedListeners.add(listener);
+  return () => {
+    unauthorizedListeners.delete(listener);
+  };
+}
+
+function getApiBaseUrl(): string {
+  const base =
+    process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1";
+  return base.replace(/\/+$/, "");
+}
+
+function resolveCurrentLocale(): string {
+  if (typeof window === "undefined") {
+    return routing.defaultLocale;
+  }
+  const firstSegment = window.location.pathname.split("/").filter(Boolean)[0];
+  if (
+    firstSegment &&
+    (routing.locales as readonly string[]).includes(firstSegment)
+  ) {
+    return firstSegment;
+  }
+  return routing.defaultLocale;
+}
+
+export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
+  body?: unknown;
+  skipAuthRedirect?: boolean;
+  workspaceId?: string | null;
+}
+
+async function request<T>(
+  path: string,
+  options: ApiRequestOptions = {}
+): Promise<T> {
+  const {
+    body,
+    headers: customHeaders,
+    skipAuthRedirect = false,
+    workspaceId: overrideWorkspaceId,
+    ...rest
+  } = options;
+
+  const auth = readAuthStorage();
+  const headers = new Headers(customHeaders);
+
+  if (body !== undefined && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  if (auth?.accessToken && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${auth.accessToken}`);
+  }
+
+  const resolvedWorkspaceId =
+    overrideWorkspaceId !== undefined
+      ? overrideWorkspaceId
+      : auth?.activeWorkspaceId;
+
+  if (resolvedWorkspaceId && !headers.has("x-workspace-id")) {
+    headers.set("x-workspace-id", resolvedWorkspaceId);
+  }
+
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const response = await fetch(`${getApiBaseUrl()}${normalizedPath}`, {
+    ...rest,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+
+  const contentType = response.headers.get("content-type") ?? "";
+  const isJson = contentType.includes("application/json");
+  const payload = isJson ? await response.json().catch(() => null) : null;
+
+  if (response.status === 401 && !skipAuthRedirect) {
+    clearAuthStorage();
+    unauthorizedListeners.forEach((listener) => listener());
+    if (typeof window !== "undefined") {
+      const locale = resolveCurrentLocale();
+      const loginPath = `/${locale}/login`;
+      if (!window.location.pathname.startsWith(loginPath)) {
+        window.location.replace(loginPath);
+      }
+    }
+  }
+
+  if (!response.ok) {
+    const rawMessage =
+      payload && typeof payload === "object" && "message" in payload
+        ? (payload as { message?: string | string[] }).message
+        : undefined;
+    const message = Array.isArray(rawMessage)
+      ? rawMessage.join(", ")
+      : rawMessage || response.statusText || "Request failed";
+    throw new ApiError(response.status, message, payload);
+  }
+
+  return payload as T;
+}
+
+export const apiClient = {
+  get: <T>(path: string, options?: ApiRequestOptions) =>
+    request<T>(path, { ...options, method: "GET" }),
+  post: <T>(path: string, body?: unknown, options?: ApiRequestOptions) =>
+    request<T>(path, { ...options, method: "POST", body }),
+  patch: <T>(path: string, body?: unknown, options?: ApiRequestOptions) =>
+    request<T>(path, { ...options, method: "PATCH", body }),
+  delete: <T>(path: string, options?: ApiRequestOptions) =>
+    request<T>(path, { ...options, method: "DELETE" }),
+};

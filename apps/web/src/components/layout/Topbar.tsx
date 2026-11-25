@@ -6,9 +6,11 @@ import {
   CalendarRange,
   ChevronRight,
   Globe,
+  LogOut,
   Menu,
   Plus,
   Search,
+  Shield,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -29,11 +31,19 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useAuth } from "@/context/AuthContext";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 
 interface TopbarProps {
   onOpenMobileMenu: () => void;
+}
+
+function getInitials(fullName?: string | null): string {
+  if (!fullName) return "SQ";
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ""}${parts[parts.length - 1][0] ?? ""}`.toUpperCase();
 }
 
 export function Topbar({ onOpenMobileMenu }: TopbarProps) {
@@ -42,6 +52,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
   const pathname = usePathname();
   const tCommon = useTranslations("Common");
   const tNav = useTranslations("Navigation");
+  const { user, activeWorkspace, logout } = useAuth();
 
   const handleLocaleChange = (nextLocale: string) => {
     if (nextLocale !== locale) {
@@ -88,8 +99,18 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
         </div>
       </div>
 
-      {/* End Cluster: Active Window + New Report + Notifications + Language Switcher + Profile */}
+      {/* End Cluster: Active Workspace + Window + New Report + Notifications + Language + Profile */}
       <div className="flex shrink-0 items-center gap-2">
+        {activeWorkspace && (
+          <Badge
+            variant="outline"
+            className="hidden h-8 items-center gap-1.5 rounded-md border-border bg-card px-2.5 text-xs font-medium text-foreground xl:inline-flex"
+          >
+            <Shield className="size-3.5 text-primary" />
+            <span className="max-w-44 truncate">{activeWorkspace.name}</span>
+          </Badge>
+        )}
+
         <Badge
           variant="outline"
           className="hidden h-8 items-center gap-1.5 rounded-md border-border bg-secondary px-2.5 font-sans text-xs font-medium text-foreground md:inline-flex"
@@ -175,34 +196,40 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* User Profile */}
+        {/* User Profile + Logout */}
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
               <button
                 type="button"
                 aria-label={tCommon("accountProfile")}
-                className="rounded-full outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className="flex items-center gap-2 rounded-full pe-1 outline-none focus-visible:ring-1 focus-visible:ring-ring"
               />
             }
           >
             <Avatar className="size-8 border border-border">
               <AvatarFallback className="bg-primary/15 font-heading text-xs font-semibold text-primary">
-                SD
+                {getInitials(user?.fullName)}
               </AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            className="w-52 border border-border-elevated bg-popover text-popover-foreground"
+            className="w-60 border border-border-elevated bg-popover text-popover-foreground"
           >
             <DropdownMenuLabel className="flex flex-col gap-0.5 py-1.5">
-              <span className="text-xs font-semibold text-foreground">
-                {tCommon("roleLabel")}
+              <span className="truncate text-xs font-semibold text-foreground">
+                {user?.fullName ?? tCommon("roleLabel")}
               </span>
-              <span className="font-mono text-[10px] text-signal-amber">
-                {tCommon("demoWorkspaceBadge")}
+              <span className="truncate text-[11px] font-normal text-muted-foreground">
+                {user?.email}
               </span>
+              {activeWorkspace && (
+                <span className="mt-1 truncate font-mono text-[10px] text-primary uppercase">
+                  {activeWorkspace.name} •{" "}
+                  {tCommon(`roles.${activeWorkspace.role}`)}
+                </span>
+              )}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="text-xs">
@@ -212,8 +239,13 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
               {tCommon("workspaceSettings")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" className="text-xs">
-              {tCommon("signOut")}
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={logout}
+              className="gap-2 text-xs"
+            >
+              <LogOut className="size-3.5" />
+              <span>{tCommon("signOut")}</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

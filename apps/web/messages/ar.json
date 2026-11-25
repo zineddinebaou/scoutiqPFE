@@ -4,8 +4,8 @@
     "brandSuffix": "IQ",
     "brandTagline": "الاستخبارات الكروية",
     "demoWorkspaceBadge": "مساحة تجريبية",
-    "syntheticDataBadge": "بيانات تجريبية اصطناعية",
-    "seedVersionBadge": "بيانات أولية v0.1",
+    "syntheticDataBadge": "SYNTHETIC DEMO DATA",
+    "seedVersionBadge": "متصل بالخادم",
     "searchPlaceholder": "ابحث عن اللاعبين، القوائم المختصرة، الكشافين...",
     "shortcutSearch": "⌘K",
     "collapseSidebar": "طي القائمة الجانبية",
@@ -15,8 +15,8 @@
     "newReport": "تقرير جديد",
     "notifications": "الإشعارات",
     "language": "اللغة",
-    "workspaceName": "نادي الاستقطاب التجريبي",
-    "roleLabel": "المدير الرياضي",
+    "workspaceName": "مساحة النادي",
+    "roleLabel": "عضو بالنادي",
     "switchWorkspace": "تبديل مساحة النادي",
     "activeWindow": "نافذة الانتقالات 2025/26",
     "accountProfile": "ملف الحساب",
@@ -28,6 +28,16 @@
     "percentileSuffix": "%",
     "primaryNavigationAria": "القائمة الرئيسية",
     "breadcrumbAria": "مسار التنقل",
+    "loadingWorkspace": "جارٍ التحقق من جلسة النادي...",
+    "retry": "إعادة المحاولة",
+    "roles": {
+      "CLUB_ADMIN": "مدير النظام بالنادي",
+      "SPORTING_DIRECTOR": "المدير الرياضي",
+      "HEAD_SCOUT": "رئيس الكشافين",
+      "SCOUT": "كشاف",
+      "ANALYST": "محلل أداء",
+      "VIEWER": "مشاهد"
+    },
     "languages": {
       "en": "English",
       "fr": "Français",
@@ -71,10 +81,60 @@
       "current": "لوحة التحكم"
     }
   },
+  "Authentication": {
+    "badge": "دخول آمن متعدد الأندية",
+    "tabs": {
+      "login": "تسجيل الدخول",
+      "register": "إنشاء مساحة نادٍ"
+    },
+    "login": {
+      "title": "تسجيل الدخول إلى ScoutIQ",
+      "subtitle": "ادخل إلى القوائم المختصرة وتقارير الاستكشاف ومسار التعاقدات المعزول لناديك.",
+      "submit": "دخول إلى مساحة النادي",
+      "submitting": "جارٍ التحقق..."
+    },
+    "register": {
+      "title": "إنشاء مساحة عمل للنادي",
+      "subtitle": "أنشئ مساحة استقطاب معزولة بصلاحيات مدير النادي.",
+      "submit": "إنشاء مساحة النادي",
+      "submitting": "جارٍ الإنشاء..."
+    },
+    "fields": {
+      "email": "البريد الإلكتروني المهني",
+      "emailPlaceholder": "director@club.dz",
+      "password": "كلمة المرور",
+      "passwordPlaceholder": "8 أحرف على الأقل",
+      "fullName": "الاسم الكامل",
+      "fullNamePlaceholder": "كريم بن علي",
+      "clubName": "اسم النادي / مساحة العمل",
+      "clubNamePlaceholder": "شباب بلوزداد للاستقطاب",
+      "preferredLocale": "اللغة المفضلة"
+    },
+    "errors": {
+      "invalidEmail": "يرجى إدخال بريد إلكتروني صحيح.",
+      "passwordTooShort": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+      "requiredField": "هذا الحقل مطلوب.",
+      "generic": "تعذر تسجيل الدخول. يرجى التحقق من البيانات المدخلة."
+    },
+    "briefing": {
+      "eyebrow": "منصة استخبارات الاستقطاب الكروي",
+      "headline": "استكشاف مبني على الأدلة، معزول لكل نادٍ.",
+      "description": "كل قائمة مختصرة وتقرير استكشاف وقرار في مسار التعاقدات معزول تماماً داخل مساحة ناديك ومدعوم بمؤشرات مقارنة دقيقة حسب المركز.",
+      "points": {
+        "isolationTitle": "عزل تام لبيانات الأندية",
+        "isolationBody": "يتم التحقق من عضوية النادي على الخادم في كل طلب لضمان عدم تسرب أي بيانات.",
+        "integrityTitle": "شفافية وموثوقية البيانات",
+        "integrityBody": "تُعرض مصادر البيانات وحجم دقائق اللعب وشارات البيانات التجريبية بوضوح.",
+        "multilingualTitle": "دعم كامل للعربية (RTL)",
+        "multilingualBody": "مصممة أصلاً للعمل بسلاسة بالعربية والفرنسية والإنجليزية."
+      }
+    }
+  },
   "Dashboard": {
     "title": "استخبارات الاستقطاب الكروي",
-    "subtitle": "نظرة شاملة على الاستكشاف في الأسواق الصاعدة، تقدم مسار التعاقدات، وأبرز الأهداف المرشحة.",
-    "marketLabel": "الرابطة المحترفة الأولى الجزائرية",
+    "subtitle": "مؤشرات مساحة النادي الفعلية، توزيع مسار التعاقدات، وأحدث تقارير الاستكشاف.",
+    "loading": "جارٍ تحميل بيانات مساحة النادي...",
+    "errorTitle": "تعذر تحميل لوحة التحكم",
     "actions": {
       "discoverPlayers": "قاعدة اللاعبين",
       "createShortlist": "القوائم المختصرة",
@@ -83,71 +143,62 @@
     "kpiSectionAria": "مؤشرات الاستقطاب الرئيسية",
     "kpis": {
       "playersTracked": {
-        "label": "اللاعبون المتابعون",
-        "tag": "تغطية الدوري",
-        "hint": "مفهرسون عبر أندية الرابطة الأولى",
-        "delta": "+{count} هذا الشهر"
+        "label": "اللاعبون المفهرسون",
+        "tag": "السجل العالمي",
+        "hint": "اللاعبون المسجلون في قاعدة البيانات العالمية",
+        "meta": "قاعدة عالمية"
       },
       "shortlistedTargets": {
         "label": "الأهداف المختارة",
         "tag": "القوائم المختصرة",
-        "hint": "ضمن سعة الاستقطاب النشطة",
-        "delta": "{count} أولوية قصوى"
+        "hint": "موزعون على {count} قائمة مختصرة للنادي",
+        "meta": "{count} قوائم"
       },
       "activeAssignments": {
         "label": "المهام النشطة",
-        "tag": "متابعة ميدانية",
-        "hint": "تغطية الكشافين الإقليمية",
-        "delta": "{count} مباريات مباشرة"
+        "tag": "مهام الكشافين",
+        "hint": "المهام الميدانية قيد الانتظار أو التنفيذ",
+        "meta": "مساحة النادي"
       },
       "reportsAwaitingReview": {
-        "label": "تقارير بانتظار المراجعة",
-        "tag": "قائمة الاعتماد",
-        "hint": "بانتظار اعتماد المدير الرياضي",
-        "delta": "{count} ملاحظات عينة"
+        "label": "تقارير الاستكشاف",
+        "tag": "سجل التقييمات",
+        "hint": "{pending} بانتظار اعتماد المدير الرياضي",
+        "meta": "{pending} قيد المراجعة"
       }
     },
     "pipeline": {
       "title": "نظرة عامة على مسار التعاقدات",
-      "subtitle": "توزيع المرشحين عبر مراحل التقييم بالنادي",
-      "totalCandidates": "إجمالي المرشحين النشطين",
-      "avgRatingLabel": "متوسط التقييم",
+      "subtitle": "توزيع المرشحين الفعلي عبر المراحل الثماني لمسار التعاقد",
+      "totalCandidates": "إجمالي اللاعبين في المسار",
+      "empty": "لم تتم إضافة أي لاعب إلى مسار التعاقدات لهذا النادي بعد.",
       "stages": {
-        "discovered": "مكتشفون",
-        "initial_review": "مراجعة أولية",
-        "watching": "تحت المراقبة",
-        "shortlisted": "قائمة مختصرة",
-        "recommended": "موصى بهم"
+        "IDENTIFIED": "مكتشف",
+        "INITIAL_REVIEW": "مراجعة أولية",
+        "SCOUTING": "تحت الاستكشاف",
+        "SHORTLISTED": "قائمة مختصرة",
+        "CONTACT": "تواصل أولي",
+        "NEGOTIATION": "مفاوضات",
+        "SIGNED": "تم التوقيع",
+        "REJECTED": "مرفوض"
       }
     },
     "priorityTargets": {
-      "title": "أهداف ذات أولوية",
-      "subtitle": "مواهب الرابطة الأولى بأعلى المئينات (لكل 90 دقيقة)",
+      "title": "الأهداف المختارة ذات الأولوية",
+      "subtitle": "أبرز المرشحين من القوائم المختصرة للنادي",
       "ratingLabel": "ScoutIQ",
       "lowSampleWarning": "عينة دقائق محدودة",
-      "roles": {
-        "deepLyingPlaymaker": "صانع ألعاب متأخر",
-        "ballPlayingCb": "مدافع أوسط بناء للهجمة",
-        "invertedWinger": "جناح عكسي هجومي",
-        "attackingFullBack": "ظهير أيسر هجومي",
-        "boxToBox": "لاعب وسط متعدد الأدوار"
-      },
-      "metrics": {
-        "progPassesPer90": "تمريرات تقدمية/90",
-        "interceptionsPer90": "افتكاكات/90",
-        "aerialWinPct": "نسبة الكرات الهوائية",
-        "progCarriesPer90": "تقدم بالكرة/90",
-        "xaPer90": "تمريرات متوقعة حاسمة/90",
-        "takeOnsPer90": "مراوغات ناجحة/90",
-        "finalThirdEntriesPer90": "دخول الثلث الأخير/90",
-        "crossAccPct": "دقة العرضيات %",
-        "pressuresPer90": "ضغط دفاعي/90",
-        "duelsWonPct": "نسبة الالتحامات الناجحة"
+      "empty": "لا يوجد لاعبون في القوائم المختصرة لهذا النادي بعد.",
+      "priorities": {
+        "HIGH": "مرتفعة",
+        "MEDIUM": "متوسطة",
+        "LOW": "منخفضة"
       }
     },
     "recentReports": {
       "title": "أحدث تقارير الاستكشاف",
-      "subtitle": "آخر تقييمات المباريات المسجلة من طرف كشافي النادي",
+      "subtitle": "آخر تقييمات المباريات المسجلة داخل مساحة هذا النادي",
+      "empty": "لا توجد تقارير استكشاف مسجلة لهذا النادي بعد.",
       "filters": {
         "all": "الكل",
         "pending": "قيد المراجعة",
@@ -164,16 +215,14 @@
       }
     },
     "recommendations": {
-      "Shortlist": "قائمة مختصرة",
-      "Watch": "مراقبة",
-      "Recommend": "توصية بالتعاقد",
-      "Reject": "مستبعد"
+      "SHORTLIST": "قائمة مختصرة",
+      "WATCH": "مراقبة",
+      "RECOMMEND": "توصية بالتعاقد",
+      "REJECT": "مستبعد"
     },
     "reportStatuses": {
-      "Approved": "معتمد",
-      "Pending Review": "قيد المراجعة",
-      "Draft": "مسودة",
-      "Flagged": "ملاحظة عينة"
+      "APPROVED": "معتمد",
+      "PENDING_REVIEW": "قيد المراجعة"
     }
   }
 }

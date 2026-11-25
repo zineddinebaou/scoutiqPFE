@@ -4,8 +4,8 @@
     "brandSuffix": "IQ",
     "brandTagline": "Intelligence",
     "demoWorkspaceBadge": "ESPACE DÉMO",
-    "syntheticDataBadge": "DONNÉES DÉMO SYNTHÉTIQUES",
-    "seedVersionBadge": "JEU MVP v0.1",
+    "syntheticDataBadge": "SYNTHETIC DEMO DATA",
+    "seedVersionBadge": "API CONNECTÉE",
     "searchPlaceholder": "Rechercher joueurs, shortlists, recruteurs...",
     "shortcutSearch": "⌘K",
     "collapseSidebar": "Réduire la barre latérale",
@@ -15,8 +15,8 @@
     "newReport": "Nouveau rapport",
     "notifications": "Notifications",
     "language": "Langue",
-    "workspaceName": "Club Recrutement Démo",
-    "roleLabel": "Directeur Sportif",
+    "workspaceName": "Espace Club",
+    "roleLabel": "Membre du club",
     "switchWorkspace": "Changer d'espace club",
     "activeWindow": "Mercato actif 2025/26",
     "accountProfile": "Profil utilisateur",
@@ -28,6 +28,16 @@
     "percentileSuffix": "e%",
     "primaryNavigationAria": "Navigation principale",
     "breadcrumbAria": "Fil d'Ariane",
+    "loadingWorkspace": "Vérification de la session club...",
+    "retry": "Réessayer",
+    "roles": {
+      "CLUB_ADMIN": "Admin du club",
+      "SPORTING_DIRECTOR": "Directeur sportif",
+      "HEAD_SCOUT": "Responsable recrutement",
+      "SCOUT": "Recruteur",
+      "ANALYST": "Analyste",
+      "VIEWER": "Observateur"
+    },
     "languages": {
       "en": "English",
       "fr": "Français",
@@ -71,10 +81,60 @@
       "current": "Tableau de bord"
     }
   },
+  "Authentication": {
+    "badge": "ACCÈS ESPACE MULTI-CLUB",
+    "tabs": {
+      "login": "Connexion",
+      "register": "Créer un espace club"
+    },
+    "login": {
+      "title": "Connexion à ScoutIQ",
+      "subtitle": "Accédez aux shortlists, rapports de scouting et au pipeline isolés de votre club.",
+      "submit": "Accéder à l'espace",
+      "submitting": "Authentification..."
+    },
+    "register": {
+      "title": "Créer un espace club",
+      "subtitle": "Initialisez un espace de recrutement isolé avec le rôle Administrateur du club.",
+      "submit": "Créer l'espace club",
+      "submitting": "Création en cours..."
+    },
+    "fields": {
+      "email": "E-mail professionnel",
+      "emailPlaceholder": "directeur@club.dz",
+      "password": "Mot de passe",
+      "passwordPlaceholder": "8 caractères minimum",
+      "fullName": "Nom complet",
+      "fullNamePlaceholder": "Karim Benali",
+      "clubName": "Nom du club / espace",
+      "clubNamePlaceholder": "CR Belouizdad Recrutement",
+      "preferredLocale": "Langue préférée"
+    },
+    "errors": {
+      "invalidEmail": "Veuillez saisir une adresse e-mail valide.",
+      "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
+      "requiredField": "Ce champ est obligatoire.",
+      "generic": "Échec de l'authentification. Veuillez vérifier vos identifiants."
+    },
+    "briefing": {
+      "eyebrow": "INTELLIGENCE DE RECRUTEMENT",
+      "headline": "Le scouting fondé sur les preuves, isolé par club.",
+      "description": "Chaque shortlist, rapport d'observation et décision de pipeline est strictement isolé par club et appuyé sur des percentiles comparables par poste.",
+      "points": {
+        "isolationTitle": "Isolation stricte par club",
+        "isolationBody": "Les shortlists, rapports et suivis sont filtrés côté serveur selon votre appartenance vérifiée.",
+        "integrityTitle": "Transparence des sources",
+        "integrityBody": "Le volume de minutes, la source des données et les marqueurs démo restent toujours visibles.",
+        "multilingualTitle": "Multilingue & RTL natif",
+        "multilingualBody": "Conçu nativement pour travailler en anglais, français et arabe (RTL)."
+      }
+    }
+  },
   "Dashboard": {
     "title": "Intelligence de Recrutement",
-    "subtitle": "Synthèse du scouting marchés émergents, dynamique du pipeline et évaluations prioritaires.",
-    "marketLabel": "Ligue Professionnelle 1 Algérie",
+    "subtitle": "Indicateurs temps réel de l'espace club, répartition du pipeline et évaluations de scouting.",
+    "loading": "Chargement des données de l'espace club...",
+    "errorTitle": "Impossible de charger le tableau de bord",
     "actions": {
       "discoverPlayers": "Base de joueurs",
       "createShortlist": "Shortlists",
@@ -83,71 +143,62 @@
     "kpiSectionAria": "Indicateurs clés de recrutement",
     "kpis": {
       "playersTracked": {
-        "label": "Joueurs suivis",
-        "tag": "COUVERTURE MARCHÉ",
-        "hint": "Indexés en Ligue Pro 1",
-        "delta": "+{count} ce mois-ci"
+        "label": "Joueurs indexés",
+        "tag": "RÉFÉRENTIEL GLOBAL",
+        "hint": "Joueurs suivis dans la base globale",
+        "meta": "Base globale"
       },
       "shortlistedTargets": {
         "label": "Cibles shortlistées",
         "tag": "SHORTLISTS CLUB",
-        "hint": "Capacité du mandat actif",
-        "delta": "{count} haute priorité"
+        "hint": "Répartis sur {count} shortlist(s) du club",
+        "meta": "{count} listes"
       },
       "activeAssignments": {
         "label": "Missions actives",
         "tag": "TERRAIN & VIDÉO",
-        "hint": "Couverture régionale des recruteurs",
-        "delta": "{count} matchs en direct"
+        "hint": "Missions en attente ou en cours",
+        "meta": "Espace club"
       },
       "reportsAwaitingReview": {
-        "label": "Rapports à valider",
-        "tag": "FILE DE VALIDATION",
-        "hint": "En attente de revue direction sportive",
-        "delta": "{count} échantillons signalés"
+        "label": "Rapports de scouting",
+        "tag": "JOURNAL DE SCOUTING",
+        "hint": "{pending} en attente de validation direction",
+        "meta": "{pending} à valider"
       }
     },
     "pipeline": {
       "title": "Vue du Pipeline de Recrutement",
-      "subtitle": "Répartition des cibles par étape d'évaluation",
-      "totalCandidates": "Total des candidats actifs",
-      "avgRatingLabel": "Note moy.",
+      "subtitle": "Répartition des cibles sur les 8 étapes du pipeline club",
+      "totalCandidates": "Total dans le pipeline",
+      "empty": "Aucun joueur n'a encore été ajouté au pipeline de ce club.",
       "stages": {
-        "discovered": "Identifiés",
-        "initial_review": "Revue initiale",
-        "watching": "En observation",
-        "shortlisted": "Shortlistés",
-        "recommended": "Recommandés"
+        "IDENTIFIED": "Identifiés",
+        "INITIAL_REVIEW": "Revue initiale",
+        "SCOUTING": "En supervision",
+        "SHORTLISTED": "Shortlistés",
+        "CONTACT": "Prise de contact",
+        "NEGOTIATION": "Négociation",
+        "SIGNED": "Recrutés",
+        "REJECTED": "Écartés"
       }
     },
     "priorityTargets": {
-      "title": "Cibles Prioritaires",
-      "subtitle": "Profils Ligue Pro 1 à percentiles élevés (/90)",
+      "title": "Cibles Prioritaires Shortlistées",
+      "subtitle": "Principaux profils suivis dans les shortlists du club",
       "ratingLabel": "ScoutIQ",
       "lowSampleWarning": "Échantillon réduit",
-      "roles": {
-        "deepLyingPlaymaker": "Meneur de jeu reculé",
-        "ballPlayingCb": "Défenseur central relanceur",
-        "invertedWinger": "Ailier intérieur inversé",
-        "attackingFullBack": "Latéral offensif",
-        "boxToBox": "Milieu box-to-box récupérateur"
-      },
-      "metrics": {
-        "progPassesPer90": "Passes prog./90",
-        "interceptionsPer90": "Interceptions/90",
-        "aerialWinPct": "% Duels aériens",
-        "progCarriesPer90": "Conduites prog./90",
-        "xaPer90": "xA/90",
-        "takeOnsPer90": "Dribbles réussis/90",
-        "finalThirdEntriesPer90": "Entrées dernier tiers/90",
-        "crossAccPct": "% Centres réussis",
-        "pressuresPer90": "Pressings/90",
-        "duelsWonPct": "% Duels gagnés"
+      "empty": "Aucun joueur n'est encore shortlisté dans cet espace.",
+      "priorities": {
+        "HIGH": "HAUTE",
+        "MEDIUM": "MOYENNE",
+        "LOW": "BASSE"
       }
     },
     "recentReports": {
       "title": "Rapports de Scouting Récents",
-      "subtitle": "Dernières observations de match saisies par les recruteurs",
+      "subtitle": "Dernières évaluations de match saisies dans cet espace",
+      "empty": "Aucun rapport de scouting enregistré pour ce club.",
       "filters": {
         "all": "Tous",
         "pending": "À valider",
@@ -164,16 +215,14 @@
       }
     },
     "recommendations": {
-      "Shortlist": "Shortlist",
-      "Watch": "À suivre",
-      "Recommend": "Recommandé",
-      "Reject": "Écarté"
+      "SHORTLIST": "Shortlist",
+      "WATCH": "À suivre",
+      "RECOMMEND": "Recommandé",
+      "REJECT": "Écarté"
     },
     "reportStatuses": {
-      "Approved": "Validé",
-      "Pending Review": "À valider",
-      "Draft": "Brouillon",
-      "Flagged": "Signalé"
+      "APPROVED": "Validé",
+      "PENDING_REVIEW": "À valider"
     }
   }
 }

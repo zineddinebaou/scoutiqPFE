@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import {
+  Check,
   ChevronsUpDown,
   PanelLeftClose,
   PanelLeftOpen,
@@ -24,6 +25,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useAuth } from "@/context/AuthContext";
 import { Link, usePathname } from "@/i18n/navigation";
 import { isRtlLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -47,6 +49,7 @@ export function Sidebar({
   const isRtl = isRtlLocale(locale);
   const tCommon = useTranslations("Common");
   const tNav = useTranslations("Navigation");
+  const { activeWorkspace, workspaces, setActiveWorkspaceId } = useAuth();
 
   const isRouteActive = (href: string) => {
     if (href === "/") {
@@ -64,7 +67,6 @@ export function Sidebar({
         mobileOpen ? "flex w-64 shadow-2xl" : "hidden lg:flex"
       )}
     >
-      {/* Top Brand + Workspace Identity + 5 Navigation Groups */}
       <div className="flex min-h-0 flex-1 flex-col">
         {/* Brand Header */}
         <div
@@ -147,7 +149,7 @@ export function Sidebar({
           </div>
         )}
 
-        {/* Workspace Identity Switcher */}
+        {/* Active Club Workspace Switcher */}
         <div className={cn("px-3 py-3", collapsed && "lg:px-2")}>
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -169,10 +171,12 @@ export function Sidebar({
                 {(!collapsed || mobileOpen) && (
                   <div className={cn("min-w-0 flex-1", collapsed && "lg:hidden")}>
                     <p className="truncate text-xs leading-tight font-semibold text-foreground">
-                      {tCommon("workspaceName")}
+                      {activeWorkspace?.name ?? tCommon("workspaceName")}
                     </p>
-                    <p className="mt-0.5 truncate font-mono text-[10px] text-signal-amber uppercase">
-                      {tCommon("demoWorkspaceBadge")}
+                    <p className="mt-0.5 truncate font-mono text-[10px] text-primary uppercase">
+                      {activeWorkspace
+                        ? tCommon(`roles.${activeWorkspace.role}`)
+                        : tCommon("roleLabel")}
                     </p>
                   </div>
                 )}
@@ -189,23 +193,36 @@ export function Sidebar({
             <DropdownMenuContent
               align="start"
               side={isRtl ? "left" : "right"}
-              className="w-56 border border-border-elevated bg-popover text-popover-foreground"
+              className="w-60 border border-border-elevated bg-popover text-popover-foreground"
             >
               <DropdownMenuLabel className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
                 {tCommon("switchWorkspace")}
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="flex items-center justify-between gap-2">
-                <span className="truncate text-xs font-medium">
-                  {tCommon("workspaceName")}
-                </span>
-                <Badge
-                  variant="outline"
-                  className="rounded border-signal-amber/40 bg-signal-amber/10 px-1.5 py-0 font-mono text-[10px] text-signal-amber"
+              {workspaces.map((ws) => (
+                <DropdownMenuItem
+                  key={ws.id}
+                  onClick={() => setActiveWorkspaceId(ws.id)}
+                  className="flex items-center justify-between gap-2"
                 >
-                  {tCommon("demoWorkspaceBadge")}
-                </Badge>
-              </DropdownMenuItem>
+                  <div className="flex min-w-0 items-center gap-2">
+                    {ws.id === activeWorkspace?.id ? (
+                      <Check className="size-3.5 shrink-0 text-primary" />
+                    ) : (
+                      <span className="size-3.5 shrink-0" />
+                    )}
+                    <span className="truncate text-xs font-medium">
+                      {ws.name}
+                    </span>
+                  </div>
+                  <Badge
+                    variant="outline"
+                    className="rounded border-border bg-secondary px-1.5 py-0 font-mono text-[9px] text-muted-foreground"
+                  >
+                    {tCommon(`roles.${ws.role}`)}
+                  </Badge>
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -299,7 +316,7 @@ export function Sidebar({
         </nav>
       </div>
 
-      {/* Bottom Seed Provenance Indicator */}
+      {/* Bottom Connection Footer */}
       <div className="shrink-0 border-t border-sidebar-border p-3">
         {!collapsed || mobileOpen ? (
           <div
@@ -309,7 +326,7 @@ export function Sidebar({
             )}
           >
             <div className="flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-signal-amber" />
+              <span className="size-1.5 rounded-full bg-primary" />
               <span className="font-mono text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
                 {tCommon("seedVersionBadge")}
               </span>
@@ -326,7 +343,7 @@ export function Sidebar({
                   <div className="flex size-8 items-center justify-center rounded-md border border-border bg-background" />
                 }
               >
-                <span className="size-2 rounded-full bg-signal-amber" />
+                <span className="size-2 rounded-full bg-primary" />
               </TooltipTrigger>
               <TooltipContent side={isRtl ? "left" : "right"}>
                 {tCommon("seedVersionBadge")}

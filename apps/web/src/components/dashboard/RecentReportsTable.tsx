@@ -22,17 +22,20 @@ import {
 } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import type { RecentScoutingReport } from "@/types/scouting";
-import {
-  RECOMMENDATION_BADGE_CLASSES,
-  REPORT_STATUS_BADGE_CLASSES,
-} from "./styles";
+import type { DashboardRecentReport } from "@/types/scouting";
+import { RECOMMENDATION_BADGE_CLASSES } from "./styles";
 
 interface RecentReportsTableProps {
-  reports: RecentScoutingReport[];
+  reports: DashboardRecentReport[];
 }
 
 type StatusFilter = "all" | "pending" | "approved";
+
+function toInitials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ""}${parts[parts.length - 1][0] ?? ""}`.toUpperCase();
+}
 
 export function RecentReportsTable({ reports }: RecentReportsTableProps) {
   const tCommon = useTranslations("Common");
@@ -41,10 +44,10 @@ export function RecentReportsTable({ reports }: RecentReportsTableProps) {
 
   const filteredReports = React.useMemo(() => {
     if (filter === "pending") {
-      return reports.filter((r) => r.status === "Pending Review");
+      return reports.filter((r) => !r.isApproved);
     }
     if (filter === "approved") {
-      return reports.filter((r) => r.status === "Approved");
+      return reports.filter((r) => r.isApproved);
     }
     return reports;
   }, [reports, filter]);
@@ -58,12 +61,12 @@ export function RecentReportsTable({ reports }: RecentReportsTableProps) {
     {
       key: "pending",
       label: t("recentReports.filters.pending"),
-      count: reports.filter((r) => r.status === "Pending Review").length,
+      count: reports.filter((r) => !r.isApproved).length,
     },
     {
       key: "approved",
       label: t("recentReports.filters.approved"),
-      count: reports.filter((r) => r.status === "Approved").length,
+      count: reports.filter((r) => r.isApproved).length,
     },
   ];
 
@@ -109,117 +112,140 @@ export function RecentReportsTable({ reports }: RecentReportsTableProps) {
       </CardHeader>
 
       <CardContent className="px-0">
-        <Table>
-          <TableHeader>
-            <TableRow className="border-b border-border hover:bg-transparent">
-              <TableHead className="h-8 ps-4 text-start font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                {t("recentReports.columns.player")}
-              </TableHead>
-              <TableHead className="h-8 text-start font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                {t("recentReports.columns.position")}
-              </TableHead>
-              <TableHead className="h-8 text-start font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                {t("recentReports.columns.scout")}
-              </TableHead>
-              <TableHead className="h-8 text-end font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                {t("recentReports.columns.observed")}
-              </TableHead>
-              <TableHead className="h-8 text-end font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                {t("recentReports.columns.rating")}
-              </TableHead>
-              <TableHead className="h-8 text-start font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                {t("recentReports.columns.recommendation")}
-              </TableHead>
-              <TableHead className="h-8 pe-4 text-start font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                {t("recentReports.columns.status")}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
+        {filteredReports.length === 0 ? (
+          <p className="mx-4 rounded-md border border-dashed border-border bg-secondary/50 px-3 py-6 text-center text-xs text-muted-foreground">
+            {t("recentReports.empty")}
+          </p>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow className="border-b border-border hover:bg-transparent">
+                <TableHead className="h-8 ps-4 text-start font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                  {t("recentReports.columns.player")}
+                </TableHead>
+                <TableHead className="h-8 text-start font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                  {t("recentReports.columns.position")}
+                </TableHead>
+                <TableHead className="h-8 text-start font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                  {t("recentReports.columns.scout")}
+                </TableHead>
+                <TableHead className="h-8 text-end font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                  {t("recentReports.columns.observed")}
+                </TableHead>
+                <TableHead className="h-8 text-end font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                  {t("recentReports.columns.rating")}
+                </TableHead>
+                <TableHead className="h-8 text-start font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                  {t("recentReports.columns.recommendation")}
+                </TableHead>
+                <TableHead className="h-8 pe-4 text-start font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                  {t("recentReports.columns.status")}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
 
-          <TableBody>
-            {filteredReports.map((report, index) => {
-              const statusStyle = REPORT_STATUS_BADGE_CLASSES[report.status];
-              return (
-                <TableRow
-                  key={report.id}
-                  className={cn(
-                    "h-10 border-b border-border/60 text-[13px] transition-colors hover:bg-accent/70",
-                    index % 2 === 1 && "bg-surface-table-alt/70"
-                  )}
-                >
-                  <TableCell className="ps-4 py-2">
-                    <div className="flex flex-col">
-                      <span className="font-semibold text-foreground">
-                        {report.playerName}
-                      </span>
-                      <span className="text-[11px] text-muted-foreground">
-                        {report.matchContext} •{" "}
-                        <span className="tabular-metric font-mono">
-                          {report.reportDate}
+            <TableBody>
+              {filteredReports.map((report, index) => {
+                const displayDate = (report.matchDate ?? report.createdAt).slice(
+                  0,
+                  10
+                );
+                return (
+                  <TableRow
+                    key={report.id}
+                    className={cn(
+                      "h-10 border-b border-border/60 text-[13px] transition-colors hover:bg-accent/70",
+                      index % 2 === 1 && "bg-surface-table-alt/70"
+                    )}
+                  >
+                    <TableCell className="ps-4 py-2">
+                      <div className="flex flex-col">
+                        <span className="font-semibold text-foreground">
+                          {report.player.fullName}
                         </span>
-                      </span>
-                    </div>
-                  </TableCell>
+                        <span className="text-[11px] text-muted-foreground">
+                          {report.matchContext ??
+                            report.player.currentClub?.name ??
+                            "—"}{" "}
+                          •{" "}
+                          <span className="tabular-metric font-mono">
+                            {displayDate}
+                          </span>
+                        </span>
+                      </div>
+                    </TableCell>
 
-                  <TableCell className="py-2">
-                    <Badge
-                      variant="outline"
-                      className="rounded border-border bg-secondary px-1.5 py-0 font-mono text-[10px] font-semibold text-foreground"
-                    >
-                      {report.position}
-                    </Badge>
-                  </TableCell>
+                    <TableCell className="py-2">
+                      <Badge
+                        variant="outline"
+                        className="rounded border-border bg-secondary px-1.5 py-0 font-mono text-[10px] font-semibold text-foreground"
+                      >
+                        {report.player.primaryPosition}
+                      </Badge>
+                    </TableCell>
 
-                  <TableCell className="py-2">
-                    <div className="flex items-center gap-2">
-                      <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-border bg-secondary font-mono text-[10px] font-semibold text-primary">
-                        {report.scoutInitials}
-                      </span>
-                      <span className="text-xs text-foreground">
-                        {report.scoutName}
-                      </span>
-                    </div>
-                  </TableCell>
+                    <TableCell className="py-2">
+                      <div className="flex items-center gap-2">
+                        <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-border bg-secondary font-mono text-[10px] font-semibold text-primary">
+                          {toInitials(report.author.fullName)}
+                        </span>
+                        <span className="text-xs text-foreground">
+                          {report.author.fullName}
+                        </span>
+                      </div>
+                    </TableCell>
 
-                  <TableCell className="tabular-metric py-2 text-end font-mono text-xs text-muted-foreground">
-                    {report.minutesObserved}&apos;
-                  </TableCell>
+                    <TableCell className="tabular-metric py-2 text-end font-mono text-xs text-muted-foreground">
+                      {report.minutesObserved !== null
+                        ? `${report.minutesObserved}'`
+                        : "—"}
+                    </TableCell>
 
-                  <TableCell className="tabular-metric py-2 text-end font-heading text-sm font-bold text-foreground">
-                    {report.overallRating.toFixed(1)}
-                  </TableCell>
+                    <TableCell className="tabular-metric py-2 text-end font-heading text-sm font-bold text-foreground">
+                      {report.overallRating.toFixed(1)}
+                    </TableCell>
 
-                  <TableCell className="py-2">
-                    <Badge
-                      variant="outline"
-                      className={cn(
-                        "rounded px-2 py-0 font-mono text-[10px] font-semibold",
-                        RECOMMENDATION_BADGE_CLASSES[report.recommendation]
-                      )}
-                    >
-                      {t(`recommendations.${report.recommendation}`)}
-                    </Badge>
-                  </TableCell>
+                    <TableCell className="py-2">
+                      <Badge
+                        variant="outline"
+                        className={cn(
+                          "rounded px-2 py-0 font-mono text-[10px] font-semibold",
+                          RECOMMENDATION_BADGE_CLASSES[report.recommendation]
+                        )}
+                      >
+                        {t(`recommendations.${report.recommendation}`)}
+                      </Badge>
+                    </TableCell>
 
-                  <TableCell className="pe-4 py-2">
-                    <Badge
-                      variant="outline"
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded px-2 py-0 font-mono text-[10px] font-semibold",
-                        statusStyle.badge
-                      )}
-                    >
-                      <span
-                        className={cn("size-1.5 rounded-full", statusStyle.dot)}
-                      />
-                      {t(`reportStatuses.${report.status}`)}
-                    </Badge>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+                    <TableCell className="pe-4 py-2">
+                      <Badge
+                        variant="outline"
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded px-2 py-0 font-mono text-[10px] font-semibold",
+                          report.isApproved
+                            ? "border-signal-emerald/30 bg-signal-emerald/10 text-signal-emerald"
+                            : "border-signal-amber/30 bg-signal-amber/10 text-signal-amber"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "size-1.5 rounded-full",
+                            report.isApproved
+                              ? "bg-signal-emerald"
+                              : "bg-signal-amber"
+                          )}
+                        />
+                        {report.isApproved
+                          ? t("reportStatuses.APPROVED")
+                          : t("reportStatuses.PENDING_REVIEW")}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        )}
       </CardContent>
     </Card>
   );

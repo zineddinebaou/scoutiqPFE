@@ -5,7 +5,7 @@
     "brandTagline": "Intelligence",
     "demoWorkspaceBadge": "DEMO WORKSPACE",
     "syntheticDataBadge": "SYNTHETIC DEMO DATA",
-    "seedVersionBadge": "MVP SEED v0.1",
+    "seedVersionBadge": "API CONNECTED",
     "searchPlaceholder": "Search players, shortlists, scouts...",
     "shortcutSearch": "⌘K",
     "collapseSidebar": "Collapse sidebar",
@@ -15,8 +15,8 @@
     "newReport": "New Report",
     "notifications": "Notifications",
     "language": "Language",
-    "workspaceName": "Demo Recruitment Club",
-    "roleLabel": "Sporting Director",
+    "workspaceName": "Club Workspace",
+    "roleLabel": "Club Member",
     "switchWorkspace": "Switch club workspace",
     "activeWindow": "2025/26 Active Window",
     "accountProfile": "Account Profile",
@@ -28,6 +28,16 @@
     "percentileSuffix": "th%",
     "primaryNavigationAria": "Primary Navigation",
     "breadcrumbAria": "Breadcrumb",
+    "loadingWorkspace": "Verifying workspace session...",
+    "retry": "Retry",
+    "roles": {
+      "CLUB_ADMIN": "Club Admin",
+      "SPORTING_DIRECTOR": "Sporting Director",
+      "HEAD_SCOUT": "Head Scout",
+      "SCOUT": "Scout",
+      "ANALYST": "Analyst",
+      "VIEWER": "Viewer"
+    },
     "languages": {
       "en": "English",
       "fr": "Français",
@@ -71,10 +81,60 @@
       "current": "Dashboard"
     }
   },
+  "Authentication": {
+    "badge": "MULTI-TENANT WORKSPACE ACCESS",
+    "tabs": {
+      "login": "Sign In",
+      "register": "Create Club Workspace"
+    },
+    "login": {
+      "title": "Sign in to ScoutIQ",
+      "subtitle": "Access your club's isolated shortlists, scouting reports, and recruitment pipeline.",
+      "submit": "Sign In to Workspace",
+      "submitting": "Authenticating..."
+    },
+    "register": {
+      "title": "Create a Club Workspace",
+      "subtitle": "Provision an isolated recruitment workspace with Club Admin access.",
+      "submit": "Create Club Workspace",
+      "submitting": "Creating Workspace..."
+    },
+    "fields": {
+      "email": "Work Email",
+      "emailPlaceholder": "director@club.dz",
+      "password": "Password",
+      "passwordPlaceholder": "Minimum 8 characters",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "Karim Benali",
+      "clubName": "Club / Workspace Name",
+      "clubNamePlaceholder": "CR Belouizdad Scouting",
+      "preferredLocale": "Preferred Language"
+    },
+    "errors": {
+      "invalidEmail": "Please enter a valid email address.",
+      "passwordTooShort": "Password must be at least 8 characters.",
+      "requiredField": "This field is required.",
+      "generic": "Authentication failed. Please verify your credentials."
+    },
+    "briefing": {
+      "eyebrow": "FOOTBALL RECRUITMENT INTELLIGENCE",
+      "headline": "Evidence-led scouting, isolated per club.",
+      "description": "Every shortlist, scouting report, and pipeline decision is strictly isolated by club workspace and backed by explainable position-peer telemetry.",
+      "points": {
+        "isolationTitle": "Strict Tenant Isolation",
+        "isolationBody": "Club shortlists, reports, and pipeline entries are scoped by verified workspace membership.",
+        "integrityTitle": "Transparent Data Provenance",
+        "integrityBody": "Sample sizes, data sources, and synthetic demo flags remain visible across every player profile.",
+        "multilingualTitle": "Multilingual & RTL Ready",
+        "multilingualBody": "Built natively for English, French, and Arabic (RTL) recruitment operations."
+      }
+    }
+  },
   "Dashboard": {
     "title": "Recruitment Intelligence",
-    "subtitle": "Emerging-market scouting overview, pipeline progression, and priority candidate evaluations.",
-    "marketLabel": "Algerian Ligue Professionnelle 1",
+    "subtitle": "Live workspace metrics, pipeline stage distribution, and club scouting evaluations.",
+    "loading": "Loading club recruitment intelligence...",
+    "errorTitle": "Unable to load workspace intelligence",
     "actions": {
       "discoverPlayers": "Player Database",
       "createShortlist": "Shortlists",
@@ -84,70 +144,61 @@
     "kpis": {
       "playersTracked": {
         "label": "Players Tracked",
-        "tag": "COVERAGE INDEX",
-        "hint": "Indexed across Ligue Pro 1 clubs",
-        "delta": "+{count} this month"
+        "tag": "GLOBAL INDEX",
+        "hint": "Players indexed in global registry",
+        "meta": "Global DB"
       },
       "shortlistedTargets": {
         "label": "Shortlisted Targets",
         "tag": "CLUB SHORTLISTS",
-        "hint": "Active mandate capacity",
-        "delta": "{count} High Priority"
+        "hint": "Tracked across {count} club shortlist(s)",
+        "meta": "{count} lists"
       },
       "activeAssignments": {
         "label": "Active Assignments",
         "tag": "FIELD MISSIONS",
-        "hint": "Assigned regional scout coverage",
-        "delta": "{count} Matchday Live"
+        "hint": "Pending & in-progress scout tasks",
+        "meta": "Workspace"
       },
       "reportsAwaitingReview": {
-        "label": "Reports Awaiting Review",
-        "tag": "REVIEW QUEUE",
-        "hint": "Pending sporting director sign-off",
-        "delta": "{count} Flagged Sample"
+        "label": "Scouting Reports",
+        "tag": "SCOUTING LOGS",
+        "hint": "{pending} awaiting sporting director sign-off",
+        "meta": "{pending} pending"
       }
     },
     "pipeline": {
       "title": "Recruitment Pipeline Overview",
-      "subtitle": "Candidate distribution across club evaluation stages",
-      "totalCandidates": "Total Active Candidates",
-      "avgRatingLabel": "Avg Rating",
+      "subtitle": "Live candidate distribution across all 8 club pipeline stages",
+      "totalCandidates": "Total Pipeline Entries",
+      "empty": "No players added to this club's recruitment pipeline yet.",
       "stages": {
-        "discovered": "Discovered",
-        "initial_review": "Initial Review",
-        "watching": "Watching",
-        "shortlisted": "Shortlisted",
-        "recommended": "Recommended"
+        "IDENTIFIED": "Identified",
+        "INITIAL_REVIEW": "Initial Review",
+        "SCOUTING": "Scouting",
+        "SHORTLISTED": "Shortlisted",
+        "CONTACT": "Contact",
+        "NEGOTIATION": "Negotiation",
+        "SIGNED": "Signed",
+        "REJECTED": "Rejected"
       }
     },
     "priorityTargets": {
-      "title": "Priority Player Targets",
-      "subtitle": "High-percentile Ligue Pro 1 prospects (per 90)",
+      "title": "Priority Shortlisted Players",
+      "subtitle": "Top candidates from your club's shortlists",
       "ratingLabel": "ScoutIQ",
       "lowSampleWarning": "Low sample",
-      "roles": {
-        "deepLyingPlaymaker": "Deep-Lying Playmaker",
-        "ballPlayingCb": "Ball-Playing CB (LCB)",
-        "invertedWinger": "Inverted Inside Forward",
-        "attackingFullBack": "Attacking Full-Back",
-        "boxToBox": "Box-to-Box Ball Winner"
-      },
-      "metrics": {
-        "progPassesPer90": "Prog. Passes/90",
-        "interceptionsPer90": "Interceptions/90",
-        "aerialWinPct": "Aerial Win %",
-        "progCarriesPer90": "Prog. Carries/90",
-        "xaPer90": "xA/90",
-        "takeOnsPer90": "Succ. Take-Ons/90",
-        "finalThirdEntriesPer90": "Final 3rd Entries/90",
-        "crossAccPct": "Cross Acc. %",
-        "pressuresPer90": "Pressures/90",
-        "duelsWonPct": "Duels Won %"
+      "empty": "No players have been shortlisted in this workspace yet.",
+      "priorities": {
+        "HIGH": "HIGH",
+        "MEDIUM": "MEDIUM",
+        "LOW": "LOW"
       }
     },
     "recentReports": {
       "title": "Recent Scouting Reports",
-      "subtitle": "Latest matchday evaluations logged by club scouts",
+      "subtitle": "Latest matchday evaluations logged in this workspace",
+      "empty": "No scouting reports recorded for this workspace yet.",
       "filters": {
         "all": "All",
         "pending": "Pending Review",
@@ -164,16 +215,14 @@
       }
     },
     "recommendations": {
-      "Shortlist": "Shortlist",
-      "Watch": "Watch",
-      "Recommend": "Recommend",
-      "Reject": "Reject"
+      "SHORTLIST": "Shortlist",
+      "WATCH": "Watch",
+      "RECOMMEND": "Recommend",
+      "REJECT": "Reject"
     },
     "reportStatuses": {
-      "Approved": "Approved",
-      "Pending Review": "Pending Review",
-      "Draft": "Draft",
-      "Flagged": "Flagged"
+      "APPROVED": "Approved",
+      "PENDING_REVIEW": "Pending Review"
     }
   }
 }

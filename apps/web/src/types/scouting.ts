@@ -1,122 +1,92 @@
-export type DataOrigin = "SYNTHETIC" | "VERIFIED";
-
 export type AccentTier = "emerald" | "cyan" | "amber" | "crimson";
 
-export type PlayerPosition =
-  | "CB"
-  | "CDM"
-  | "CM"
-  | "RW"
-  | "LW"
-  | "LB"
-  | "RB"
-  | "ST";
+export type PriorityLevel = "HIGH" | "MEDIUM" | "LOW";
 
-export type ScoutRecommendation =
-  | "Shortlist"
-  | "Watch"
-  | "Recommend"
-  | "Reject";
+export type RecommendationType =
+  | "WATCH"
+  | "SHORTLIST"
+  | "RECOMMEND"
+  | "REJECT";
 
-export type ReportStatus =
-  | "Approved"
-  | "Pending Review"
-  | "Draft"
-  | "Flagged";
+export type BackendPipelineStage =
+  | "IDENTIFIED"
+  | "INITIAL_REVIEW"
+  | "SCOUTING"
+  | "SHORTLISTED"
+  | "CONTACT"
+  | "NEGOTIATION"
+  | "SIGNED"
+  | "REJECTED";
 
-export type PipelineStageKey =
-  | "discovered"
-  | "initial_review"
-  | "watching"
-  | "shortlisted"
-  | "recommended";
-
-export type KpiKey =
-  | "playersTracked"
-  | "shortlistedTargets"
-  | "activeAssignments"
-  | "reportsAwaitingReview";
-
-export type PlayerRoleKey =
-  | "deepLyingPlaymaker"
-  | "ballPlayingCb"
-  | "invertedWinger"
-  | "attackingFullBack"
-  | "boxToBox";
-
-export type MetricCodeKey =
-  | "progPassesPer90"
-  | "interceptionsPer90"
-  | "aerialWinPct"
-  | "progCarriesPer90"
-  | "xaPer90"
-  | "takeOnsPer90"
-  | "finalThirdEntriesPer90"
-  | "crossAccPct"
-  | "pressuresPer90"
-  | "duelsWonPct";
-
-export interface DashboardKpi {
-  key: KpiKey;
-  value: number;
-  targetOrCap: number;
-  progressPercent: number;
-  deltaCount: number;
-  accentTier: AccentTier;
+export interface DashboardMetrics {
+  totalGlobalPlayersTracked: number;
+  shortlistedCount: number;
+  shortlistListsCount: number;
+  reportsCount: number;
+  pendingReviewReportsCount: number;
+  activeAssignmentsCount: number;
+  activePipelineCount: number;
 }
 
-export interface PipelineStageSummary {
-  key: PipelineStageKey;
+export interface PipelineStageCount {
+  stage: BackendPipelineStage;
   count: number;
-  sharePercent: number;
-  avgScoutRating: number | null;
-  accentTier: AccentTier;
 }
 
-export interface PriorityTarget {
+export interface DashboardPlayerSeasonStat {
+  minutesPlayed: number | null;
+  scoutIqRating: number | null;
+  per90Metrics: Record<string, number> | null;
+  percentiles: Record<string, number | string> | null;
+  sampleSizeSufficient: boolean;
+}
+
+export interface DashboardPlayerSummary {
   id: string;
-  name: string;
-  age: number;
-  nationalityCode: string;
-  club: string;
-  league: string;
-  position: PlayerPosition;
-  roleKey: PlayerRoleKey;
-  scoutIqRating: number;
-  primaryMetricKey: MetricCodeKey;
-  primaryMetricValue: string;
-  primaryMetricPercentile: number;
-  secondaryMetricKey: MetricCodeKey;
-  secondaryMetricValue: string;
-  secondaryMetricPercentile: number;
-  minutesPlayed: number;
-  recommendation: ScoutRecommendation;
+  fullName: string;
+  nationality: string;
+  primaryPosition: string;
+  dateOfBirth: string | null;
   isSynthetic: boolean;
+  dataSource: string;
+  currentClub: {
+    id: string;
+    name: string;
+    shortName: string | null;
+  } | null;
+  seasonStats: DashboardPlayerSeasonStat[];
 }
 
-export interface RecentScoutingReport {
+export interface TopPriorityPlayerEntry {
+  shortlistId: string;
+  shortlistName: string;
+  priority: PriorityLevel;
+  notes: string | null;
+  player: DashboardPlayerSummary;
+}
+
+export interface DashboardRecentReport {
   id: string;
   playerId: string;
-  playerName: string;
-  club: string;
-  position: PlayerPosition;
-  matchContext: string;
-  scoutName: string;
-  scoutInitials: string;
-  reportDate: string;
+  matchContext: string | null;
+  matchDate: string | null;
+  minutesObserved: number | null;
   overallRating: number;
-  minutesObserved: number;
-  recommendation: ScoutRecommendation;
-  status: ReportStatus;
-  isSynthetic: boolean;
+  recommendation: RecommendationType;
+  isApproved: boolean;
+  createdAt: string;
+  overallAssessment: string | null;
+  player: DashboardPlayerSummary;
+  author: {
+    id: string;
+    fullName: string;
+  };
 }
 
-export interface ClubDashboardSnapshot {
-  seasonWindow: string;
-  dataOrigin: DataOrigin;
-  isSynthetic: boolean;
-  kpis: DashboardKpi[];
-  pipelineStages: PipelineStageSummary[];
-  priorityTargets: PriorityTarget[];
-  recentReports: RecentScoutingReport[];
+export interface ScoutingDashboardResponse {
+  workspaceId: string;
+  metrics: DashboardMetrics;
+  pipelineBreakdown: PipelineStageCount[];
+  topPriorityPlayers: TopPriorityPlayerEntry[];
+  recentReports: DashboardRecentReport[];
 }

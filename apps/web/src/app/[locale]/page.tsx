@@ -1,6 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
 import { DashboardView } from "@/components/dashboard/DashboardView";
-import { MOCK_DASHBOARD_SNAPSHOT } from "@/data/mockDashboard";
 
 export default async function DashboardPage({
   params,
@@ -10,5 +9,5 @@ export default async function DashboardPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <DashboardView snapshot={MOCK_DASHBOARD_SNAPSHOT} />;
+  return <DashboardView />;
 }

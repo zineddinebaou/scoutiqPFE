@@ -1,7 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { Radar } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "@/i18n/navigation";
 import { isRtlLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { Sidebar } from "./Sidebar";
@@ -16,6 +19,31 @@ export function AppShell({ children }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const locale = useLocale();
   const dir = isRtlLocale(locale) ? "rtl" : "ltr";
+  const router = useRouter();
+  const tCommon = useTranslations("Common");
+  const { isHydrated, isAuthenticated } = useAuth();
+
+  React.useEffect(() => {
+    if (isHydrated && !isAuthenticated) {
+      router.replace("/login");
+    }
+  }, [isHydrated, isAuthenticated, router]);
+
+  if (!isHydrated || !isAuthenticated) {
+    return (
+      <div
+        dir={dir}
+        className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background text-foreground"
+      >
+        <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-card text-primary">
+          <Radar className="size-5 animate-pulse" />
+        </div>
+        <p className="font-mono text-xs text-muted-foreground">
+          {tCommon("loadingWorkspace")}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div dir={dir} className="min-h-screen bg-background text-foreground">
