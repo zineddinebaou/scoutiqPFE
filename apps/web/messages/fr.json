@@ -496,5 +496,146 @@
       "aerialWinPct": "% Duels aériens",
       "pressuresPer90": "Pressings / 90"
     }
+  },
+  "Shortlists": {
+    "title": "Shortlists du club",
+    "subtitle": "Listes de cibles privées, priorités de recrutement et groupes de comparaison",
+    "createButton": "Créer une shortlist",
+    "loading": "Chargement des shortlists du club...",
+    "errorTitle": "Impossible de charger les shortlists",
+    "retry": "Réessayer",
+    "emptyTitle": "Aucune shortlist créée",
+    "emptyDescription": "Créez une shortlist de recrutement pour regrouper vos cibles et lancer des comparaisons côte à côte.",
+    "playersCount": "{count} joueurs",
+    "createdBy": "Créée par {name}",
+    "updatedAt": "Mise à jour : {date}",
+    "comparePlayers": "Comparer les joueurs",
+    "compareHint": "2 à 4 joueurs requis pour comparer",
+    "emptyShortlistPlayers": "Aucun joueur ajouté à cette shortlist.",
+    "browseDatabase": "Parcourir la base joueurs",
+    "removeButton": "Retirer",
+    "removing": "Suppression...",
+    "removeSuccess": "{name} retiré de {shortlist}.",
+    "removeError": "Impossible de retirer le joueur de la shortlist.",
+    "syntheticBadge": "SYNTHÉTIQUE",
+    "clubFreeAgent": "Sans club",
+    "tableHeaders": {
+      "player": "Joueur",
+      "club": "Club",
+      "position": "Poste",
+      "rating": "ScoutIQ",
+      "priority": "Priorité",
+      "notes": "Notes",
+      "actions": "Actions"
+    },
+    "priority": {
+      "HIGH": "Haute",
+      "MEDIUM": "Moyenne",
+      "LOW": "Basse"
+    },
+    "dialog": {
+      "title": "Créer une shortlist de recrutement",
+      "description": "Regroupez vos profils cibles dans l'espace privé du club.",
+      "nameLabel": "Nom de la shortlist",
+      "namePlaceholder": "ex. Milieu défensif 2025/26 (#6)",
+      "descriptionLabel": "Description (optionnelle)",
+      "descriptionPlaceholder": "Tranche d'âge visée, rôle tactique ou mandat de mercato...",
+      "priorityLabel": "Priorité par défaut",
+      "cancel": "Annuler",
+      "submit": "Créer la shortlist",
+      "submitting": "Création...",
+      "nameMinError": "Le nom doit contenir au moins 2 caractères.",
+      "createSuccess": "Shortlist « {name} » créée.",
+      "createError": "Impossible de créer la shortlist."
+    }
+  },
+  "Reports": {
+    "title": "Archives des rapports de scouting",
+    "subtitle": "Évaluations structurées techniques, tactiques, physiques et mentales privées au club",
+    "loading": "Chargement des rapports de scouting...",
+    "errorTitle": "Impossible de charger les rapports",
+    "retry": "Réessayer",
+    "filterLabel": "Filtrer par recommandation",
+    "showingCount": "Affichage de {shown} sur {total} rapports",
+    "emptyTitle": "Aucun rapport ne correspond à ce filtre",
+    "emptyDescription": "Soumettez des évaluations match ou vidéo depuis n'importe quelle fiche joueur pour alimenter vos archives.",
+    "viewNotes": "Voir les notes",
+    "approved": "Validé",
+    "pending": "En attente",
+    "minutesObserved": "{minutes} min",
+    "clubFreeAgent": "Sans club",
+    "tableHeaders": {
+      "player": "Joueur",
+      "matchContext": "Match / Contexte",
+      "author": "Recruteur",
+      "scores": "T / T / P / M",
+      "overall": "Global",
+      "recommendation": "Recommandation",
+      "status": "Statut",
+      "actions": "Détails"
+    },
+    "recommendations": {
+      "ALL": "Tous",
+      "RECOMMEND": "Recommandé",
+      "SHORTLIST": "Shortlist",
+      "WATCH": "À suivre",
+      "REJECT": "Écarté"
+    },
+    "scoresShort": {
+      "tech": "TEC",
+      "tact": "TAC",
+      "phys": "PHY",
+      "ment": "MEN"
+    },
+    "dialog": {
+      "title": "Détails du rapport de scouting",
+      "authorLabel": "Recruteur : {author}",
+      "dateLabel": "Soumis le : {date}",
+      "overallLabel": "Note globale",
+      "technical": "Technique",
+      "tactical": "Tactique",
+      "physical": "Physique",
+      "mental": "Mental",
+      "strengths": "Points forts",
+      "weaknesses": "Axes de vigilance",
+      "assessment": "Synthèse globale",
+      "noNotes": "Aucune remarque enregistrée pour cette section.",
+      "openProfile": "Ouvrir la fiche joueur",
+      "close": "Fermer"
+    }
+  },
+  "Pipeline": {
+    "title": "Pipeline de recrutement",
+    "subtitle": "Suivez vos cibles actives à travers les étapes du recrutement en temps réel",
+    "loading": "Chargement du pipeline de recrutement...",
+    "errorTitle": "Impossible de charger le pipeline",
+    "retry": "Réessayer",
+    "totalTracked": "{count} joueurs suivis",
+    "emptyStage": "Aucun joueur à cette étape",
+    "emptyPipelineTitle": "Aucun joueur dans le pipeline",
+    "emptyPipelineDescription": "Ouvrez une fiche joueur et cliquez sur Ajouter au pipeline pour démarrer le suivi.",
+    "browsePlayers": "Parcourir la base joueurs",
+    "stageLabel": "Étape",
+    "updatingStage": "Mise à jour...",
+    "stageUpdated": "{name} déplacé vers {stage}.",
+    "stageUpdateError": "Impossible de mettre à jour l'étape.",
+    "assignedScout": "Recruteur : {name}",
+    "clubFreeAgent": "Sans club",
+    "ratingLabel": "ScoutIQ",
+    "priority": {
+      "HIGH": "Haute",
+      "MEDIUM": "Moyenne",
+      "LOW": "Basse"
+    },
+    "stages": {
+      "IDENTIFIED": "Identifié",
+      "INITIAL_REVIEW": "Analyse initiale",
+      "SCOUTING": "Observation",
+      "SHORTLISTED": "Shortlisté",
+      "CONTACT": "Prise de contact",
+      "NEGOTIATION": "Négociation",
+      "SIGNED": "Signé",
+      "REJECTED": "Écarté"
+    }
   }
 }

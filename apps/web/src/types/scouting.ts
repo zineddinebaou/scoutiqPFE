@@ -90,3 +90,93 @@ export interface ScoutingDashboardResponse {
   topPriorityPlayers: TopPriorityPlayerEntry[];
   recentReports: DashboardRecentReport[];
 }
+
+export interface ShortlistPlayerEntry {
+  id: string;
+  workspaceId: string;
+  shortlistId: string;
+  playerId: string;
+  priority: PriorityLevel;
+  notes: string | null;
+  addedAt: string;
+  player: DashboardPlayerSummary;
+}
+
+export interface WorkspaceShortlist {
+  id: string;
+  workspaceId: string;
+  createdById: string;
+  name: string;
+  description: string | null;
+  priority: PriorityLevel;
+  createdAt: string;
+  updatedAt: string;
+  playerCount: number;
+  createdBy: {
+    id: string;
+    fullName: string;
+    email: string;
+  };
+  players: ShortlistPlayerEntry[];
+}
+
+export interface CreateShortlistPayload {
+  name: string;
+  description?: string;
+  priority: PriorityLevel;
+}
+
+export interface WorkspaceScoutingReport {
+  id: string;
+  workspaceId: string;
+  playerId: string;
+  authorId: string;
+  assignmentId: string | null;
+  matchContext: string | null;
+  matchDate: string | null;
+  minutesObserved: number | null;
+  technicalRating: number | null;
+  tacticalRating: number | null;
+  physicalRating: number | null;
+  mentalRating: number | null;
+  overallRating: number;
+  strengths: string | null;
+  weaknesses: string | null;
+  summary: string | null;
+  overallAssessment: string | null;
+  recommendation: RecommendationType;
+  isApproved: boolean;
+  createdAt: string;
+  updatedAt: string;
+  player: DashboardPlayerSummary;
+  author: {
+    id: string;
+    fullName: string;
+    email: string;
+  };
+}
+
+export interface WorkspacePipelineEntry {
+  id: string;
+  workspaceId: string;
+  playerId: string;
+  stage: BackendPipelineStage;
+  priority: PriorityLevel;
+  assignedScoutId: string | null;
+  notes: string | null;
+  stageUpdatedAt: string;
+  createdAt: string;
+  updatedAt: string;
+  player: DashboardPlayerSummary;
+  assignedScout: {
+    id: string;
+    fullName: string;
+    email: string;
+  } | null;
+}
+
+export interface UpdatePipelineStagePayload {
+  stage: BackendPipelineStage;
+  priority?: PriorityLevel;
+  notes?: string;
+}

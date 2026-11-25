@@ -496,5 +496,146 @@
       "aerialWinPct": "نسبة التفوق الهوائي %",
       "pressuresPer90": "الضغط / 90"
     }
+  },
+  "Shortlists": {
+    "title": "القوائم المختصرة للنادي",
+    "subtitle": "قوائم أهداف خاصة بالنادي، أولويات الاستقطاب، ومجموعات المقارنة",
+    "createButton": "إنشاء قائمة مختصرة",
+    "loading": "جارٍ تحميل القوائم المختصرة للنادي...",
+    "errorTitle": "تعذر تحميل القوائم المختصرة",
+    "retry": "إعادة المحاولة",
+    "emptyTitle": "لا توجد قوائم مختصرة بعد",
+    "emptyDescription": "أنشئ قائمة استقطاب لتنظيم اللاعبين المستهدفين وإطلاق المقارنات جنباً إلى جنب.",
+    "playersCount": "{count} لاعبين",
+    "createdBy": "أنشأها {name}",
+    "updatedAt": "آخر تحديث: {date}",
+    "comparePlayers": "مقارنة اللاعبين",
+    "compareHint": "يلزم وجود 2 إلى 4 لاعبين للمقارنة",
+    "emptyShortlistPlayers": "لم يتم إضافة لاعبين إلى هذه القائمة بعد.",
+    "browseDatabase": "تصفح قاعدة اللاعبين",
+    "removeButton": "إزالة",
+    "removing": "جارٍ الإزالة...",
+    "removeSuccess": "تمت إزالة {name} من {shortlist}.",
+    "removeError": "تعذر إزالة اللاعب من القائمة المختصرة.",
+    "syntheticBadge": "بيانات تجريبية",
+    "clubFreeAgent": "بدون نادٍ",
+    "tableHeaders": {
+      "player": "اللاعب",
+      "club": "النادي",
+      "position": "المركز",
+      "rating": "ScoutIQ",
+      "priority": "الأولوية",
+      "notes": "الملاحظات",
+      "actions": "الإجراءات"
+    },
+    "priority": {
+      "HIGH": "مرتفعة",
+      "MEDIUM": "متوسطة",
+      "LOW": "منخفضة"
+    },
+    "dialog": {
+      "title": "إنشاء قائمة استقطاب مختصرة",
+      "description": "اجمع المرشحين حسب المركز أو الأولوية داخل مساحة عمل ناديك.",
+      "nameLabel": "اسم القائمة",
+      "namePlaceholder": "مثال: محور ارتكاز 2025/26 (#6)",
+      "descriptionLabel": "الوصف (اختياري)",
+      "descriptionPlaceholder": "الفئة العمرية المستهدفة، الدور التكتيكي، أو أهداف الميركاتو...",
+      "priorityLabel": "الأولوية الافتراضية",
+      "cancel": "إلغاء",
+      "submit": "إنشاء القائمة",
+      "submitting": "جارٍ الإنشاء...",
+      "nameMinError": "يجب أن يتكون اسم القائمة من حرفين على الأقل.",
+      "createSuccess": "تم إنشاء القائمة \"{name}\".",
+      "createError": "تعذر إنشاء القائمة المختصرة."
+    }
+  },
+  "Reports": {
+    "title": "أرشيف تقارير الكشافين",
+    "subtitle": "تقييمات فنية وتكتيكية وبدنية وذهنية مهيكلة خاصة بمساحة عمل ناديك",
+    "loading": "جارٍ تحميل تقارير الكشافين...",
+    "errorTitle": "تعذر تحميل تقارير الكشافين",
+    "retry": "إعادة المحاولة",
+    "filterLabel": "تصفية حسب التوصية",
+    "showingCount": "عرض {shown} من أصل {total} تقرير",
+    "emptyTitle": "لا توجد تقارير مطابقة لهذا التصفية",
+    "emptyDescription": "سجّل تقييمات المباريات أو الفيديو من صفحة ملف أي لاعب لبناء أرشيف ناديك.",
+    "viewNotes": "عرض الملاحظات",
+    "approved": "معتمد",
+    "pending": "قيد المراجعة",
+    "minutesObserved": "{minutes} د",
+    "clubFreeAgent": "بدون نادٍ",
+    "tableHeaders": {
+      "player": "اللاعب",
+      "matchContext": "المباراة / السياق",
+      "author": "الكشاف",
+      "scores": "ف / ت / ب / ذ",
+      "overall": "التقييم العام",
+      "recommendation": "التوصية",
+      "status": "الحالة",
+      "actions": "التفاصيل"
+    },
+    "recommendations": {
+      "ALL": "الكل",
+      "RECOMMEND": "توصية بالتعاقد",
+      "SHORTLIST": "قائمة مختصرة",
+      "WATCH": "متابعة",
+      "REJECT": "استبعاد"
+    },
+    "scoresShort": {
+      "tech": "فن",
+      "tact": "تك",
+      "phys": "بد",
+      "ment": "ذه"
+    },
+    "dialog": {
+      "title": "تفاصيل تقرير الكشاف",
+      "authorLabel": "الكشاف: {author}",
+      "dateLabel": "تاريخ التقرير: {date}",
+      "overallLabel": "التقييم العام",
+      "technical": "الفني",
+      "tactical": "التكتيكي",
+      "physical": "البدني",
+      "mental": "الذهني",
+      "strengths": "نقاط القوة",
+      "weaknesses": "نقاط الضعف",
+      "assessment": "التقييم الشامل",
+      "noNotes": "لا توجد ملاحظات مسجلة لهذا القسم.",
+      "openProfile": "فتح ملف اللاعب",
+      "close": "إغلاق"
+    }
+  },
+  "Pipeline": {
+    "title": "مسار التعاقدات",
+    "subtitle": "تتبع المرشحين النشطين عبر مراحل الاستقطاب والتعاقد لحظياً",
+    "loading": "جارٍ تحميل مسار التعاقدات...",
+    "errorTitle": "تعذر تحميل مسار التعاقدات",
+    "retry": "إعادة المحاولة",
+    "totalTracked": "{count} لاعب في المسار",
+    "emptyStage": "لا يوجد لاعبون في هذه المرحلة",
+    "emptyPipelineTitle": "مسار التعاقدات فارغ حالياً",
+    "emptyPipelineDescription": "افتح ملف أي لاعب واضغط على إضافة إلى مسار التعاقد لبدء المتابعة.",
+    "browsePlayers": "تصفح قاعدة اللاعبين",
+    "stageLabel": "المرحلة",
+    "updatingStage": "جارٍ التحديث...",
+    "stageUpdated": "تم نقل {name} إلى {stage}.",
+    "stageUpdateError": "تعذر تحديث مرحلة التعاقد.",
+    "assignedScout": "الكشاف: {name}",
+    "clubFreeAgent": "بدون نادٍ",
+    "ratingLabel": "ScoutIQ",
+    "priority": {
+      "HIGH": "مرتفعة",
+      "MEDIUM": "متوسطة",
+      "LOW": "منخفضة"
+    },
+    "stages": {
+      "IDENTIFIED": "تم التحديد",
+      "INITIAL_REVIEW": "مراجعة أولية",
+      "SCOUTING": "متابعة كشفية",
+      "SHORTLISTED": "في القائمة المختصرة",
+      "CONTACT": "تواصل أولي",
+      "NEGOTIATION": "مفاوضات",
+      "SIGNED": "تم التعاقد",
+      "REJECTED": "مستبعد"
+    }
   }
 }

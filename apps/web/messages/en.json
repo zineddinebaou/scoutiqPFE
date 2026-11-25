@@ -496,5 +496,146 @@
       "aerialWinPct": "Aerial Win %",
       "pressuresPer90": "Pressures / 90"
     }
+  },
+  "Shortlists": {
+    "title": "Club Shortlists",
+    "subtitle": "Workspace-private target lists, recruitment priorities, and comparison cohorts",
+    "createButton": "Create Shortlist",
+    "loading": "Loading club shortlists...",
+    "errorTitle": "Unable to load shortlists",
+    "retry": "Retry",
+    "emptyTitle": "No shortlists created yet",
+    "emptyDescription": "Create a recruitment shortlist to group target profiles and launch side-by-side comparisons.",
+    "playersCount": "{count} players",
+    "createdBy": "Created by {name}",
+    "updatedAt": "Updated {date}",
+    "comparePlayers": "Compare Players",
+    "compareHint": "2–4 players required to compare",
+    "emptyShortlistPlayers": "No players added to this shortlist yet.",
+    "browseDatabase": "Browse Player Database",
+    "removeButton": "Remove",
+    "removing": "Removing...",
+    "removeSuccess": "{name} removed from {shortlist}.",
+    "removeError": "Unable to remove player from shortlist.",
+    "syntheticBadge": "SYNTHETIC",
+    "clubFreeAgent": "Unattached",
+    "tableHeaders": {
+      "player": "Player",
+      "club": "Club",
+      "position": "Pos",
+      "rating": "ScoutIQ",
+      "priority": "Priority",
+      "notes": "Notes",
+      "actions": "Actions"
+    },
+    "priority": {
+      "HIGH": "High",
+      "MEDIUM": "Medium",
+      "LOW": "Low"
+    },
+    "dialog": {
+      "title": "Create Recruitment Shortlist",
+      "description": "Group positional targets inside your club workspace.",
+      "nameLabel": "Shortlist Name",
+      "namePlaceholder": "e.g., 2025/26 Defensive Midfield (#6)",
+      "descriptionLabel": "Description (Optional)",
+      "descriptionPlaceholder": "Target age profile, tactical role, or transfer window mandate...",
+      "priorityLabel": "Default Priority",
+      "cancel": "Cancel",
+      "submit": "Create Shortlist",
+      "submitting": "Creating...",
+      "nameMinError": "Shortlist name must be at least 2 characters.",
+      "createSuccess": "Shortlist \"{name}\" created.",
+      "createError": "Unable to create shortlist."
+    }
+  },
+  "Reports": {
+    "title": "Scouting Reports Archive",
+    "subtitle": "Structured technical, tactical, physical, and mental assessments scoped to your club workspace",
+    "loading": "Loading scouting reports...",
+    "errorTitle": "Unable to load scouting reports",
+    "retry": "Retry",
+    "filterLabel": "Filter by Recommendation",
+    "showingCount": "Showing {shown} of {total} reports",
+    "emptyTitle": "No scouting reports match this filter",
+    "emptyDescription": "Submit structured match or video evaluations from any Player Profile page to build your club archive.",
+    "viewNotes": "View Notes",
+    "approved": "Approved",
+    "pending": "Pending Review",
+    "minutesObserved": "{minutes} min",
+    "clubFreeAgent": "Unattached",
+    "tableHeaders": {
+      "player": "Player",
+      "matchContext": "Match / Context",
+      "author": "Scout",
+      "scores": "T / T / P / M",
+      "overall": "Overall",
+      "recommendation": "Recommendation",
+      "status": "Status",
+      "actions": "Details"
+    },
+    "recommendations": {
+      "ALL": "All",
+      "RECOMMEND": "Recommend",
+      "SHORTLIST": "Shortlist",
+      "WATCH": "Watch",
+      "REJECT": "Reject"
+    },
+    "scoresShort": {
+      "tech": "TEC",
+      "tact": "TAC",
+      "phys": "PHY",
+      "ment": "MEN"
+    },
+    "dialog": {
+      "title": "Scouting Report Details",
+      "authorLabel": "Scout: {author}",
+      "dateLabel": "Submitted: {date}",
+      "overallLabel": "Overall Rating",
+      "technical": "Technical",
+      "tactical": "Tactical",
+      "physical": "Physical",
+      "mental": "Mental",
+      "strengths": "Strengths",
+      "weaknesses": "Weaknesses",
+      "assessment": "Overall Assessment",
+      "noNotes": "No written notes recorded for this section.",
+      "openProfile": "Open Player Profile",
+      "close": "Close"
+    }
+  },
+  "Pipeline": {
+    "title": "Recruitment Pipeline",
+    "subtitle": "Track active targets across workspace recruitment stages in real time",
+    "loading": "Loading recruitment pipeline...",
+    "errorTitle": "Unable to load recruitment pipeline",
+    "retry": "Retry",
+    "totalTracked": "{count} players tracked",
+    "emptyStage": "No players in stage",
+    "emptyPipelineTitle": "No players in recruitment pipeline",
+    "emptyPipelineDescription": "Open a Player Profile and click Add to Pipeline to start tracking recruitment progression.",
+    "browsePlayers": "Browse Player Database",
+    "stageLabel": "Stage",
+    "updatingStage": "Updating...",
+    "stageUpdated": "Moved {name} to {stage}.",
+    "stageUpdateError": "Unable to update recruitment stage.",
+    "assignedScout": "Scout: {name}",
+    "clubFreeAgent": "Unattached",
+    "ratingLabel": "ScoutIQ",
+    "priority": {
+      "HIGH": "High",
+      "MEDIUM": "Medium",
+      "LOW": "Low"
+    },
+    "stages": {
+      "IDENTIFIED": "Identified",
+      "INITIAL_REVIEW": "Initial Review",
+      "SCOUTING": "Scouting",
+      "SHORTLISTED": "Shortlisted",
+      "CONTACT": "Contact",
+      "NEGOTIATION": "Negotiation",
+      "SIGNED": "Signed",
+      "REJECTED": "Rejected"
+    }
   }
 }
