@@ -1,0 +1,255 @@
+import type { Prisma } from '@prisma/client';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import type { QueryPlayersDto } from './dto/query-players.dto.js';
+export declare class PlayersService {
+    private readonly prisma;
+    constructor(prisma: PrismaService);
+    findAll(query: QueryPlayersDto): Promise<{
+        data: {
+            id: string;
+            fullName: string;
+            age: number | null;
+            dateOfBirth: Date | null;
+            nationality: string;
+            primaryPosition: string;
+            secondaryPositions: string[];
+            heightCm: number | null;
+            preferredFoot: import("@prisma/client").$Enums.PreferredFoot | null;
+            marketValueEur: number | null;
+            contractExpiresAt: Date | null;
+            currentClub: {
+                id: string;
+                name: string;
+                shortName: string | null;
+                country: string;
+                competition: {
+                    id: string;
+                    name: string;
+                    shortName: string | null;
+                } | null;
+            } | null;
+            latestStat: {
+                id: string;
+                seasonLabel: string;
+                competitionName: string;
+                appearances: number | null;
+                starts: number | null;
+                minutesPlayed: number | null;
+                goals: number | null;
+                assists: number | null;
+                per90Metrics: Prisma.JsonValue;
+                percentiles: Prisma.JsonValue;
+                scoutIqRating: number | null;
+                sampleSizeSufficient: boolean;
+                dataConfidence: number | null;
+            } | null;
+            dataTransparency: {
+                dataSource: string;
+                sourceUrl: string | null;
+                isSynthetic: boolean;
+                dataConfidence: number | null;
+                dataUpdatedAt: Date | null;
+            };
+        }[];
+        meta: {
+            total: number;
+            page: number;
+            limit: number;
+            totalPages: number;
+        };
+    }>;
+    findOne(id: string): Promise<{
+        imageUrl: string | null;
+        seasonStats: {
+            id: string;
+            season: {
+                id: string;
+                label: string;
+                isCurrent: boolean;
+            };
+            club: {
+                id: string;
+                name: string;
+                shortName: string | null;
+            };
+            competition: {
+                id: string;
+                name: string;
+                shortName: string | null;
+            };
+            rawStats: {
+                appearances: number | null;
+                starts: number | null;
+                minutesPlayed: number | null;
+                goals: number | null;
+                assists: number | null;
+                expectedGoals: number | null;
+                expectedAssists: number | null;
+                progressivePasses: number | null;
+                progressiveCarries: number | null;
+                pressures: number | null;
+                interceptions: number | null;
+                tacklesWon: number | null;
+                aerialDuelsWon: number | null;
+                aerialDuelsTotal: number | null;
+            };
+            per90Metrics: Prisma.JsonValue;
+            percentiles: Prisma.JsonValue;
+            scoutIqRating: number | null;
+            sampleSizeSufficient: boolean;
+            dataTransparency: {
+                dataSource: string;
+                isSynthetic: boolean;
+                dataConfidence: number | null;
+                updatedAt: Date;
+            };
+        }[];
+        id: string;
+        fullName: string;
+        age: number | null;
+        dateOfBirth: Date | null;
+        nationality: string;
+        primaryPosition: string;
+        secondaryPositions: string[];
+        heightCm: number | null;
+        preferredFoot: import("@prisma/client").$Enums.PreferredFoot | null;
+        marketValueEur: number | null;
+        contractExpiresAt: Date | null;
+        currentClub: {
+            id: string;
+            name: string;
+            shortName: string | null;
+            country: string;
+            competition: {
+                id: string;
+                name: string;
+                shortName: string | null;
+            } | null;
+        } | null;
+        latestStat: {
+            id: string;
+            seasonLabel: string;
+            competitionName: string;
+            appearances: number | null;
+            starts: number | null;
+            minutesPlayed: number | null;
+            goals: number | null;
+            assists: number | null;
+            per90Metrics: Prisma.JsonValue;
+            percentiles: Prisma.JsonValue;
+            scoutIqRating: number | null;
+            sampleSizeSufficient: boolean;
+            dataConfidence: number | null;
+        } | null;
+        dataTransparency: {
+            dataSource: string;
+            sourceUrl: string | null;
+            isSynthetic: boolean;
+            dataConfidence: number | null;
+            dataUpdatedAt: Date | null;
+        };
+    }>;
+    comparePlayers(ids: string[]): Promise<{
+        players: {
+            imageUrl: string | null;
+            seasonStats: {
+                id: string;
+                season: {
+                    id: string;
+                    label: string;
+                    isCurrent: boolean;
+                };
+                club: {
+                    id: string;
+                    name: string;
+                    shortName: string | null;
+                };
+                competition: {
+                    id: string;
+                    name: string;
+                    shortName: string | null;
+                };
+                rawStats: {
+                    appearances: number | null;
+                    starts: number | null;
+                    minutesPlayed: number | null;
+                    goals: number | null;
+                    assists: number | null;
+                    expectedGoals: number | null;
+                    expectedAssists: number | null;
+                    progressivePasses: number | null;
+                    progressiveCarries: number | null;
+                    pressures: number | null;
+                    interceptions: number | null;
+                    tacklesWon: number | null;
+                    aerialDuelsWon: number | null;
+                    aerialDuelsTotal: number | null;
+                };
+                per90Metrics: Prisma.JsonValue;
+                percentiles: Prisma.JsonValue;
+                scoutIqRating: number | null;
+                sampleSizeSufficient: boolean;
+                dataTransparency: {
+                    dataSource: string;
+                    isSynthetic: boolean;
+                    dataConfidence: number | null;
+                    updatedAt: Date;
+                };
+            }[];
+            id: string;
+            fullName: string;
+            age: number | null;
+            dateOfBirth: Date | null;
+            nationality: string;
+            primaryPosition: string;
+            secondaryPositions: string[];
+            heightCm: number | null;
+            preferredFoot: import("@prisma/client").$Enums.PreferredFoot | null;
+            marketValueEur: number | null;
+            contractExpiresAt: Date | null;
+            currentClub: {
+                id: string;
+                name: string;
+                shortName: string | null;
+                country: string;
+                competition: {
+                    id: string;
+                    name: string;
+                    shortName: string | null;
+                } | null;
+            } | null;
+            latestStat: {
+                id: string;
+                seasonLabel: string;
+                competitionName: string;
+                appearances: number | null;
+                starts: number | null;
+                minutesPlayed: number | null;
+                goals: number | null;
+                assists: number | null;
+                per90Metrics: Prisma.JsonValue;
+                percentiles: Prisma.JsonValue;
+                scoutIqRating: number | null;
+                sampleSizeSufficient: boolean;
+                dataConfidence: number | null;
+            } | null;
+            dataTransparency: {
+                dataSource: string;
+                sourceUrl: string | null;
+                isSynthetic: boolean;
+                dataConfidence: number | null;
+                dataUpdatedAt: Date | null;
+            };
+        }[];
+        comparisonContext: {
+            count: number;
+            minMinutesThreshold: number;
+            hasLowSamplePlayer: boolean;
+            positionsRepresented: string[];
+        };
+    }>;
+    private buildWhereClause;
+    private buildSqlOrderBy;
+    private serializeListItem;
+    private serializeFullProfile;
+}

@@ -1,7 +1,15 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module.js';
+import { PlayersController } from './players.controller.js';
+import { PlayersService } from './players.service.js';
 
 /**
- * Players module boundary (Phase 3–4): global football entities and search.
+ * Players module boundary (Phase 3–4): global football entities, discovery, and comparison.
  */
-@Module({})
+@Module({
+  imports: [AuthModule],
+  controllers: [PlayersController],
+  providers: [PlayersService],
+  exports: [PlayersService],
+})
 export class PlayersModule {}

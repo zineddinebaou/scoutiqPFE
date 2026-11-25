@@ -1,0 +1,200 @@
+import {
+  BadRequestException,
+  NotFoundException,
+  ValidationPipe,
+} from '@nestjs/common';
+import { PreferredFoot } from '@prisma/client';
+import { vi } from 'vitest';
+import type { PrismaService } from '../../prisma/prisma.service.js';
+import { ComparePlayersDto } from './dto/compare-players.dto.js';
+import { QueryPlayersDto } from './dto/query-players.dto.js';
+import { PlayersService } from './players.service.js';
+
+describe('PlayersModule DTOs & PlayersService', () => {
+  const pipe = new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+  });
+
+  describe('QueryPlayersDto', () => {
+    it('coerces numeric query strings via @Type(() => Number)', async () => {
+      const dto = (await pipe.transform(
+        {
+          minAge: '19',
+          maxAge: '24',
+          minMinutes: '900',
+          page: '2',
+          limit: '15',
+          position: 'CDM',
+        },
+        { type: 'query', metatype: QueryPlayersDto },
+      )) as QueryPlayersDto;
+
+      expect(dto.minAge).toBe(19);
+      expect(dto.maxAge).toBe(24);
+      expect(dto.minMinutes).toBe(900);
+      expect(dto.page).toBe(2);
+      expect(dto.limit).toBe(15);
+      expect(dto.position).toBe('CDM');
+    });
+
+    it('rejects out-of-range numeric parameters', async () => {
+      await expect(
+        pipe.transform(
+          { minAge: '10', limit: '500' },
+          { type: 'query', metatype: QueryPlayersDto },
+        ),
+      ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('ComparePlayersDto', () => {
+    it('accepts 2 to 4 unique comma-separated player IDs', async () => {
+      const dto = (await pipe.transform(
+        { ids: 'seed-player-01, seed-player-02 ,seed-player-03' },
+        { type: 'query', metatype: ComparePlayersDto },
+      )) as ComparePlayersDto;
+
+      expect(dto.ids).toEqual([
+        'seed-player-01',
+        'seed-player-02',
+        'seed-player-03',
+      ]);
+    });
+
+    it('rejects fewer than 2 distinct IDs (including duplicates)', async () => {
+      await expect(
+        pipe.transform(
+          { ids: 'seed-player-01,seed-player-01' },
+          { type: 'query', metatype: ComparePlayersDto },
+        ),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('rejects more than 4 player IDs', async () => {
+      await expect(
+        pipe.transform(
+          { ids: 'p1,p2,p3,p4,p5' },
+          { type: 'query', metatype: ComparePlayersDto },
+        ),
+      ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('PlayersService', () => {
+    const findUniqueMock = vi.fn();
+    const findManyMock = vi.fn();
+    const countMock = vi.fn();
+
+    const prismaMock = {
+      player: {
+        findUnique: findUniqueMock,
+        findMany: findManyMock,
+        count: countMock,
+      },
+    } as unknown as PrismaService;
+
+    const service = new PlayersService(prismaMock);
+
+    beforeEach(() => {
+      findUniqueMock.mockReset();
+      findManyMock.mockReset();
+      countMock.mockReset();
+    });
+
+    it('throws NotFoundException when player profile is missing', async () => {
+      findUniqueMock.mockResolvedValue(null);
+      await expect(service.findOne('non-existent')).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+
+    it('preserves caller ID order and flags low-sample players in comparePlayers', async () => {
+      const makeRecord = (id: string, minutesPlayed: number) => ({
+        id,
+        fullName: `Player ${id}`,
+        dateOfBirth: new Date('2004-05-01T00:00:00Z'),
+        nationality: 'Algeria',
+        primaryPosition: 'CDM',
+        secondaryPositions: ['CM'],
+        heightCm: 180,
+        preferredFoot: PreferredFoot.RIGHT,
+        currentClubId: 'club-1',
+        marketValueEur: 800000,
+        contractExpiresAt: null,
+        imageUrl: null,
+        dataSource: 'SYNTHETIC_DEMO_SEED',
+        sourceUrl: null,
+        isSynthetic: true,
+        dataConfidence: 0.85,
+        dataUpdatedAt: new Date('2026-11-25T12:00:00Z'),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        currentClub: {
+          id: 'club-1',
+          name: 'Paradou AC',
+          shortName: 'PAC',
+          country: 'Algeria',
+          competitionId: 'comp-1',
+          competition: {
+            id: 'comp-1',
+            name: 'Algerian Ligue Professionnelle 1',
+            shortName: 'Ligue Pro 1',
+          },
+        },
+        seasonStats: [
+          {
+            id: `stat-${id}`,
+            appearances: 10,
+            starts: 9,
+            minutesPlayed,
+            goals: 1,
+            assists: 2,
+            expectedGoals: 1.1,
+            expectedAssists: 1.8,
+            progressivePasses: 70,
+            progressiveCarries: 30,
+            pressures: 150,
+            interceptions: 22,
+            tacklesWon: 20,
+            aerialDuelsWon: 14,
+            aerialDuelsTotal: 24,
+            per90Metrics: { progressivePassesPer90: 7.0 },
+            percentiles: { progressivePassesPer90: 88 },
+            scoutIqRating: 84.5,
+            sampleSizeSufficient: minutesPlayed >= 900,
+            dataSource: 'SYNTHETIC_DEMO_SEED',
+            isSynthetic: true,
+            dataConfidence: 0.85,
+            updatedAt: new Date('2026-11-25T12:00:00Z'),
+            season: { id: 's1', label: '2025/2026', isCurrent: true },
+            club: { id: 'club-1', name: 'Paradou AC', shortName: 'PAC' },
+            competition: {
+              id: 'comp-1',
+              name: 'Algerian Ligue Professionnelle 1',
+              shortName: 'Ligue Pro 1',
+            },
+          },
+        ],
+      });
+
+      findManyMock.mockResolvedValue([
+        makeRecord('p2', 450),
+        makeRecord('p1', 1800),
+      ]);
+
+      const result = await service.comparePlayers(['p1', 'p2']);
+      expect(result.players.map((p) => p.id)).toEqual(['p1', 'p2']);
+      expect(result.comparisonContext.count).toBe(2);
+      expect(result.comparisonContext.hasLowSamplePlayer).toBe(true);
+    });
+
+    it('throws NotFoundException if any compared player ID does not exist', async () => {
+      findManyMock.mockResolvedValue([]);
+      await expect(service.comparePlayers(['p1', 'missing'])).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+});

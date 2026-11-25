@@ -1,0 +1,330 @@
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service.js';
+const LOW_SAMPLE_MINUTES_THRESHOLD = 900;
+function computeAge(dateOfBirth) {
+    if (!dateOfBirth) {
+        return null;
+    }
+    const now = new Date();
+    let age = now.getUTCFullYear() - dateOfBirth.getUTCFullYear();
+    const monthDiff = now.getUTCMonth() - dateOfBirth.getUTCMonth();
+    if (monthDiff < 0 ||
+        (monthDiff === 0 && now.getUTCDate() < dateOfBirth.getUTCDate())) {
+        age -= 1;
+    }
+    return age;
+}
+const PLAYER_INCLUDE = {
+    currentClub: {
+        include: {
+            competition: true,
+        },
+    },
+    seasonStats: {
+        include: {
+            season: true,
+            club: true,
+            competition: true,
+        },
+        orderBy: [{ season: { startYear: 'desc' } }, { updatedAt: 'desc' }],
+    },
+};
+let PlayersService = class PlayersService {
+    prisma;
+    constructor(prisma) {
+        this.prisma = prisma;
+    }
+    async findAll(query) {
+        const where = this.buildWhereClause(query);
+        const { page, limit, sortBy, sortOrder } = query;
+        const skip = (page - 1) * limit;
+        if (sortBy === 'minutesPlayed' || sortBy === 'scoutIqRating') {
+            const matched = await this.prisma.player.findMany({
+                where,
+                include: PLAYER_INCLUDE,
+            });
+            const sorted = [...matched].sort((a, b) => {
+                const aStat = a.seasonStats[0];
+                const bStat = b.seasonStats[0];
+                const aVal = sortBy === 'minutesPlayed'
+                    ? (aStat?.minutesPlayed ?? null)
+                    : (aStat?.scoutIqRating ?? null);
+                const bVal = sortBy === 'minutesPlayed'
+                    ? (bStat?.minutesPlayed ?? null)
+                    : (bStat?.scoutIqRating ?? null);
+                if (aVal === null && bVal === null) {
+                    return a.fullName.localeCompare(b.fullName);
+                }
+                if (aVal === null)
+                    return 1;
+                if (bVal === null)
+                    return -1;
+                const diff = sortOrder === 'asc' ? aVal - bVal : bVal - aVal;
+                return diff !== 0 ? diff : a.fullName.localeCompare(b.fullName);
+            });
+            const total = sorted.length;
+            const paged = sorted.slice(skip, skip + limit);
+            return {
+                data: paged.map((player) => this.serializeListItem(player)),
+                meta: {
+                    total,
+                    page,
+                    limit,
+                    totalPages: Math.max(1, Math.ceil(total / limit)),
+                },
+            };
+        }
+        const orderBy = this.buildSqlOrderBy(sortBy, sortOrder);
+        const [total, players] = await Promise.all([
+            this.prisma.player.count({ where }),
+            this.prisma.player.findMany({
+                where,
+                include: PLAYER_INCLUDE,
+                orderBy,
+                skip,
+                take: limit,
+            }),
+        ]);
+        return {
+            data: players.map((player) => this.serializeListItem(player)),
+            meta: {
+                total,
+                page,
+                limit,
+                totalPages: Math.max(1, Math.ceil(total / limit)),
+            },
+        };
+    }
+    async findOne(id) {
+        const player = await this.prisma.player.findUnique({
+            where: { id },
+            include: PLAYER_INCLUDE,
+        });
+        if (!player) {
+            throw new NotFoundException(`Player with id "${id}" not found.`);
+        }
+        return this.serializeFullProfile(player);
+    }
+    async comparePlayers(ids) {
+        const players = await this.prisma.player.findMany({
+            where: { id: { in: ids } },
+            include: PLAYER_INCLUDE,
+        });
+        const byId = new Map(players.map((p) => [p.id, p]));
+        const missingIds = ids.filter((id) => !byId.has(id));
+        if (missingIds.length > 0) {
+            throw new NotFoundException(`Player(s) not found for comparison: ${missingIds.join(', ')}`);
+        }
+        const ordered = ids.map((id) => this.serializeFullProfile(byId.get(id)));
+        const hasLowSamplePlayer = ordered.some((p) => {
+            const minutes = p.latestStat?.minutesPlayed;
+            return minutes === null || minutes === undefined || minutes < LOW_SAMPLE_MINUTES_THRESHOLD;
+        });
+        return {
+            players: ordered,
+            comparisonContext: {
+                count: ordered.length,
+                minMinutesThreshold: LOW_SAMPLE_MINUTES_THRESHOLD,
+                hasLowSamplePlayer,
+                positionsRepresented: [
+                    ...new Set(ordered.map((p) => p.primaryPosition)),
+                ],
+            },
+        };
+    }
+    buildWhereClause(query) {
+        const andConditions = [];
+        if (query.search?.trim()) {
+            const term = query.search.trim();
+            andConditions.push({
+                OR: [
+                    { fullName: { contains: term, mode: 'insensitive' } },
+                    { nationality: { contains: term, mode: 'insensitive' } },
+                    {
+                        currentClub: {
+                            name: { contains: term, mode: 'insensitive' },
+                        },
+                    },
+                ],
+            });
+        }
+        if (query.position?.trim()) {
+            const pos = query.position.trim().toUpperCase();
+            andConditions.push({
+                OR: [
+                    { primaryPosition: { equals: pos, mode: 'insensitive' } },
+                    { secondaryPositions: { has: pos } },
+                ],
+            });
+        }
+        if (query.clubId?.trim()) {
+            andConditions.push({ currentClubId: query.clubId.trim() });
+        }
+        if (query.competitionId?.trim()) {
+            const competitionId = query.competitionId.trim();
+            andConditions.push({
+                OR: [
+                    { currentClub: { competitionId } },
+                    { seasonStats: { some: { competitionId } } },
+                ],
+            });
+        }
+        if (query.nationality?.trim()) {
+            andConditions.push({
+                nationality: { equals: query.nationality.trim(), mode: 'insensitive' },
+            });
+        }
+        if (query.minAge !== undefined || query.maxAge !== undefined) {
+            const now = new Date();
+            const dobFilter = {};
+            if (query.minAge !== undefined) {
+                dobFilter.lte = new Date(Date.UTC(now.getUTCFullYear() - query.minAge, now.getUTCMonth(), now.getUTCDate()));
+            }
+            if (query.maxAge !== undefined) {
+                dobFilter.gte = new Date(Date.UTC(now.getUTCFullYear() - query.maxAge - 1, now.getUTCMonth(), now.getUTCDate() + 1));
+            }
+            andConditions.push({ dateOfBirth: dobFilter });
+        }
+        if (query.minMinutes !== undefined) {
+            andConditions.push({
+                seasonStats: {
+                    some: {
+                        minutesPlayed: { gte: query.minMinutes },
+                    },
+                },
+            });
+        }
+        return andConditions.length > 0 ? { AND: andConditions } : {};
+    }
+    buildSqlOrderBy(sortBy, sortOrder) {
+        if (sortBy === 'age') {
+            const dobOrder = sortOrder === 'asc' ? 'desc' : 'asc';
+            return [{ dateOfBirth: dobOrder }, { fullName: 'asc' }];
+        }
+        if (sortBy === 'marketValueEur') {
+            return [{ marketValueEur: sortOrder }, { fullName: 'asc' }];
+        }
+        return [{ fullName: sortOrder }];
+    }
+    serializeListItem(player) {
+        const latestStat = player.seasonStats[0] ?? null;
+        return {
+            id: player.id,
+            fullName: player.fullName,
+            age: computeAge(player.dateOfBirth),
+            dateOfBirth: player.dateOfBirth,
+            nationality: player.nationality,
+            primaryPosition: player.primaryPosition,
+            secondaryPositions: player.secondaryPositions,
+            heightCm: player.heightCm,
+            preferredFoot: player.preferredFoot,
+            marketValueEur: player.marketValueEur,
+            contractExpiresAt: player.contractExpiresAt,
+            currentClub: player.currentClub
+                ? {
+                    id: player.currentClub.id,
+                    name: player.currentClub.name,
+                    shortName: player.currentClub.shortName,
+                    country: player.currentClub.country,
+                    competition: player.currentClub.competition
+                        ? {
+                            id: player.currentClub.competition.id,
+                            name: player.currentClub.competition.name,
+                            shortName: player.currentClub.competition.shortName,
+                        }
+                        : null,
+                }
+                : null,
+            latestStat: latestStat
+                ? {
+                    id: latestStat.id,
+                    seasonLabel: latestStat.season.label,
+                    competitionName: latestStat.competition.name,
+                    appearances: latestStat.appearances,
+                    starts: latestStat.starts,
+                    minutesPlayed: latestStat.minutesPlayed,
+                    goals: latestStat.goals,
+                    assists: latestStat.assists,
+                    per90Metrics: latestStat.per90Metrics,
+                    percentiles: latestStat.percentiles,
+                    scoutIqRating: latestStat.scoutIqRating,
+                    sampleSizeSufficient: latestStat.sampleSizeSufficient,
+                    dataConfidence: latestStat.dataConfidence,
+                }
+                : null,
+            dataTransparency: {
+                dataSource: player.dataSource,
+                sourceUrl: player.sourceUrl,
+                isSynthetic: player.isSynthetic,
+                dataConfidence: player.dataConfidence,
+                dataUpdatedAt: player.dataUpdatedAt,
+            },
+        };
+    }
+    serializeFullProfile(player) {
+        const base = this.serializeListItem(player);
+        return {
+            ...base,
+            imageUrl: player.imageUrl,
+            seasonStats: player.seasonStats.map((stat) => ({
+                id: stat.id,
+                season: {
+                    id: stat.season.id,
+                    label: stat.season.label,
+                    isCurrent: stat.season.isCurrent,
+                },
+                club: {
+                    id: stat.club.id,
+                    name: stat.club.name,
+                    shortName: stat.club.shortName,
+                },
+                competition: {
+                    id: stat.competition.id,
+                    name: stat.competition.name,
+                    shortName: stat.competition.shortName,
+                },
+                rawStats: {
+                    appearances: stat.appearances,
+                    starts: stat.starts,
+                    minutesPlayed: stat.minutesPlayed,
+                    goals: stat.goals,
+                    assists: stat.assists,
+                    expectedGoals: stat.expectedGoals,
+                    expectedAssists: stat.expectedAssists,
+                    progressivePasses: stat.progressivePasses,
+                    progressiveCarries: stat.progressiveCarries,
+                    pressures: stat.pressures,
+                    interceptions: stat.interceptions,
+                    tacklesWon: stat.tacklesWon,
+                    aerialDuelsWon: stat.aerialDuelsWon,
+                    aerialDuelsTotal: stat.aerialDuelsTotal,
+                },
+                per90Metrics: stat.per90Metrics,
+                percentiles: stat.percentiles,
+                scoutIqRating: stat.scoutIqRating,
+                sampleSizeSufficient: stat.sampleSizeSufficient,
+                dataTransparency: {
+                    dataSource: stat.dataSource,
+                    isSynthetic: stat.isSynthetic,
+                    dataConfidence: stat.dataConfidence,
+                    updatedAt: stat.updatedAt,
+                },
+            })),
+        };
+    }
+};
+PlayersService = __decorate([
+    Injectable(),
+    __metadata("design:paramtypes", [PrismaService])
+], PlayersService);
+export { PlayersService };
+//# sourceMappingURL=players.service.js.map
