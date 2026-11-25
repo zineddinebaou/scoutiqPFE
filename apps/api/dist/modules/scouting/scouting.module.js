@@ -5,10 +5,18 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module.js';
+import { ScoutingController } from './scouting.controller.js';
+import { ScoutingService } from './scouting.service.js';
 let ScoutingModule = class ScoutingModule {
 };
 ScoutingModule = __decorate([
-    Module({})
+    Module({
+        imports: [AuthModule],
+        controllers: [ScoutingController],
+        providers: [ScoutingService],
+        exports: [ScoutingService],
+    })
 ], ScoutingModule);
 export { ScoutingModule };
 //# sourceMappingURL=scouting.module.js.map

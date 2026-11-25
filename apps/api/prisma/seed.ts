@@ -1,7 +1,13 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PreferredFoot, PrismaClient } from '@prisma/client';
+import {
+  PipelineStage,
+  PreferredFoot,
+  PriorityLevel,
+  PrismaClient,
+  RecommendationType,
+} from '@prisma/client';
 
 const DATA_SOURCE = 'SYNTHETIC_DEMO_SEED';
 
@@ -1181,6 +1187,188 @@ async function main() {
     console.log(
       `Seeded ${COMPETITIONS.length} competitions, 1 season (${season.label}), ${CLUBS.length} clubs, and ${PLAYERS.length} synthetic players (${DATA_SOURCE}).`,
     );
+
+    // 5. Optional Workspace-Private Demo Workflows (only if a workspace + member already exist)
+    const existingWorkspace = await prisma.workspace.findFirst({
+      orderBy: { createdAt: 'asc' },
+      include: {
+        members: {
+          orderBy: { createdAt: 'asc' },
+          take: 1,
+        },
+      },
+    });
+
+    if (existingWorkspace && existingWorkspace.members.length > 0) {
+      const workspaceId = existingWorkspace.id;
+      const authorId = existingWorkspace.members[0].userId;
+
+      const demoShortlist = await prisma.shortlist.upsert({
+        where: { id: `seed-shortlist-${workspaceId}` },
+        update: {
+          name: '2025/26 Priority Targets (Demo)',
+          description:
+            'Synthetic demo shortlist seeded for initial workspace verification.',
+          priority: PriorityLevel.HIGH,
+        },
+        create: {
+          id: `seed-shortlist-${workspaceId}`,
+          workspaceId,
+          createdById: authorId,
+          name: '2025/26 Priority Targets (Demo)',
+          description:
+            'Synthetic demo shortlist seeded for initial workspace verification.',
+          priority: PriorityLevel.HIGH,
+        },
+      });
+
+      const shortlistCandidates = [
+        {
+          playerId: 'seed-player-09',
+          priority: PriorityLevel.HIGH,
+          notes: 'Primary #6 progression target (SYNTHETIC DEMO).',
+        },
+        {
+          playerId: 'seed-player-01',
+          priority: PriorityLevel.HIGH,
+          notes: 'Left-footed ball-playing CB profile (SYNTHETIC DEMO).',
+        },
+        {
+          playerId: 'seed-player-17',
+          priority: PriorityLevel.MEDIUM,
+          notes: 'U21 inverted right winger upside (SYNTHETIC DEMO).',
+        },
+      ];
+
+      for (const item of shortlistCandidates) {
+        await prisma.shortlistPlayer.upsert({
+          where: {
+            shortlistId_playerId: {
+              shortlistId: demoShortlist.id,
+              playerId: item.playerId,
+            },
+          },
+          update: {
+            priority: item.priority,
+            notes: item.notes,
+          },
+          create: {
+            workspaceId,
+            shortlistId: demoShortlist.id,
+            playerId: item.playerId,
+            priority: item.priority,
+            notes: item.notes,
+          },
+        });
+      }
+
+      const demoReports = [
+        {
+          id: `seed-report-1-${workspaceId}`,
+          playerId: 'seed-player-09',
+          matchContext: 'Paradou AC vs CR Belouizdad (Demo)',
+          matchDate: new Date('2026-11-20T17:00:00Z'),
+          minutesObserved: 90,
+          technicalRating: 8.8,
+          tacticalRating: 8.6,
+          physicalRating: 7.9,
+          mentalRating: 8.5,
+          overallRating: 8.5,
+          strengths:
+            'Calm first touch under pressure, vertical line-breaking passing range.',
+          weaknesses: 'Can improve recovery sprint speed in wide transitions.',
+          summary:
+            'SYNTHETIC DEMO REPORT: Strong fit for possession-oriented #6 role.',
+          recommendation: RecommendationType.RECOMMEND,
+          isApproved: true,
+        },
+        {
+          id: `seed-report-2-${workspaceId}`,
+          playerId: 'seed-player-01',
+          matchContext: 'MC Alger vs USM Alger (Demo)',
+          matchDate: new Date('2026-11-18T19:00:00Z'),
+          minutesObserved: 90,
+          technicalRating: 8.1,
+          tacticalRating: 8.3,
+          physicalRating: 8.4,
+          mentalRating: 8.0,
+          overallRating: 8.2,
+          strengths:
+            'Dominant aerial timing and progressive diagonal distribution.',
+          weaknesses: 'Occasional aggressive step-out leaves channel space.',
+          summary:
+            'SYNTHETIC DEMO REPORT: Priority left-sided central defender candidate.',
+          recommendation: RecommendationType.SHORTLIST,
+          isApproved: false,
+        },
+      ];
+
+      for (const rep of demoReports) {
+        await prisma.scoutingReport.upsert({
+          where: { id: rep.id },
+          update: {
+            overallRating: rep.overallRating,
+            summary: rep.summary,
+            recommendation: rep.recommendation,
+            isApproved: rep.isApproved,
+          },
+          create: {
+            ...rep,
+            workspaceId,
+            authorId,
+          },
+        });
+      }
+
+      const demoPipeline = [
+        {
+          playerId: 'seed-player-09',
+          stage: PipelineStage.SHORTLISTED,
+          priority: PriorityLevel.HIGH,
+          notes: 'SYNTHETIC DEMO: Cleared video + live match review.',
+        },
+        {
+          playerId: 'seed-player-01',
+          stage: PipelineStage.SCOUTING,
+          priority: PriorityLevel.HIGH,
+          notes: 'SYNTHETIC DEMO: Scheduled second live match observation.',
+        },
+        {
+          playerId: 'seed-player-17',
+          stage: PipelineStage.INITIAL_REVIEW,
+          priority: PriorityLevel.MEDIUM,
+          notes: 'SYNTHETIC DEMO: Statistical breakout flagged in Ligue Pro 1.',
+        },
+      ];
+
+      for (const entry of demoPipeline) {
+        await prisma.pipelineEntry.upsert({
+          where: {
+            workspaceId_playerId: {
+              workspaceId,
+              playerId: entry.playerId,
+            },
+          },
+          update: {
+            stage: entry.stage,
+            priority: entry.priority,
+            notes: entry.notes,
+          },
+          create: {
+            workspaceId,
+            playerId: entry.playerId,
+            stage: entry.stage,
+            priority: entry.priority,
+            assignedScoutId: authorId,
+            notes: entry.notes,
+          },
+        });
+      }
+
+      console.log(
+        `Seeded demo scouting data for workspace "${existingWorkspace.name}" (${workspaceId}): 1 shortlist (3 players), 2 reports, 3 pipeline entries.`,
+      );
+    }
   } finally {
     await prisma.$disconnect();
   }

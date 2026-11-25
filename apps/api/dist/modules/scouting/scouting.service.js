@@ -1,0 +1,388 @@
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+import { BadRequestException, ConflictException, Injectable, NotFoundException, } from '@nestjs/common';
+import { AssignmentStatus, PipelineStage, } from '@prisma/client';
+import { PrismaService } from '../../prisma/prisma.service.js';
+const PRIORITY_RANK = {
+    HIGH: 0,
+    MEDIUM: 1,
+    LOW: 2,
+};
+const PLAYER_SUMMARY_SELECT = {
+    id: true,
+    fullName: true,
+    nationality: true,
+    primaryPosition: true,
+    dateOfBirth: true,
+    isSynthetic: true,
+    dataSource: true,
+    currentClub: {
+        select: {
+            id: true,
+            name: true,
+            shortName: true,
+        },
+    },
+    seasonStats: {
+        select: {
+            minutesPlayed: true,
+            scoutIqRating: true,
+            per90Metrics: true,
+            percentiles: true,
+            sampleSizeSufficient: true,
+        },
+        orderBy: [{ season: { startYear: 'desc' } }, { updatedAt: 'desc' }],
+        take: 1,
+    },
+};
+let ScoutingService = class ScoutingService {
+    prisma;
+    constructor(prisma) {
+        this.prisma = prisma;
+    }
+    async createShortlist(workspaceId, userId, dto) {
+        return this.prisma.shortlist.create({
+            data: {
+                workspaceId,
+                createdById: userId,
+                name: dto.name.trim(),
+                description: dto.description?.trim() ?? null,
+                priority: dto.priority,
+            },
+            include: {
+                _count: { select: { players: true } },
+            },
+        });
+    }
+    async listShortlists(workspaceId) {
+        const shortlists = await this.prisma.shortlist.findMany({
+            where: { workspaceId },
+            include: {
+                _count: { select: { players: true } },
+                createdBy: {
+                    select: { id: true, fullName: true, email: true },
+                },
+                players: {
+                    where: { workspaceId },
+                    include: {
+                        player: { select: PLAYER_SUMMARY_SELECT },
+                    },
+                    orderBy: { addedAt: 'desc' },
+                },
+            },
+            orderBy: { updatedAt: 'desc' },
+        });
+        return shortlists.map(({ _count, ...shortlist }) => ({
+            ...shortlist,
+            playerCount: _count.players,
+        }));
+    }
+    async addPlayerToShortlist(workspaceId, shortlistId, dto) {
+        const [shortlist, player] = await Promise.all([
+            this.prisma.shortlist.findFirst({
+                where: { id: shortlistId, workspaceId },
+                select: { id: true },
+            }),
+            this.prisma.player.findUnique({
+                where: { id: dto.playerId },
+                select: { id: true },
+            }),
+        ]);
+        if (!shortlist) {
+            throw new NotFoundException(`Shortlist "${shortlistId}" not found.`);
+        }
+        if (!player) {
+            throw new NotFoundException(`Player "${dto.playerId}" not found.`);
+        }
+        const existing = await this.prisma.shortlistPlayer.findFirst({
+            where: { shortlistId, playerId: dto.playerId, workspaceId },
+            select: { id: true },
+        });
+        if (existing) {
+            throw new ConflictException('Player is already on this shortlist.');
+        }
+        return this.prisma.shortlistPlayer.create({
+            data: {
+                workspaceId,
+                shortlistId,
+                playerId: dto.playerId,
+                priority: dto.priority,
+                notes: dto.notes?.trim() ?? null,
+            },
+            include: {
+                player: { select: PLAYER_SUMMARY_SELECT },
+            },
+        });
+    }
+    async removePlayerFromShortlist(workspaceId, shortlistId, playerId) {
+        const shortlist = await this.prisma.shortlist.findFirst({
+            where: { id: shortlistId, workspaceId },
+            select: { id: true },
+        });
+        if (!shortlist) {
+            throw new NotFoundException(`Shortlist "${shortlistId}" not found.`);
+        }
+        const entry = await this.prisma.shortlistPlayer.findFirst({
+            where: { shortlistId, playerId, workspaceId },
+            select: { id: true },
+        });
+        if (!entry) {
+            throw new NotFoundException(`Player "${playerId}" is not in shortlist "${shortlistId}".`);
+        }
+        await this.prisma.shortlistPlayer.deleteMany({
+            where: { id: entry.id, workspaceId },
+        });
+        return { deleted: true, shortlistId, playerId };
+    }
+    async createReport(workspaceId, authorId, dto) {
+        const player = await this.prisma.player.findUnique({
+            where: { id: dto.playerId },
+            select: { id: true },
+        });
+        if (!player) {
+            throw new NotFoundException(`Player "${dto.playerId}" not found.`);
+        }
+        if (dto.assignmentId) {
+            const assignment = await this.prisma.scoutAssignment.findFirst({
+                where: { id: dto.assignmentId, workspaceId },
+                select: { id: true },
+            });
+            if (!assignment) {
+                throw new NotFoundException(`Scout assignment "${dto.assignmentId}" not found in this workspace.`);
+            }
+        }
+        const subRatings = [
+            dto.technicalRating,
+            dto.tacticalRating,
+            dto.physicalRating,
+            dto.mentalRating,
+        ].filter((v) => v !== undefined);
+        const overallRating = dto.overallRating ??
+            (subRatings.length > 0
+                ? Math.round((subRatings.reduce((sum, v) => sum + v, 0) / subRatings.length) *
+                    10) / 10
+                : undefined);
+        if (overallRating === undefined) {
+            throw new BadRequestException('Either overallRating or at least one evaluation rating (technical, tactical, physical, mental) is required.');
+        }
+        const report = await this.prisma.scoutingReport.create({
+            data: {
+                workspaceId,
+                playerId: dto.playerId,
+                authorId,
+                assignmentId: dto.assignmentId ?? null,
+                matchContext: dto.matchContext?.trim() ?? null,
+                matchDate: dto.matchDate ? new Date(dto.matchDate) : null,
+                minutesObserved: dto.minutesObserved ?? null,
+                technicalRating: dto.technicalRating ?? null,
+                tacticalRating: dto.tacticalRating ?? null,
+                physicalRating: dto.physicalRating ?? null,
+                mentalRating: dto.mentalRating ?? null,
+                overallRating,
+                strengths: dto.strengths?.trim() ?? null,
+                weaknesses: dto.weaknesses?.trim() ?? null,
+                summary: dto.overallAssessment?.trim() ?? null,
+                recommendation: dto.recommendation,
+            },
+            include: {
+                player: { select: PLAYER_SUMMARY_SELECT },
+                author: { select: { id: true, fullName: true, email: true } },
+            },
+        });
+        return {
+            ...report,
+            overallAssessment: report.summary,
+        };
+    }
+    async listReports(workspaceId, query) {
+        const reports = await this.prisma.scoutingReport.findMany({
+            where: {
+                workspaceId,
+                ...(query.playerId ? { playerId: query.playerId } : {}),
+            },
+            include: {
+                player: { select: PLAYER_SUMMARY_SELECT },
+                author: { select: { id: true, fullName: true, email: true } },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+        return reports.map((report) => ({
+            ...report,
+            overallAssessment: report.summary,
+        }));
+    }
+    async createPipelineEntry(workspaceId, dto) {
+        const player = await this.prisma.player.findUnique({
+            where: { id: dto.playerId },
+            select: { id: true },
+        });
+        if (!player) {
+            throw new NotFoundException(`Player "${dto.playerId}" not found.`);
+        }
+        if (dto.assignedScoutId) {
+            const scoutMember = await this.prisma.workspaceMember.findUnique({
+                where: {
+                    workspaceId_userId: {
+                        workspaceId,
+                        userId: dto.assignedScoutId,
+                    },
+                },
+                select: { id: true },
+            });
+            if (!scoutMember) {
+                throw new NotFoundException(`Assigned scout "${dto.assignedScoutId}" is not a member of this workspace.`);
+            }
+        }
+        const existing = await this.prisma.pipelineEntry.findFirst({
+            where: { workspaceId, playerId: dto.playerId },
+            select: { id: true },
+        });
+        if (existing) {
+            throw new ConflictException('Player is already tracked in this workspace pipeline.');
+        }
+        return this.prisma.pipelineEntry.create({
+            data: {
+                workspaceId,
+                playerId: dto.playerId,
+                stage: dto.stage,
+                priority: dto.priority,
+                assignedScoutId: dto.assignedScoutId ?? null,
+                notes: dto.notes?.trim() ?? null,
+            },
+            include: {
+                player: { select: PLAYER_SUMMARY_SELECT },
+                assignedScout: { select: { id: true, fullName: true, email: true } },
+            },
+        });
+    }
+    async listPipeline(workspaceId) {
+        return this.prisma.pipelineEntry.findMany({
+            where: { workspaceId },
+            include: {
+                player: { select: PLAYER_SUMMARY_SELECT },
+                assignedScout: { select: { id: true, fullName: true, email: true } },
+            },
+            orderBy: { stageUpdatedAt: 'desc' },
+        });
+    }
+    async updatePipelineStage(workspaceId, entryId, dto) {
+        const existing = await this.prisma.pipelineEntry.findFirst({
+            where: { id: entryId, workspaceId },
+            select: { id: true },
+        });
+        if (!existing) {
+            throw new NotFoundException(`Pipeline entry "${entryId}" not found in this workspace.`);
+        }
+        await this.prisma.pipelineEntry.updateMany({
+            where: { id: entryId, workspaceId },
+            data: {
+                stage: dto.stage,
+                stageUpdatedAt: new Date(),
+                ...(dto.priority !== undefined ? { priority: dto.priority } : {}),
+                ...(dto.notes !== undefined ? { notes: dto.notes.trim() } : {}),
+            },
+        });
+        return this.prisma.pipelineEntry.findFirst({
+            where: { id: entryId, workspaceId },
+            include: {
+                player: { select: PLAYER_SUMMARY_SELECT },
+                assignedScout: { select: { id: true, fullName: true, email: true } },
+            },
+        });
+    }
+    async getDashboardSummary(workspaceId) {
+        const [totalGlobalPlayersTracked, shortlistedCount, shortlistListsCount, reportsCount, pendingReviewReportsCount, activeAssignmentsCount, pipelineStageGroups, shortlistRows, recentReports,] = await Promise.all([
+            this.prisma.player.count(),
+            this.prisma.shortlistPlayer.count({ where: { workspaceId } }),
+            this.prisma.shortlist.count({ where: { workspaceId } }),
+            this.prisma.scoutingReport.count({ where: { workspaceId } }),
+            this.prisma.scoutingReport.count({
+                where: { workspaceId, isApproved: false },
+            }),
+            this.prisma.scoutAssignment.count({
+                where: {
+                    workspaceId,
+                    status: {
+                        in: [AssignmentStatus.PENDING, AssignmentStatus.IN_PROGRESS],
+                    },
+                },
+            }),
+            this.prisma.pipelineEntry.groupBy({
+                by: ['stage'],
+                where: { workspaceId },
+                _count: { _all: true },
+            }),
+            this.prisma.shortlistPlayer.findMany({
+                where: { workspaceId },
+                include: {
+                    shortlist: { select: { id: true, name: true } },
+                    player: { select: PLAYER_SUMMARY_SELECT },
+                },
+                orderBy: { addedAt: 'desc' },
+                take: 15,
+            }),
+            this.prisma.scoutingReport.findMany({
+                where: { workspaceId },
+                include: {
+                    player: { select: PLAYER_SUMMARY_SELECT },
+                    author: { select: { id: true, fullName: true } },
+                },
+                orderBy: { createdAt: 'desc' },
+                take: 5,
+            }),
+        ]);
+        const countByStage = new Map(pipelineStageGroups.map((row) => [row.stage, row._count._all]));
+        const pipelineBreakdown = Object.values(PipelineStage).map((stage) => ({
+            stage,
+            count: countByStage.get(stage) ?? 0,
+        }));
+        const activePipelineCount = pipelineBreakdown.reduce((sum, item) => sum + item.count, 0);
+        const sortedShortlistTargets = [...shortlistRows]
+            .sort((a, b) => {
+            const priDiff = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+            if (priDiff !== 0)
+                return priDiff;
+            const aRating = a.player.seasonStats[0]?.scoutIqRating ?? 0;
+            const bRating = b.player.seasonStats[0]?.scoutIqRating ?? 0;
+            return bRating - aRating;
+        })
+            .slice(0, 5);
+        return {
+            workspaceId,
+            metrics: {
+                totalGlobalPlayersTracked,
+                shortlistedCount,
+                shortlistListsCount,
+                reportsCount,
+                pendingReviewReportsCount,
+                activeAssignmentsCount,
+                activePipelineCount,
+            },
+            pipelineBreakdown,
+            topPriorityPlayers: sortedShortlistTargets.map((item) => ({
+                shortlistId: item.shortlist.id,
+                shortlistName: item.shortlist.name,
+                priority: item.priority,
+                notes: item.notes,
+                player: item.player,
+            })),
+            recentReports: recentReports.map((report) => ({
+                ...report,
+                overallAssessment: report.summary,
+            })),
+        };
+    }
+};
+ScoutingService = __decorate([
+    Injectable(),
+    __metadata("design:paramtypes", [PrismaService])
+], ScoutingService);
+export { ScoutingService };
+//# sourceMappingURL=scouting.service.js.map

@@ -1,0 +1,218 @@
+import { ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  PipelineStage,
+  PriorityLevel,
+  RecommendationType,
+} from '@prisma/client';
+import { vi } from 'vitest';
+import type { PrismaService } from '../../prisma/prisma.service.js';
+import { ScoutingService } from './scouting.service.js';
+
+describe('ScoutingService (Tenant Isolation & Workflows)', () => {
+  const shortlistFindMany = vi.fn();
+  const shortlistFindFirst = vi.fn();
+  const shortlistCreate = vi.fn();
+  const shortlistCount = vi.fn();
+  const shortlistPlayerFindFirst = vi.fn();
+  const shortlistPlayerCreate = vi.fn();
+  const shortlistPlayerDeleteMany = vi.fn();
+  const shortlistPlayerCount = vi.fn();
+  const shortlistPlayerFindMany = vi.fn();
+  const playerFindUnique = vi.fn();
+  const playerCount = vi.fn();
+  const reportCreate = vi.fn();
+  const reportFindMany = vi.fn();
+  const reportCount = vi.fn();
+  const assignmentFindFirst = vi.fn();
+  const assignmentCount = vi.fn();
+  const pipelineFindFirst = vi.fn();
+  const pipelineCreate = vi.fn();
+  const pipelineFindMany = vi.fn();
+  const pipelineUpdateMany = vi.fn();
+  const pipelineGroupBy = vi.fn();
+
+  const prismaMock = {
+    shortlist: {
+      findMany: shortlistFindMany,
+      findFirst: shortlistFindFirst,
+      create: shortlistCreate,
+      count: shortlistCount,
+    },
+    shortlistPlayer: {
+      findFirst: shortlistPlayerFindFirst,
+      create: shortlistPlayerCreate,
+      deleteMany: shortlistPlayerDeleteMany,
+      count: shortlistPlayerCount,
+      findMany: shortlistPlayerFindMany,
+    },
+    player: {
+      findUnique: playerFindUnique,
+      count: playerCount,
+    },
+    scoutingReport: {
+      create: reportCreate,
+      findMany: reportFindMany,
+      count: reportCount,
+    },
+    scoutAssignment: {
+      findFirst: assignmentFindFirst,
+      count: assignmentCount,
+    },
+    pipelineEntry: {
+      findFirst: pipelineFindFirst,
+      create: pipelineCreate,
+      findMany: pipelineFindMany,
+      updateMany: pipelineUpdateMany,
+      groupBy: pipelineGroupBy,
+    },
+  } as unknown as PrismaService;
+
+  const service = new ScoutingService(prismaMock);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('scopes listShortlists strictly to the verified workspaceId', async () => {
+    shortlistFindMany.mockResolvedValue([
+      {
+        id: 'sl-1',
+        workspaceId: 'ws-a',
+        name: 'Summer #6 Targets',
+        description: null,
+        priority: PriorityLevel.HIGH,
+        createdById: 'usr-1',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        _count: { players: 2 },
+        createdBy: { id: 'usr-1', fullName: 'Director', email: 'd@club.dz' },
+        players: [],
+      },
+    ]);
+
+    const result = await service.listShortlists('ws-a');
+
+    expect(shortlistFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { workspaceId: 'ws-a' },
+      }),
+    );
+    expect(result[0].playerCount).toBe(2);
+  });
+
+  it('prevents adding a player to a shortlist owned by another workspace', async () => {
+    shortlistFindFirst.mockResolvedValue(null);
+    playerFindUnique.mockResolvedValue({ id: 'seed-player-09' });
+
+    await expect(
+      service.addPlayerToShortlist('ws-b', 'sl-owned-by-ws-a', {
+        playerId: 'seed-player-09',
+        priority: PriorityLevel.HIGH,
+      }),
+    ).rejects.toThrow(NotFoundException);
+
+    expect(shortlistFindFirst).toHaveBeenCalledWith({
+      where: { id: 'sl-owned-by-ws-a', workspaceId: 'ws-b' },
+      select: { id: true },
+    });
+    expect(shortlistPlayerCreate).not.toHaveBeenCalled();
+  });
+
+  it('prevents duplicate player additions to the same shortlist', async () => {
+    shortlistFindFirst.mockResolvedValue({ id: 'sl-1' });
+    playerFindUnique.mockResolvedValue({ id: 'seed-player-09' });
+    shortlistPlayerFindFirst.mockResolvedValue({ id: 'existing-sp' });
+
+    await expect(
+      service.addPlayerToShortlist('ws-a', 'sl-1', {
+        playerId: 'seed-player-09',
+        priority: PriorityLevel.MEDIUM,
+      }),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it('creates a scouting report scoped by workspaceId and authorId and computes overallRating if omitted', async () => {
+    playerFindUnique.mockResolvedValue({ id: 'seed-player-09' });
+    reportCreate.mockResolvedValue({
+      id: 'rep-1',
+      workspaceId: 'ws-a',
+      playerId: 'seed-player-09',
+      authorId: 'usr-1',
+      overallRating: 8.5,
+      summary: 'Strong press resistance under high pressure.',
+      recommendation: RecommendationType.RECOMMEND,
+    });
+
+    const created = await service.createReport('ws-a', 'usr-1', {
+      playerId: 'seed-player-09',
+      technicalRating: 9,
+      tacticalRating: 8.5,
+      physicalRating: 8,
+      mentalRating: 8.5,
+      overallAssessment: 'Strong press resistance under high pressure.',
+      recommendation: RecommendationType.RECOMMEND,
+    });
+
+    expect(reportCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          workspaceId: 'ws-a',
+          authorId: 'usr-1',
+          overallRating: 8.5,
+          summary: 'Strong press resistance under high pressure.',
+        }),
+      }),
+    );
+    expect(created.overallAssessment).toBe(
+      'Strong press resistance under high pressure.',
+    );
+  });
+
+  it('rejects pipeline stage updates when entry belongs to a different workspace', async () => {
+    pipelineFindFirst.mockResolvedValue(null);
+
+    await expect(
+      service.updatePipelineStage('ws-b', 'pipe-from-ws-a', {
+        stage: PipelineStage.SHORTLISTED,
+      }),
+    ).rejects.toThrow(NotFoundException);
+
+    expect(pipelineFindFirst).toHaveBeenCalledWith({
+      where: { id: 'pipe-from-ws-a', workspaceId: 'ws-b' },
+      select: { id: true },
+    });
+    expect(pipelineUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it('computes workspace-scoped dashboard metrics and all 8 pipeline stages', async () => {
+    playerCount.mockResolvedValue(24);
+    shortlistPlayerCount.mockResolvedValue(3);
+    shortlistCount.mockResolvedValue(1);
+    reportCount.mockResolvedValueOnce(2).mockResolvedValueOnce(1);
+    assignmentCount.mockResolvedValue(0);
+    pipelineGroupBy.mockResolvedValue([
+      { stage: PipelineStage.IDENTIFIED, _count: { _all: 1 } },
+      { stage: PipelineStage.SHORTLISTED, _count: { _all: 2 } },
+    ]);
+    shortlistPlayerFindMany.mockResolvedValue([]);
+    reportFindMany.mockResolvedValue([]);
+
+    const summary = await service.getDashboardSummary('ws-a');
+
+    expect(summary.workspaceId).toBe('ws-a');
+    expect(summary.metrics).toEqual({
+      totalGlobalPlayersTracked: 24,
+      shortlistedCount: 3,
+      shortlistListsCount: 1,
+      reportsCount: 2,
+      pendingReviewReportsCount: 1,
+      activeAssignmentsCount: 0,
+      activePipelineCount: 3,
+    });
+    expect(summary.pipelineBreakdown).toHaveLength(8);
+    expect(
+      summary.pipelineBreakdown.find((s) => s.stage === PipelineStage.SHORTLISTED)
+        ?.count,
+    ).toBe(2);
+  });
+});
