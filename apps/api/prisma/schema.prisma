@@ -59,6 +59,29 @@ enum AssignmentStatus {
   CANCELLED
 }
 
+enum PlanTier {
+  SCOUT
+  AGENT
+  CLUB_STARTER
+  CLUB_PRO
+  CLUB_ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  PAST_DUE
+  SUSPENDED
+  CANCELLED
+  EXPIRED
+}
+
+enum UsageMetricType {
+  AI_REQUEST
+  SCOUTING_REPORT
+  DATA_EXPORT
+}
+
 // ---------------------------------------------------------------------------
 // Workspace & Auth Layer
 // ---------------------------------------------------------------------------
@@ -91,11 +114,72 @@ model Workspace {
   updatedAt   DateTime @updatedAt
 
   members          WorkspaceMember[]
+  subscription     Subscription?
   shortlists       Shortlist[]
   shortlistPlayers ShortlistPlayer[]
   scoutingReports  ScoutingReport[]
   scoutAssignments ScoutAssignment[]
   pipelineEntries  PipelineEntry[]
+}
+
+// ---------------------------------------------------------------------------
+// Commercial Plans, Subscriptions & Metered Usage
+// ---------------------------------------------------------------------------
+
+model SubscriptionPlan {
+  id             String   @id @default(cuid())
+  code           PlanTier @unique
+  name           String
+  targetSegment  String
+  annualPriceEur Int?
+  currency       String   @default("EUR")
+  billingPeriod  String   @default("ANNUAL")
+  features       Json
+  limits         Json
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  subscriptions Subscription[]
+
+  @@index([isActive, sortOrder])
+}
+
+model Subscription {
+  id            String             @id @default(cuid())
+  workspaceId   String             @unique
+  planId        String
+  status        SubscriptionStatus @default(PENDING)
+  startDate     DateTime
+  renewalDate   DateTime
+  expiresAt     DateTime
+  paymentStatus String             @default("UNPAID")
+  externalRef   String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  workspace Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  plan      SubscriptionPlan    @relation(fields: [planId], references: [id], onDelete: Restrict)
+  usages    SubscriptionUsage[]
+
+  @@index([planId])
+  @@index([status])
+}
+
+model SubscriptionUsage {
+  id             String          @id @default(cuid())
+  subscriptionId String
+  metricType     UsageMetricType
+  periodKey      String
+  usedCount      Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@unique([subscriptionId, metricType, periodKey])
+  @@index([subscriptionId, periodKey])
 }
 
 model WorkspaceMember {

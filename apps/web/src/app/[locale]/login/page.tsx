@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
 import { LoginView } from "@/components/auth/LoginView";
 
@@ -9,5 +10,15 @@ export default async function LoginPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <LoginView />;
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
+          ...
+        </div>
+      }
+    >
+      <LoginView />
+    </Suspense>
+  );
 }

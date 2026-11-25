@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   AlertCircle,
@@ -32,9 +33,13 @@ export function LoginView() {
   const pathname = usePathname();
   const tCommon = useTranslations("Common");
   const tAuth = useTranslations("Authentication");
+  const searchParams = useSearchParams();
   const { login, register, isAuthenticated, isHydrated } = useAuth();
 
-  const [mode, setMode] = React.useState<AuthMode>("login");
+  const initialQueryMode: AuthMode =
+    searchParams.get("mode") === "register" ? "register" : "login";
+  const [modeOverride, setModeOverride] = React.useState<AuthMode | null>(null);
+  const mode = modeOverride ?? initialQueryMode;
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [fullName, setFullName] = React.useState("");
@@ -201,7 +206,7 @@ export function LoginView() {
             <button
               type="button"
               onClick={() => {
-                setMode("login");
+                setModeOverride("login");
                 setErrorMessage(null);
               }}
               className={cn(
@@ -216,7 +221,7 @@ export function LoginView() {
             <button
               type="button"
               onClick={() => {
-                setMode("register");
+                setModeOverride("register");
                 setErrorMessage(null);
               }}
               className={cn(

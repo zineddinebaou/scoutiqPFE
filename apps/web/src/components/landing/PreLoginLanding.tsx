@@ -1,0 +1,696 @@
+"use client";
+
+import * as React from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { ArrowRight, Lock, Radar, Terminal } from "lucide-react";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { isRtlLocale, routing, type AppLocale } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
+
+type WorkbenchTab = "table" | "radar" | "pipeline";
+
+interface PreviewPlayerRow {
+  id: string;
+  name: string;
+  club: string;
+  pos: "CDM" | "CB" | "ST";
+  minutes: string;
+  progPer90: string;
+  rating: string;
+  percentile: number;
+}
+
+const PREVIEW_PLAYERS: PreviewPlayerRow[] = [
+  {
+    id: "p1",
+    name: "Y. Benali",
+    club: "MC Alger",
+    pos: "CDM",
+    minutes: "1,680",
+    progPer90: "7.84",
+    rating: "84.6",
+    percentile: 89,
+  },
+  {
+    id: "p2",
+    name: "A. Mansouri",
+    club: "CR Belouizdad",
+    pos: "CB",
+    minutes: "1,890",
+    progPer90: "5.42",
+    rating: "82.1",
+    percentile: 83,
+  },
+  {
+    id: "p3",
+    name: "K. Haddad",
+    club: "USM Alger",
+    pos: "ST",
+    minutes: "1,410",
+    progPer90: "3.95",
+    rating: "80.4",
+    percentile: 78,
+  },
+  {
+    id: "p4",
+    name: "M. Touati",
+    club: "CS Constantine",
+    pos: "CDM",
+    minutes: "1,120",
+    progPer90: "6.60",
+    rating: "77.9",
+    percentile: 74,
+  },
+];
+
+const RADAR_AXES = [
+  { key: "progPasses", candidate: 89, median: 50 },
+  { key: "interceptions", candidate: 84, median: 50 },
+  { key: "tackles", candidate: 78, median: 50 },
+  { key: "pressures", candidate: 81, median: 50 },
+  { key: "xa", candidate: 68, median: 50 },
+  { key: "aerial", candidate: 72, median: 50 },
+] as const;
+
+function polarPoint(
+  cx: number,
+  cy: number,
+  maxR: number,
+  index: number,
+  total: number,
+  valuePct: number
+): string {
+  const angle = -Math.PI / 2 + (index * 2 * Math.PI) / total;
+  const r = (valuePct / 100) * maxR;
+  const x = cx + r * Math.cos(angle);
+  const y = cy + r * Math.sin(angle);
+  return `${x.toFixed(1)},${y.toFixed(1)}`;
+}
+
+export function PreLoginLanding() {
+  const locale = useLocale() as AppLocale;
+  const dir = isRtlLocale(locale) ? "rtl" : "ltr";
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const t = useTranslations("Landing");
+  const tCommon = useTranslations("Common");
+
+  const [activeTab, setActiveTab] = React.useState<WorkbenchTab>("table");
+  const [selectedRowId, setSelectedRowId] = React.useState<string>("p1");
+
+  const handleLocaleSwitch = (nextLocale: AppLocale) => {
+    if (nextLocale !== locale) {
+      router.replace(pathname, { locale: nextLocale });
+    }
+  };
+
+  const candidatePolygon = RADAR_AXES.map((axis, idx) =>
+    polarPoint(100, 100, 74, idx, RADAR_AXES.length, axis.candidate)
+  ).join(" ");
+
+  const medianPolygon = RADAR_AXES.map((axis, idx) =>
+    polarPoint(100, 100, 74, idx, RADAR_AXES.length, axis.median)
+  ).join(" ");
+
+  return (
+    <div
+      dir={dir}
+      className="min-h-screen bg-[#0B111E] text-[#F1F5F9] selection:bg-[#10B981]/25"
+    >
+      {/* Top Bar */}
+      <header className="sticky top-0 z-40 border-b border-[#1E293B] bg-[#0B111E]/95 backdrop-blur-xs">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="flex size-7 items-center justify-center rounded border border-[#1E293B] bg-[#111927] text-[#10B981]">
+              <Radar className="size-4" />
+            </div>
+            <span className="font-heading text-sm font-bold tracking-tight text-[#F1F5F9]">
+              {tCommon("appName")}
+            </span>
+          </Link>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <nav
+              aria-label={t("nav.languageAria")}
+              className="flex items-center rounded border border-[#1E293B] bg-[#111927] p-0.5"
+            >
+              {routing.locales.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => handleLocaleSwitch(code)}
+                  className={cn(
+                    "rounded-xs px-2 py-1 font-mono text-[11px] font-semibold uppercase transition-colors",
+                    locale === code
+                      ? "bg-[#1E293B] text-[#F1F5F9]"
+                      : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                  )}
+                >
+                  {code}
+                </button>
+              ))}
+            </nav>
+
+            <Link
+              href="/login"
+              className="inline-flex h-8 items-center rounded border border-[#1E293B] bg-[#111927] px-3 text-xs font-medium text-[#F1F5F9] transition-colors hover:border-[#334155] hover:bg-[#1E293B]"
+            >
+              {t("nav.signIn")}
+            </Link>
+
+            <Link
+              href="/login?mode=register"
+              className="hidden h-8 items-center gap-1.5 rounded bg-[#10B981] px-3 text-xs font-semibold text-[#06281E] transition-colors hover:bg-[#059669] sm:inline-flex"
+            >
+              <span>{t("nav.createWorkspace")}</span>
+              <ArrowRight className="size-3.5 rtl:rotate-180" />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Split + Live Interactive Workbench */}
+      <section className="border-b border-[#1E293B]">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:px-8 lg:py-20">
+          {/* Left: Precision Editorial Copy */}
+          <div className="space-y-6 lg:col-span-5">
+            <div className="inline-flex items-center gap-2 rounded border border-[#1E293B] bg-[#111927] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#94A3B8]">
+              <span className="size-1.5 rounded-full bg-[#10B981]" />
+              <span>{t("hero.badge")}</span>
+            </div>
+
+            <h1 className="font-heading text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-4xl lg:leading-[1.12]">
+              {t("hero.headline")}
+            </h1>
+
+            <p className="max-w-lg text-sm leading-relaxed text-[#94A3B8] sm:text-base">
+              {t("hero.subheadline")}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/login?mode=register"
+                className="inline-flex h-10 items-center gap-2 rounded bg-[#10B981] px-4 text-xs font-semibold text-[#06281E] transition-colors hover:bg-[#059669]"
+              >
+                <span>{t("hero.primaryCta")}</span>
+                <ArrowRight className="size-3.5 rtl:rotate-180" />
+              </Link>
+
+              <Link
+                href="/login"
+                className="inline-flex h-10 items-center rounded border border-[#1E293B] bg-[#111927] px-4 text-xs font-medium text-[#F1F5F9] transition-colors hover:border-[#334155] hover:bg-[#1E293B]"
+              >
+                {t("hero.secondaryCta")}
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-3 divide-x divide-[#1E293B] border-t border-[#1E293B] pt-4 text-[11px] font-medium text-[#94A3B8] rtl:divide-x-reverse">
+              <span className="pe-2">{t("hero.trust.isolated")}</span>
+              <span className="px-2">{t("hero.trust.metrics")}</span>
+              <span className="ps-2 font-mono">{t("hero.trust.locales")}</span>
+            </div>
+          </div>
+
+          {/* Right: Interactive Bordered Mini-Workbench */}
+          <div className="lg:col-span-7">
+            <div className="overflow-hidden rounded-lg border border-[#1E293B] bg-[#111927]">
+              {/* Workbench Chrome + Tabs */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B111E] px-4 py-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[11px] text-[#94A3B8]">
+                    {t("workbench.title")}
+                  </span>
+                  <span className="rounded border border-[#334155] bg-[#111927] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#F59E0B]">
+                    {t("workbench.syntheticBadge")}
+                  </span>
+                </div>
+
+                <div
+                  role="tablist"
+                  className="flex flex-wrap items-center gap-1"
+                >
+                  {(["table", "radar", "pipeline"] as const).map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTab === tab}
+                      onClick={() => setActiveTab(tab)}
+                      className={cn(
+                        "rounded border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                        activeTab === tab
+                          ? "border-[#334155] bg-[#111927] text-[#F1F5F9]"
+                          : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
+                      )}
+                    >
+                      {t(`workbench.tabs.${tab}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Tab 1: High-Density Player Scouting Table */}
+              {activeTab === "table" && (
+                <div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-[#1E293B] bg-[#0B111E]/60 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                          <th className="px-4 py-2.5 text-start">
+                            {t("workbench.table.player")}
+                          </th>
+                          <th className="px-3 py-2.5 text-center">
+                            {t("workbench.table.pos")}
+                          </th>
+                          <th className="px-3 py-2.5 text-end">
+                            {t("workbench.table.minutes")}
+                          </th>
+                          <th className="px-3 py-2.5 text-end">
+                            {t("workbench.table.progPer90")}
+                          </th>
+                          <th className="px-3 py-2.5 text-end">
+                            {t("workbench.table.rating")}
+                          </th>
+                          <th className="px-4 py-2.5 text-end">
+                            {t("workbench.table.percentile")}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#1E293B]">
+                        {PREVIEW_PLAYERS.map((row) => {
+                          const isSelected = selectedRowId === row.id;
+                          return (
+                            <tr
+                              key={row.id}
+                              onClick={() => setSelectedRowId(row.id)}
+                              className={cn(
+                                "cursor-pointer transition-colors",
+                                isSelected
+                                  ? "bg-[#172235]"
+                                  : "hover:bg-[#172235]/60"
+                              )}
+                            >
+                              <td className="px-4 py-2.5">
+                                <p className="font-semibold text-[#F1F5F9]">
+                                  {row.name}
+                                </p>
+                                <p className="text-[11px] text-[#94A3B8]">
+                                  {row.club}
+                                </p>
+                              </td>
+                              <td className="px-3 py-2.5 text-center">
+                                <span className="inline-block rounded border border-[#1E293B] bg-[#0B111E] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#F1F5F9]">
+                                  {row.pos}
+                                </span>
+                              </td>
+                              <td className="px-3 py-2.5 text-end font-mono tabular-nums text-[#94A3B8]">
+                                {row.minutes}
+                              </td>
+                              <td className="px-3 py-2.5 text-end font-mono font-semibold tabular-nums text-[#F1F5F9]">
+                                {row.progPer90}
+                              </td>
+                              <td className="px-3 py-2.5 text-end font-mono font-bold tabular-nums text-[#10B981]">
+                                {row.rating}
+                              </td>
+                              <td className="px-4 py-2.5 text-end">
+                                <div className="flex items-center justify-end gap-2">
+                                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#0B111E]">
+                                    <div
+                                      className="h-full bg-[#10B981]"
+                                      style={{ width: `${row.percentile}%` }}
+                                    />
+                                  </div>
+                                  <span className="w-6 text-end font-mono text-[11px] font-semibold tabular-nums text-[#F1F5F9]">
+                                    {row.percentile}
+                                  </span>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-[#1E293B] bg-[#0B111E]/50 px-4 py-2 font-mono text-[10px] text-[#94A3B8]">
+                    <span>{t("workbench.table.footer")}</span>
+                    <span className="text-[#10B981]">tabular-nums</span>
+                  </div>
+                </div>
+              )}
+
+              {/* Tab 2: Peer-Group Radar Percentiles */}
+              {activeTab === "radar" && (
+                <div className="grid grid-cols-1 items-center gap-4 p-4 sm:grid-cols-12">
+                  <div
+                    dir="ltr"
+                    className="flex flex-col items-center justify-center sm:col-span-5"
+                  >
+                    <svg
+                      viewBox="0 0 200 200"
+                      className="size-48"
+                      aria-label={t("workbench.radar.title")}
+                    >
+                      {[25, 50, 75, 100].map((ring) => (
+                        <polygon
+                          key={ring}
+                          points={RADAR_AXES.map((_, idx) =>
+                            polarPoint(100, 100, 74, idx, RADAR_AXES.length, ring)
+                          ).join(" ")}
+                          fill="none"
+                          stroke="#1E293B"
+                          strokeWidth="1"
+                        />
+                      ))}
+                      {RADAR_AXES.map((_, idx) => {
+                        const end = polarPoint(
+                          100,
+                          100,
+                          74,
+                          idx,
+                          RADAR_AXES.length,
+                          100
+                        ).split(",");
+                        return (
+                          <line
+                            key={idx}
+                            x1="100"
+                            y1="100"
+                            x2={end[0]}
+                            y2={end[1]}
+                            stroke="#1E293B"
+                            strokeWidth="1"
+                          />
+                        );
+                      })}
+                      <polygon
+                        points={medianPolygon}
+                        fill="#38BDF8"
+                        fillOpacity="0.1"
+                        stroke="#38BDF8"
+                        strokeWidth="1.5"
+                        strokeDasharray="3 3"
+                      />
+                      <polygon
+                        points={candidatePolygon}
+                        fill="#10B981"
+                        fillOpacity="0.22"
+                        stroke="#10B981"
+                        strokeWidth="2"
+                      />
+                    </svg>
+                    <div className="mt-1 flex items-center gap-4 text-[10px] text-[#94A3B8]">
+                      <span className="flex items-center gap-1.5">
+                        <span className="inline-block size-2 rounded-full bg-[#10B981]" />
+                        {t("workbench.radar.candidateLabel")}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="inline-block size-2 rounded-full bg-[#38BDF8]" />
+                        {t("workbench.radar.medianLabel")}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5 sm:col-span-7">
+                    <p className="text-xs font-semibold text-[#F1F5F9]">
+                      {t("workbench.radar.title")}
+                    </p>
+                    <div className="divide-y divide-[#1E293B] rounded border border-[#1E293B] bg-[#0B111E]/70">
+                      {RADAR_AXES.map((axis) => (
+                        <div
+                          key={axis.key}
+                          className="flex items-center justify-between gap-3 px-3 py-2 text-xs"
+                        >
+                          <span className="text-[#94A3B8]">
+                            {t(`workbench.radar.axes.${axis.key}`)}
+                          </span>
+                          <div className="flex items-center gap-2.5">
+                            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#111927]">
+                              <div
+                                className="h-full bg-[#10B981]"
+                                style={{ width: `${axis.candidate}%` }}
+                              />
+                            </div>
+                            <span className="w-7 text-end font-mono font-semibold tabular-nums text-[#10B981]">
+                              {axis.candidate}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Tab 3: Recruitment Pipeline Stages */}
+              {activeTab === "pipeline" && (
+                <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
+                  {[
+                    {
+                      stage: "SCOUTING" as const,
+                      player: "A. Mansouri",
+                      pos: "CB",
+                      club: "CR Belouizdad",
+                      priority: "priorityHigh" as const,
+                      rating: "82.1",
+                    },
+                    {
+                      stage: "SHORTLISTED" as const,
+                      player: "Y. Benali",
+                      pos: "CDM",
+                      club: "MC Alger",
+                      priority: "priorityHigh" as const,
+                      rating: "84.6",
+                    },
+                    {
+                      stage: "NEGOTIATION" as const,
+                      player: "K. Haddad",
+                      pos: "ST",
+                      club: "USM Alger",
+                      priority: "priorityMed" as const,
+                      rating: "80.4",
+                    },
+                  ].map((card) => (
+                    <div
+                      key={card.stage}
+                      className="space-y-2.5 rounded border border-[#1E293B] bg-[#0B111E]/75 p-3"
+                    >
+                      <div className="flex items-center justify-between border-b border-[#1E293B] pb-2">
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                          {t(`workbench.pipeline.stages.${card.stage}`)}
+                        </span>
+                        <span className="font-mono text-[10px] text-[#F1F5F9]">
+                          1
+                        </span>
+                      </div>
+                      <div className="space-y-1.5 rounded border border-[#1E293B] bg-[#111927] p-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-[#F1F5F9]">
+                            {card.player}
+                          </span>
+                          <span className="font-mono text-[11px] font-bold tabular-nums text-[#10B981]">
+                            {card.rating}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#94A3B8]">
+                          {card.pos} · {card.club}
+                        </p>
+                        <div className="flex items-center justify-between pt-1">
+                          <span className="rounded border border-[#1E293B] bg-[#0B111E] px-1.5 py-0.5 text-[10px] text-[#94A3B8]">
+                            {t(`workbench.pipeline.${card.priority}`)}
+                          </span>
+                          <span className="text-[10px] text-[#94A3B8]">
+                            {t("workbench.pipeline.scoutNote")}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Architectural 2x2 Hairline Grid (gap-px prevents RTL border mismatch) */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="mb-8 space-y-1.5">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#10B981]">
+            {t("showcase.eyebrow")}
+          </p>
+          <h2 className="font-heading text-2xl font-bold tracking-tight text-[#F1F5F9]">
+            {t("showcase.title")}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-[#1E293B] bg-[#1E293B] md:grid-cols-2">
+          {/* Cell 01: Telemetry & Sample Confidence */}
+          <div className="flex flex-col justify-between gap-6 bg-[#0B111E] p-6">
+            <div className="space-y-2">
+              <span className="font-mono text-xs text-[#94A3B8]">
+                {t("showcase.cells.telemetry.index")}
+              </span>
+              <h3 className="font-heading text-base font-semibold text-[#F1F5F9]">
+                {t("showcase.cells.telemetry.title")}
+              </h3>
+              <p className="text-xs leading-relaxed text-[#94A3B8]">
+                {t("showcase.cells.telemetry.description")}
+              </p>
+            </div>
+
+            <div className="space-y-2 rounded border border-[#1E293B] bg-[#111927] p-3.5">
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="text-[#94A3B8]">
+                  {t("showcase.cells.telemetry.artifactLabel")}
+                </span>
+                <span className="font-mono font-semibold text-[#10B981]">
+                  {t("showcase.cells.telemetry.artifactBadge")}
+                </span>
+              </div>
+              <p className="font-mono text-xs font-semibold tabular-nums text-[#F1F5F9]">
+                {t("showcase.cells.telemetry.artifactValue")}
+              </p>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#0B111E]">
+                <div className="h-full w-[98%] bg-[#10B981]" />
+              </div>
+            </div>
+          </div>
+
+          {/* Cell 02: Structured 4-Pillar Scouting Reports */}
+          <div className="flex flex-col justify-between gap-6 bg-[#0B111E] p-6">
+            <div className="space-y-2">
+              <span className="font-mono text-xs text-[#94A3B8]">
+                {t("showcase.cells.reports.index")}
+              </span>
+              <h3 className="font-heading text-base font-semibold text-[#F1F5F9]">
+                {t("showcase.cells.reports.title")}
+              </h3>
+              <p className="text-xs leading-relaxed text-[#94A3B8]">
+                {t("showcase.cells.reports.description")}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#1E293B] bg-[#111927] p-3.5">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums text-[#F1F5F9]">
+                <span>{t("showcase.cells.reports.tech")}</span>
+                <span className="text-[#334155]">·</span>
+                <span>{t("showcase.cells.reports.tact")}</span>
+                <span className="text-[#334155]">·</span>
+                <span>{t("showcase.cells.reports.phys")}</span>
+                <span className="text-[#334155]">·</span>
+                <span>{t("showcase.cells.reports.ment")}</span>
+              </div>
+              <span className="rounded border border-[#10B981]/35 bg-[#10B981]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#10B981]">
+                {t("showcase.cells.reports.verdict")}
+              </span>
+            </div>
+          </div>
+
+          {/* Cell 03: Isolated Club Pipeline & Shortlists */}
+          <div className="flex flex-col justify-between gap-6 bg-[#0B111E] p-6">
+            <div className="space-y-2">
+              <span className="font-mono text-xs text-[#94A3B8]">
+                {t("showcase.cells.pipeline.index")}
+              </span>
+              <h3 className="font-heading text-base font-semibold text-[#F1F5F9]">
+                {t("showcase.cells.pipeline.title")}
+              </h3>
+              <p className="text-xs leading-relaxed text-[#94A3B8]">
+                {t("showcase.cells.pipeline.description")}
+              </p>
+            </div>
+
+            <div className="space-y-2.5 rounded border border-[#1E293B] bg-[#111927] p-3.5">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                {(["stage1", "stage2", "stage3", "stage4"] as const).map(
+                  (stageKey, idx) => (
+                    <React.Fragment key={stageKey}>
+                      <span
+                        className={cn(
+                          "rounded border px-2 py-0.5 font-medium",
+                          idx === 3
+                            ? "border-[#10B981]/40 bg-[#10B981]/10 text-[#10B981]"
+                            : "border-[#1E293B] bg-[#0B111E] text-[#F1F5F9]"
+                        )}
+                      >
+                        {t(`showcase.cells.pipeline.${stageKey}`)}
+                      </span>
+                      {idx < 3 && (
+                        <ArrowRight className="size-3 text-[#475569] rtl:rotate-180" />
+                      )}
+                    </React.Fragment>
+                  )
+                )}
+              </div>
+              <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#94A3B8]">
+                <Lock className="size-3 text-[#10B981]" />
+                <span>{t("showcase.cells.pipeline.scopeTag")}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Cell 04: Grounded AI Tool Execution */}
+          <div className="flex flex-col justify-between gap-6 bg-[#0B111E] p-6">
+            <div className="space-y-2">
+              <span className="font-mono text-xs text-[#94A3B8]">
+                {t("showcase.cells.assistant.index")}
+              </span>
+              <h3 className="font-heading text-base font-semibold text-[#F1F5F9]">
+                {t("showcase.cells.assistant.title")}
+              </h3>
+              <p className="text-xs leading-relaxed text-[#94A3B8]">
+                {t("showcase.cells.assistant.description")}
+              </p>
+            </div>
+
+            <div className="space-y-1.5 rounded border border-[#1E293B] bg-[#111927] p-3.5 font-mono text-[11px]">
+              <div className="flex items-center justify-between gap-2 text-[#94A3B8]">
+                <span className="flex items-center gap-1.5">
+                  <Terminal className="size-3 text-[#10B981]" />
+                  {t("showcase.cells.assistant.toolLabel")}
+                </span>
+                <span className="text-[10px] text-[#10B981]">
+                  {t("showcase.cells.assistant.zeroHallucination")}
+                </span>
+              </div>
+              <p className="tabular-nums text-[#F1F5F9]">
+                {t("showcase.cells.assistant.citationText")}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-[#1E293B]">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-6 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2">
+            <Radar className="size-3.5 text-[#10B981]" />
+            <span className="font-heading text-xs font-bold text-[#F1F5F9]">
+              {tCommon("appName")}
+            </span>
+            <span className="text-xs text-[#94A3B8]">
+              · {t("footer.tagline")}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 text-xs">
+            <Link
+              href="/login"
+              className="text-[#94A3B8] transition-colors hover:text-[#F1F5F9]"
+            >
+              {t("footer.signIn")}
+            </Link>
+            <Link
+              href="/login?mode=register"
+              className="font-medium text-[#10B981] hover:underline"
+            >
+              {t("footer.createWorkspace")}
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

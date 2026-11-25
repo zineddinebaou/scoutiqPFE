@@ -21,13 +21,13 @@ export function AppShell({ children }: AppShellProps) {
   const dir = isRtlLocale(locale) ? "rtl" : "ltr";
   const router = useRouter();
   const tCommon = useTranslations("Common");
-  const { isHydrated, isAuthenticated } = useAuth();
+  const { isHydrated, isAuthenticated, isLoggingOut } = useAuth();
 
   React.useEffect(() => {
-    if (isHydrated && !isAuthenticated) {
+    if (isHydrated && !isAuthenticated && !isLoggingOut) {
       router.replace("/login");
     }
-  }, [isHydrated, isAuthenticated, router]);
+  }, [isHydrated, isAuthenticated, isLoggingOut, router]);
 
   if (!isHydrated || !isAuthenticated) {
     return (

@@ -3,10 +3,12 @@ import { resolve } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import {
   PipelineStage,
+  PlanTier,
   PreferredFoot,
   PriorityLevel,
   PrismaClient,
   RecommendationType,
+  SubscriptionStatus,
 } from '@prisma/client';
 
 const DATA_SOURCE = 'SYNTHETIC_DEMO_SEED';
@@ -1188,6 +1190,169 @@ async function main() {
       `Seeded ${COMPETITIONS.length} competitions, 1 season (${season.label}), ${CLUBS.length} clubs, and ${PLAYERS.length} synthetic players (${DATA_SOURCE}).`,
     );
 
+    // 4b. Commercial Annual Subscription Plans (docs/BILLING_ARCHITECTURE.md)
+    const subscriptionPlans = [
+      {
+        code: PlanTier.SCOUT,
+        name: 'Scout',
+        targetSegment: 'Independent Scouts & Talent Spotters',
+        annualPriceEur: 99,
+        sortOrder: 1,
+        limits: {
+          maxUsers: 1,
+          maxShortlists: 3,
+          maxPipelineEntries: 15,
+          maxAnnualReports: 50,
+          maxMonthlyAiRequests: 30,
+          maxAnnualDataExports: 12,
+          maxComparePlayers: 2,
+        },
+        features: {
+          csvImport: false,
+          aiAssistant: true,
+          pipelineKanban: true,
+          scoutingReports: true,
+          prioritySupport: false,
+          customIntegrations: false,
+        },
+      },
+      {
+        code: PlanTier.AGENT,
+        name: 'Agent',
+        targetSegment: 'Licensed Player Agents & Representation Agencies',
+        annualPriceEur: 249,
+        sortOrder: 2,
+        limits: {
+          maxUsers: 3,
+          maxShortlists: 10,
+          maxPipelineEntries: 50,
+          maxAnnualReports: 150,
+          maxMonthlyAiRequests: 100,
+          maxAnnualDataExports: 40,
+          maxComparePlayers: 4,
+        },
+        features: {
+          csvImport: true,
+          aiAssistant: true,
+          pipelineKanban: true,
+          scoutingReports: true,
+          prioritySupport: false,
+          customIntegrations: false,
+        },
+      },
+      {
+        code: PlanTier.CLUB_STARTER,
+        name: 'Club Starter',
+        targetSegment: 'Emerging-Market & Lower-Division Clubs',
+        annualPriceEur: 499,
+        sortOrder: 3,
+        limits: {
+          maxUsers: 5,
+          maxShortlists: 15,
+          maxPipelineEntries: 75,
+          maxAnnualReports: 300,
+          maxMonthlyAiRequests: 150,
+          maxAnnualDataExports: 60,
+          maxComparePlayers: 4,
+        },
+        features: {
+          csvImport: true,
+          aiAssistant: true,
+          pipelineKanban: true,
+          scoutingReports: true,
+          prioritySupport: false,
+          customIntegrations: false,
+        },
+      },
+      {
+        code: PlanTier.CLUB_PRO,
+        name: 'Club Professional',
+        targetSegment: 'Professional Clubs & Multi-Scout Departments',
+        annualPriceEur: 999,
+        sortOrder: 4,
+        limits: {
+          maxUsers: 15,
+          maxShortlists: 50,
+          maxPipelineEntries: 250,
+          maxAnnualReports: 1200,
+          maxMonthlyAiRequests: 500,
+          maxAnnualDataExports: 240,
+          maxComparePlayers: 4,
+        },
+        features: {
+          csvImport: true,
+          aiAssistant: true,
+          pipelineKanban: true,
+          scoutingReports: true,
+          prioritySupport: true,
+          customIntegrations: false,
+        },
+      },
+      {
+        code: PlanTier.CLUB_ENTERPRISE,
+        name: 'Club Enterprise',
+        targetSegment: 'Multi-Club Groups, Federations & Custom Deployments',
+        annualPriceEur: null,
+        sortOrder: 5,
+        limits: {
+          maxUsers: null,
+          maxShortlists: null,
+          maxPipelineEntries: null,
+          maxAnnualReports: null,
+          maxMonthlyAiRequests: null,
+          maxAnnualDataExports: null,
+          maxComparePlayers: 4,
+        },
+        features: {
+          csvImport: true,
+          aiAssistant: true,
+          pipelineKanban: true,
+          scoutingReports: true,
+          prioritySupport: true,
+          customIntegrations: true,
+        },
+      },
+    ];
+
+    let clubProPlanId = '';
+    for (const planSpec of subscriptionPlans) {
+      const upsertedPlan = await prisma.subscriptionPlan.upsert({
+        where: { code: planSpec.code },
+        update: {
+          name: planSpec.name,
+          targetSegment: planSpec.targetSegment,
+          annualPriceEur: planSpec.annualPriceEur,
+          currency: 'EUR',
+          billingPeriod: 'ANNUAL',
+          limits: planSpec.limits,
+          features: planSpec.features,
+          isActive: true,
+          sortOrder: planSpec.sortOrder,
+        },
+        create: {
+          code: planSpec.code,
+          name: planSpec.name,
+          targetSegment: planSpec.targetSegment,
+          annualPriceEur: planSpec.annualPriceEur,
+          currency: 'EUR',
+          billingPeriod: 'ANNUAL',
+          limits: planSpec.limits,
+          features: planSpec.features,
+          isActive: true,
+          sortOrder: planSpec.sortOrder,
+        },
+        select: { id: true, code: true },
+      });
+
+      if (upsertedPlan.code === PlanTier.CLUB_PRO) {
+        clubProPlanId = upsertedPlan.id;
+      }
+    }
+
+    console.log(
+      `Seeded ${subscriptionPlans.length} annual subscription plans (SCOUT -> CLUB_ENTERPRISE).`,
+    );
+
     // 5. Optional Workspace-Private Demo Workflows (only if a workspace + member already exist)
     const existingWorkspace = await prisma.workspace.findFirst({
       orderBy: { createdAt: 'asc' },
@@ -1202,6 +1367,31 @@ async function main() {
     if (existingWorkspace && existingWorkspace.members.length > 0) {
       const workspaceId = existingWorkspace.id;
       const authorId = existingWorkspace.members[0].userId;
+
+      if (clubProPlanId) {
+        const now = new Date();
+        const oneYearLater = new Date(now);
+        oneYearLater.setUTCFullYear(oneYearLater.getUTCFullYear() + 1);
+
+        await prisma.subscription.upsert({
+          where: { workspaceId },
+          update: {
+            planId: clubProPlanId,
+            status: SubscriptionStatus.ACTIVE,
+            paymentStatus: 'PAID',
+          },
+          create: {
+            workspaceId,
+            planId: clubProPlanId,
+            status: SubscriptionStatus.ACTIVE,
+            startDate: now,
+            renewalDate: oneYearLater,
+            expiresAt: oneYearLater,
+            paymentStatus: 'PAID',
+            externalRef: `SEED-SUB-${workspaceId}`,
+          },
+        });
+      }
 
       const demoShortlist = await prisma.shortlist.upsert({
         where: { id: `seed-shortlist-${workspaceId}` },

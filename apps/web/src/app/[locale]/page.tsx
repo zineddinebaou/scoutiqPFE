@@ -1,7 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
-import { DashboardView } from "@/components/dashboard/DashboardView";
+import { RootEntryGate } from "@/components/landing/RootEntryGate";
 
-export default async function DashboardPage({
+export default async function HomePage({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -9,5 +9,5 @@ export default async function DashboardPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <DashboardView />;
+  return <RootEntryGate />;
 }

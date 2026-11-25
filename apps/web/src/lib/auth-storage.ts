@@ -107,5 +107,12 @@ export function clearAuthStorage(): void {
   cachedRaw = null;
   cachedParsed = null;
   window.localStorage.removeItem(AUTH_STORAGE_KEY);
+  for (const cookieName of [
+    AUTH_STORAGE_KEY,
+    "scoutiq_token",
+    "accessToken",
+  ]) {
+    document.cookie = `${cookieName}=; Max-Age=0; path=/; SameSite=Lax`;
+  }
   notifyListeners();
 }

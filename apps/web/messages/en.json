@@ -1,5 +1,6 @@
 {
   "Common": {
+    "appName": "ScoutIQ",
     "brandName": "Scout",
     "brandSuffix": "IQ",
     "brandTagline": "Intelligence",
@@ -731,5 +732,112 @@
     "updatedPlayers": "Updated Players",
     "statsUpserted": "Season Stats Upserted",
     "warningsTitle": "Data Quality & Sample Warnings ({count})"
+  },
+  "Landing": {
+    "nav": {
+      "signIn": "Sign In",
+      "createWorkspace": "Create Club Workspace",
+      "languageAria": "Switch language"
+    },
+    "hero": {
+      "badge": "B2B FOOTBALL RECRUITMENT ENGINE",
+      "headline": "Precision Football Intelligence. Built for Club Recruitment.",
+      "subheadline": "Standardized per-90 analytics, peer-group percentiles, and isolated club scouting pipelines in one analytical workspace.",
+      "primaryCta": "Create Club Workspace",
+      "secondaryCta": "Sign In",
+      "trust": {
+        "isolated": "Multi-Tenant Isolated",
+        "metrics": "Per-90 & Percentiles",
+        "locales": "EN · FR · AR"
+      }
+    },
+    "workbench": {
+      "title": "scoutiq / workspace-preview",
+      "syntheticBadge": "SYNTHETIC SAMPLE",
+      "tabs": {
+        "table": "Player Scouting Table",
+        "radar": "Radar Percentiles",
+        "pipeline": "Recruitment Pipeline"
+      },
+      "table": {
+        "player": "Player",
+        "pos": "Pos",
+        "minutes": "Minutes",
+        "progPer90": "Prog/90",
+        "rating": "Rating",
+        "percentile": "Peer Pct",
+        "footer": "Cohort: DM_CM · Sample >= 900 min verified"
+      },
+      "radar": {
+        "title": "Positional Percentile Overlay (0–100)",
+        "candidateLabel": "Y. Benali (CDM)",
+        "medianLabel": "Cohort Median",
+        "axes": {
+          "progPasses": "Prog. Passes",
+          "interceptions": "Interceptions",
+          "tackles": "Tackles Won",
+          "pressures": "Pressures",
+          "xa": "xA / 90",
+          "aerial": "Aerial Win %"
+        }
+      },
+      "pipeline": {
+        "stages": {
+          "SCOUTING": "Scouting",
+          "SHORTLISTED": "Shortlisted",
+          "NEGOTIATION": "Negotiation"
+        },
+        "priorityHigh": "High",
+        "priorityMed": "Medium",
+        "scoutNote": "Live match + video cleared"
+      }
+    },
+    "showcase": {
+      "eyebrow": "ARCHITECTURAL CAPABILITIES",
+      "title": "Engineered for Recruitment Analysts, Scouts, and Sporting Directors",
+      "cells": {
+        "telemetry": {
+          "index": "01",
+          "title": "Normalized Per-90 & Sample Transparency",
+          "description": "Every raw event rate is scaled per 90 minutes alongside explicit playing-time confidence checks.",
+          "artifactLabel": "Sample Confidence",
+          "artifactValue": "1,890 mins · High Confidence",
+          "artifactBadge": "98% CONFIDENCE"
+        },
+        "reports": {
+          "index": "02",
+          "title": "Structured 4-Pillar Scouting Reports",
+          "description": "Standardize live and video evaluations with 1–10 ratings, strengths, weaknesses, and verdict tags.",
+          "tech": "Tech 8.5",
+          "tact": "Tact 9.0",
+          "phys": "Phys 8.0",
+          "ment": "Ment 8.5",
+          "verdict": "RECOMMEND"
+        },
+        "pipeline": {
+          "index": "03",
+          "title": "Isolated Club Pipeline & Shortlists",
+          "description": "Every shortlist, note, and negotiation stage is enforced per club on the backend via WorkspaceGuard.",
+          "stage1": "Identified",
+          "stage2": "Scouting",
+          "stage3": "Shortlisted",
+          "stage4": "Negotiation",
+          "scopeTag": "x-workspace-id scoped"
+        },
+        "assistant": {
+          "index": "04",
+          "title": "Data-Grounded AI Tool Execution",
+          "description": "Natural-language queries call read-only Prisma tools and cite live records—never fabricated figures.",
+          "toolLabel": "tool: get_player_details",
+          "citationText": "1,680 min · 7.84 prog/90 · [SYNTHETIC]",
+          "zeroHallucination": "Zero fabricated stats"
+        }
+      }
+    },
+    "footer": {
+      "tagline": "Multi-Tenant Football Recruitment Intelligence",
+      "signIn": "Sign In",
+      "createWorkspace": "Create Club Workspace"
+    }
   }
 }

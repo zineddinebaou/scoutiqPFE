@@ -1,5 +1,6 @@
 {
   "Common": {
+    "appName": "ScoutIQ",
     "brandName": "Scout",
     "brandSuffix": "IQ",
     "brandTagline": "Intelligence",
@@ -731,5 +732,112 @@
     "updatedPlayers": "Joueurs mis à jour",
     "statsUpserted": "Statistiques enregistrées",
     "warningsTitle": "Avertissements qualité & échantillon ({count})"
+  },
+  "Landing": {
+    "nav": {
+      "signIn": "Se connecter",
+      "createWorkspace": "Créer un espace club",
+      "languageAria": "Changer de langue"
+    },
+    "hero": {
+      "badge": "MOTEUR DE RECRUTEMENT FOOTBALL B2B",
+      "headline": "L'intelligence football de précision. Conçue pour les clubs.",
+      "subheadline": "Ratios par 90 min normalisés, percentiles par groupe de pairs et pipeline de recrutement privé dans un espace analytique unifié.",
+      "primaryCta": "Créer un espace club",
+      "secondaryCta": "Se connecter",
+      "trust": {
+        "isolated": "Isolation multi-tenant",
+        "metrics": "Par 90 min & Percentiles",
+        "locales": "EN · FR · AR"
+      }
+    },
+    "workbench": {
+      "title": "scoutiq / aperçu-espace",
+      "syntheticBadge": "ÉCHANTILLON SYNTHÉTIQUE",
+      "tabs": {
+        "table": "Base joueurs",
+        "radar": "Percentiles radar",
+        "pipeline": "Pipeline recrutement"
+      },
+      "table": {
+        "player": "Joueur",
+        "pos": "Poste",
+        "minutes": "Minutes",
+        "progPer90": "Prog/90",
+        "rating": "Note",
+        "percentile": "Pct pairs",
+        "footer": "Cohorte : DM_CM · Échantillon >= 900 min vérifié"
+      },
+      "radar": {
+        "title": "Superposition des percentiles par poste (0–100)",
+        "candidateLabel": "Y. Benali (CDM)",
+        "medianLabel": "Médiane cohorte",
+        "axes": {
+          "progPasses": "Passes prog.",
+          "interceptions": "Interceptions",
+          "tackles": "Tacles réussis",
+          "pressures": "Pressings",
+          "xa": "xA / 90",
+          "aerial": "% Aérien"
+        }
+      },
+      "pipeline": {
+        "stages": {
+          "SCOUTING": "Observation",
+          "SHORTLISTED": "Shortlisté",
+          "NEGOTIATION": "Négociation"
+        },
+        "priorityHigh": "Haute",
+        "priorityMed": "Moyenne",
+        "scoutNote": "Match live + vidéo validés"
+      }
+    },
+    "showcase": {
+      "eyebrow": "ARCHITECTURE ANALYTIQUE",
+      "title": "Conçu pour les analystes recrutement, recruteurs et directeurs sportifs",
+      "cells": {
+        "telemetry": {
+          "index": "01",
+          "title": "Ratios par 90 min & transparence d'échantillon",
+          "description": "Chaque volume brut est normalisé sur 90 minutes avec un contrôle explicite de fiabilité selon le temps de jeu.",
+          "artifactLabel": "Fiabilité échantillon",
+          "artifactValue": "1 890 min · Fiabilité élevée",
+          "artifactBadge": "FIABILITÉ 98%"
+        },
+        "reports": {
+          "index": "02",
+          "title": "Rapports structurés sur 4 piliers",
+          "description": "Standardisez observations match et vidéo avec notes 1–10, points forts, limites et recommandation claire.",
+          "tech": "Tech 8.5",
+          "tact": "Tact 9.0",
+          "phys": "Phys 8.0",
+          "ment": "Ment 8.5",
+          "verdict": "RECOMMANDÉ"
+        },
+        "pipeline": {
+          "index": "03",
+          "title": "Pipeline & shortlists strictement privés",
+          "description": "Chaque shortlist, note interne et étape de négociation est isolée par club côté serveur via WorkspaceGuard.",
+          "stage1": "Identifié",
+          "stage2": "Observation",
+          "stage3": "Shortlisté",
+          "stage4": "Négociation",
+          "scopeTag": "Isolé x-workspace-id"
+        },
+        "assistant": {
+          "index": "04",
+          "title": "Assistant IA ancré sur appels d'outils",
+          "description": "Les requêtes interrogent des outils Prisma en lecture seule et citent les données réelles sans aucune invention.",
+          "toolLabel": "tool: get_player_details",
+          "citationText": "1 680 min · 7.84 prog/90 · [SYNTHETIC]",
+          "zeroHallucination": "Zéro donnée fabriquée"
+        }
+      }
+    },
+    "footer": {
+      "tagline": "Plateforme SaaS d'intelligence de recrutement football",
+      "signIn": "Se connecter",
+      "createWorkspace": "Créer un espace club"
+    }
   }
 }

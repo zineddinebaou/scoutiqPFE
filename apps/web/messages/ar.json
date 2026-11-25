@@ -1,5 +1,6 @@
 {
   "Common": {
+    "appName": "ScoutIQ",
     "brandName": "Scout",
     "brandSuffix": "IQ",
     "brandTagline": "الاستخبارات الكروية",
@@ -731,5 +732,112 @@
     "updatedPlayers": "لاعبون محدثون",
     "statsUpserted": "إحصائيات مسجلة",
     "warningsTitle": "تنبيهات جودة البيانات والعينة ({count})"
+  },
+  "Landing": {
+    "nav": {
+      "signIn": "تسجيل الدخول",
+      "createWorkspace": "إنشاء مساحة نادي",
+      "languageAria": "تغيير اللغة"
+    },
+    "hero": {
+      "badge": "محرك استخبارات استقطاب اللاعبين للأندية",
+      "headline": "ذكاء كروي دقيق. مصمم لغرف استقطاب الأندية.",
+      "subheadline": "مؤشرات موحدة لكل 90 دقيقة، مئينات مقارنة حسب المركز، ومسار تعاقدات معزول لكل نادٍ في منصة تحليلية واحدة.",
+      "primaryCta": "إنشاء مساحة نادي",
+      "secondaryCta": "تسجيل الدخول",
+      "trust": {
+        "isolated": "عزل متعدد المستأجرين",
+        "metrics": "لكل 90 دقيقة والمئينات",
+        "locales": "EN · FR · AR"
+      }
+    },
+    "workbench": {
+      "title": "scoutiq / معاينة-المساحة",
+      "syntheticBadge": "عينة تجريبية",
+      "tabs": {
+        "table": "جدول كشافة اللاعبين",
+        "radar": "مئينات الرادار",
+        "pipeline": "مسار التعاقدات"
+      },
+      "table": {
+        "player": "اللاعب",
+        "pos": "المركز",
+        "minutes": "الدقائق",
+        "progPer90": "تقدم/90",
+        "rating": "التقييم",
+        "percentile": "المئين",
+        "footer": "فئة المقارنة: DM_CM · عينة موثقة >= 900 دقيقة"
+      },
+      "radar": {
+        "title": "تراكب المئينات حسب المركز (0–100)",
+        "candidateLabel": "ي. بن علي (CDM)",
+        "medianLabel": "وسيط الفئة",
+        "axes": {
+          "progPasses": "تمريرات تقدمية",
+          "interceptions": "اعتراضات",
+          "tackles": "تدخلات ناجحة",
+          "pressures": "الضغط",
+          "xa": "xA / 90",
+          "aerial": "% هوائي"
+        }
+      },
+      "pipeline": {
+        "stages": {
+          "SCOUTING": "متابعة كشفية",
+          "SHORTLISTED": "قائمة مختصرة",
+          "NEGOTIATION": "مفاوضات"
+        },
+        "priorityHigh": "مرتفعة",
+        "priorityMed": "متوسطة",
+        "scoutNote": "اجتاز المراقبة الميدانية والفيديو"
+      }
+    },
+    "showcase": {
+      "eyebrow": "البنية التحليلية للمنصة",
+      "title": "مصممة لمحللي البيانات والكشافين والمديرين الرياضيين",
+      "cells": {
+        "telemetry": {
+          "index": "01",
+          "title": "معدلات كل 90 دقيقة وشفافية العينة",
+          "description": "تُحسب جميع الأرقام لكل 90 دقيقة مع مؤشرات واضحة لموثوقية العينة حسب دقائق اللعب الفعلية.",
+          "artifactLabel": "موثوقية العينة",
+          "artifactValue": "1,890 دقيقة · موثوقية عالية",
+          "artifactBadge": "موثوقية 98%"
+        },
+        "reports": {
+          "index": "02",
+          "title": "تقارير كشافين مهيكلة على 4 ركائز",
+          "description": "وحّد تقييمات المباريات والفيديو بمقياس 1–10 مع نقاط القوة والضعف والتوصية النهائية.",
+          "tech": "فني 8.5",
+          "tact": "تكتيكي 9.0",
+          "phys": "بدني 8.0",
+          "ment": "ذهني 8.5",
+          "verdict": "توصية بالتعاقد"
+        },
+        "pipeline": {
+          "index": "03",
+          "title": "مسار تعاقدات وقوائم مختصرة معزولة",
+          "description": "تُعزل كل قائمة مختصرة وملاحظة ومرحلة تفاوض لكل نادٍ في الخادم عبر WorkspaceGuard.",
+          "stage1": "تحديد",
+          "stage2": "كشافة",
+          "stage3": "قائمة مختصرة",
+          "stage4": "مفاوضات",
+          "scopeTag": "عزل x-workspace-id"
+        },
+        "assistant": {
+          "index": "04",
+          "title": "مساعد ذكاء اصطناعي يستند إلى الأدوات",
+          "description": "تنفذ الاستعلامات أدوات قراءة Prisma موثقة وتستشهد بالسجلات الفعلية دون أي أرقام مختلقة.",
+          "toolLabel": "tool: get_player_details",
+          "citationText": "1,680 دقيقة · 7.84 تقدم/90 · [SYNTHETIC]",
+          "zeroHallucination": "دون أرقام مختلقة"
+        }
+      }
+    },
+    "footer": {
+      "tagline": "منصة استخبارات استقطاب اللاعبين للأندية",
+      "signIn": "تسجيل الدخول",
+      "createWorkspace": "إنشاء مساحة نادي"
+    }
   }
 }

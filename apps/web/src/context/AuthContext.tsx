@@ -47,6 +47,7 @@ interface AuthContextValue {
   activeWorkspace: AuthWorkspace | null;
   isAuthenticated: boolean;
   isHydrated: boolean;
+  isLoggingOut: boolean;
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
   logout: () => void;
@@ -83,6 +84,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const hasSyncedSessionRef = React.useRef(false);
+  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
+  const logoutTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+
+  React.useEffect(() => {
+    return () => {
+      if (logoutTimerRef.current) {
+        clearTimeout(logoutTimerRef.current);
+      }
+    };
+  }, []);
 
   React.useEffect(() => {
     if (!isHydrated || !state?.accessToken || hasSyncedSessionRef.current) {
@@ -118,6 +131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = React.useCallback(
     async (credentials: LoginCredentials) => {
+      setIsLoggingOut(false);
       const response = await apiClient.post<AuthApiResponse>(
         "/auth/login",
         credentials,
@@ -137,6 +151,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const register = React.useCallback(
     async (payload: RegisterPayload) => {
+      setIsLoggingOut(false);
       const response = await apiClient.post<AuthApiResponse>(
         "/auth/register",
         {
@@ -161,8 +176,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = React.useCallback(() => {
     hasSyncedSessionRef.current = false;
+    setIsLoggingOut(true);
+    if (logoutTimerRef.current) {
+      clearTimeout(logoutTimerRef.current);
+    }
     clearAuthStorage();
-    router.replace("/login");
+    router.replace("/");
+    logoutTimerRef.current = setTimeout(() => {
+      setIsLoggingOut(false);
+    }, 500);
   }, [router]);
 
   const setActiveWorkspaceId = React.useCallback((workspaceId: string) => {
@@ -195,6 +217,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       activeWorkspace,
       isAuthenticated: Boolean(state?.accessToken && state?.user),
       isHydrated,
+      isLoggingOut,
       login,
       register,
       logout,
@@ -204,6 +227,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       state,
       activeWorkspace,
       isHydrated,
+      isLoggingOut,
       login,
       register,
       logout,
