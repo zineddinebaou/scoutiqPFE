@@ -1,0 +1,369 @@
+import { type INestApplication, ValidationPipe } from '@nestjs/common';
+import { Test, type TestingModule } from '@nestjs/testing';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { AppModule } from '../src/app.module.js';
+import { PrismaService } from '../src/prisma/prisma.service.js';
+
+interface AuthRegisterResponse {
+  accessToken: string;
+  user: {
+    id: string;
+    email: string;
+  };
+  workspaces: Array<{
+    id: string;
+    name: string;
+    role: string;
+  }>;
+}
+
+describe('Multi-Tenant Workspace Isolation (e2e)', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+
+  const uniqueSuffix = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+  let clubAToken = '';
+  let clubAWorkspaceId = '';
+  let clubAUserId = '';
+
+  let clubBToken = '';
+  let clubBWorkspaceId = '';
+  let clubBUserId = '';
+
+  let testPlayerId = '';
+  let createdFallbackPlayer = false;
+  let clubAShortlistId = '';
+  let clubAReportId = '';
+  let clubAPipelineId = '';
+
+  beforeAll(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    app.setGlobalPrefix('api/v1');
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
+    await app.init();
+
+    prisma = app.get(PrismaService);
+
+    // Ensure at least one global player exists for shortlist/report/pipeline isolation checks
+    const existingPlayer = await prisma.player.findFirst({
+      select: { id: true },
+    });
+
+    if (existingPlayer) {
+      testPlayerId = existingPlayer.id;
+    } else {
+      const syntheticPlayer = await prisma.player.create({
+        data: {
+          fullName: `Tenant Isolation Target ${uniqueSuffix}`,
+          nationality: 'Algeria',
+          primaryPosition: 'CDM',
+          secondaryPositions: ['CM'],
+          isSynthetic: true,
+          dataSource: 'E2E_TENANT_ISOLATION_TEST',
+        },
+        select: { id: true },
+      });
+      testPlayerId = syntheticPlayer.id;
+      createdFallbackPlayer = true;
+    }
+
+    // 1. Register Club A
+    const clubARes = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        email: `club-a-${uniqueSuffix}@scoutiq.test`,
+        password: 'SecurePassword123!',
+        fullName: 'Club A Sporting Director',
+        clubName: `Club A FC ${uniqueSuffix}`,
+        preferredLocale: 'en',
+      })
+      .expect(201);
+
+    const clubABody = clubARes.body as AuthRegisterResponse;
+    clubAToken = clubABody.accessToken;
+    clubAUserId = clubABody.user.id;
+    clubAWorkspaceId = clubABody.workspaces[0]?.id ?? '';
+    expect(clubAWorkspaceId).toBeTruthy();
+
+    // 2. Register Club B
+    const clubBRes = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        email: `club-b-${uniqueSuffix}@scoutiq.test`,
+        password: 'SecurePassword123!',
+        fullName: 'Club B Sporting Director',
+        clubName: `Club B FC ${uniqueSuffix}`,
+        preferredLocale: 'fr',
+      })
+      .expect(201);
+
+    const clubBBody = clubBRes.body as AuthRegisterResponse;
+    clubBToken = clubBBody.accessToken;
+    clubBUserId = clubBBody.user.id;
+    clubBWorkspaceId = clubBBody.workspaces[0]?.id ?? '';
+    expect(clubBWorkspaceId).toBeTruthy();
+    expect(clubBWorkspaceId).not.toBe(clubAWorkspaceId);
+
+    // 3. Create Club A private Shortlist + attach player
+    const shortlistRes = await request(app.getHttpServer())
+      .post('/api/v1/scouting/shortlists')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({
+        name: `Club A Priority Targets ${uniqueSuffix}`,
+        description: 'Confidential shortlist owned exclusively by Club A',
+        priority: 'HIGH',
+      })
+      .expect(201);
+
+    clubAShortlistId = (shortlistRes.body as { id: string }).id;
+    expect(clubAShortlistId).toBeTruthy();
+
+    await request(app.getHttpServer())
+      .post(`/api/v1/scouting/shortlists/${clubAShortlistId}/players`)
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({
+        playerId: testPlayerId,
+        priority: 'HIGH',
+        notes: 'Club A private recruitment note',
+      })
+      .expect(201);
+
+    // 4. Create Club A private Scouting Report
+    const reportRes = await request(app.getHttpServer())
+      .post('/api/v1/scouting/reports')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({
+        playerId: testPlayerId,
+        matchContext: `Club A Private Match Review ${uniqueSuffix}`,
+        minutesObserved: 90,
+        technicalRating: 8,
+        tacticalRating: 8,
+        physicalRating: 7,
+        mentalRating: 8,
+        strengths: 'Line-breaking passes under pressure',
+        weaknesses: 'Needs improvement on weaker foot',
+        overallAssessment: 'Strong shortlist candidate for Club A',
+        recommendation: 'SHORTLIST',
+      })
+      .expect(201);
+
+    clubAReportId = (reportRes.body as { id: string }).id;
+    expect(clubAReportId).toBeTruthy();
+
+    // 5. Create Club A private Pipeline Entry
+    const pipelineRes = await request(app.getHttpServer())
+      .post('/api/v1/scouting/pipeline')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({
+        playerId: testPlayerId,
+        stage: 'SCOUTING',
+        priority: 'HIGH',
+        notes: 'Club A active transfer target',
+      })
+      .expect(201);
+
+    clubAPipelineId = (pipelineRes.body as { id: string }).id;
+    expect(clubAPipelineId).toBeTruthy();
+  });
+
+  afterAll(async () => {
+    if (prisma) {
+      const workspaceIds = [clubAWorkspaceId, clubBWorkspaceId].filter(Boolean);
+      const userIds = [clubAUserId, clubBUserId].filter(Boolean);
+
+      if (workspaceIds.length > 0) {
+        await prisma.scoutingReport.deleteMany({
+          where: { workspaceId: { in: workspaceIds } },
+        });
+        await prisma.shortlistPlayer.deleteMany({
+          where: { workspaceId: { in: workspaceIds } },
+        });
+        await prisma.shortlist.deleteMany({
+          where: { workspaceId: { in: workspaceIds } },
+        });
+        await prisma.pipelineEntry.deleteMany({
+          where: { workspaceId: { in: workspaceIds } },
+        });
+        await prisma.workspaceMember.deleteMany({
+          where: { workspaceId: { in: workspaceIds } },
+        });
+        await prisma.workspace.deleteMany({
+          where: { id: { in: workspaceIds } },
+        });
+      }
+
+      if (userIds.length > 0) {
+        await prisma.user.deleteMany({
+          where: { id: { in: userIds } },
+        });
+      }
+
+      if (createdFallbackPlayer && testPlayerId) {
+        await prisma.player.deleteMany({
+          where: { id: testPlayerId },
+        });
+      }
+    }
+
+    if (app) {
+      await app.close();
+    }
+  });
+
+  it('rejects Club B with 403 Forbidden when spoofing Club A x-workspace-id header', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/scouting/shortlists')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(403);
+
+    await request(app.getHttpServer())
+      .get('/api/v1/scouting/reports')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(403);
+
+    await request(app.getHttpServer())
+      .post(`/api/v1/scouting/shortlists/${clubAShortlistId}/players`)
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({ playerId: testPlayerId })
+      .expect(403);
+
+    await request(app.getHttpServer())
+      .delete(
+        `/api/v1/scouting/shortlists/${clubAShortlistId}/players/${testPlayerId}`,
+      )
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(403);
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/scouting/pipeline/${clubAPipelineId}/stage`)
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({ stage: 'REJECTED' })
+      .expect(403);
+  });
+
+  it('rejects authenticated requests missing the x-workspace-id header with 403 Forbidden', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/scouting/shortlists')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .expect(403);
+  });
+
+  it('prevents Club B from reading Club A shortlists, scouting reports, or pipeline entries via its own workspace', async () => {
+    const shortlistsRes = await request(app.getHttpServer())
+      .get('/api/v1/scouting/shortlists')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(200);
+
+    expect(Array.isArray(shortlistsRes.body)).toBe(true);
+    expect(
+      (shortlistsRes.body as Array<{ id: string }>).some(
+        (s) => s.id === clubAShortlistId,
+      ),
+    ).toBe(false);
+
+    const reportsRes = await request(app.getHttpServer())
+      .get('/api/v1/scouting/reports')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(200);
+
+    expect(Array.isArray(reportsRes.body)).toBe(true);
+    expect(
+      (reportsRes.body as Array<{ id: string }>).some(
+        (r) => r.id === clubAReportId,
+      ),
+    ).toBe(false);
+
+    const pipelineRes = await request(app.getHttpServer())
+      .get('/api/v1/scouting/pipeline')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(200);
+
+    expect(Array.isArray(pipelineRes.body)).toBe(true);
+    expect(
+      (pipelineRes.body as Array<{ id: string }>).some(
+        (p) => p.id === clubAPipelineId,
+      ),
+    ).toBe(false);
+  });
+
+  it('returns 404 Not Found when Club B attempts to modify or delete Club A resources using Club B workspace header', async () => {
+    await request(app.getHttpServer())
+      .post(`/api/v1/scouting/shortlists/${clubAShortlistId}/players`)
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .send({ playerId: testPlayerId, priority: 'LOW' })
+      .expect(404);
+
+    await request(app.getHttpServer())
+      .delete(
+        `/api/v1/scouting/shortlists/${clubAShortlistId}/players/${testPlayerId}`,
+      )
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(404);
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/scouting/pipeline/${clubAPipelineId}/stage`)
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .send({ stage: 'REJECTED' })
+      .expect(404);
+  });
+
+  it('preserves Club A private resources intact after cross-tenant attempts', async () => {
+    const shortlistsRes = await request(app.getHttpServer())
+      .get('/api/v1/scouting/shortlists')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(200);
+
+    const clubAShortlist = (
+      shortlistsRes.body as Array<{
+        id: string;
+        players: Array<{ playerId: string }>;
+      }>
+    ).find((s) => s.id === clubAShortlistId);
+
+    expect(clubAShortlist).toBeDefined();
+    expect(
+      clubAShortlist?.players.some((p) => p.playerId === testPlayerId),
+    ).toBe(true);
+
+    const reportsRes = await request(app.getHttpServer())
+      .get('/api/v1/scouting/reports')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(200);
+
+    expect(
+      (reportsRes.body as Array<{ id: string }>).some(
+        (r) => r.id === clubAReportId,
+      ),
+    ).toBe(true);
+  });
+});
