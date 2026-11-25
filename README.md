@@ -166,7 +166,36 @@ npm run build                # Next.js production build
 
 ---
 
-## 7. Production Container Builds
+## 7. Cloud Deployment (PostgreSQL + Render/Railway + Vercel)
+
+### Step 1: Provision PostgreSQL & Deploy Backend (`apps/api`) on Render or Railway
+
+1. Create a managed **PostgreSQL 16** database on Render, Railway, Neon, or Supabase and copy its connection string (`DATABASE_URL`).
+2. Deploy `apps/api` as a Node Web Service (Root Directory: `apps/api`):
+   - **Build Command:** `npm ci && npx prisma generate && npm run build`
+   - **Start Command:** `npm run start:prod` (runs `npx prisma migrate deploy && node dist/main`)
+3. Set the required **Backend Environment Variables**:
+   - `DATABASE_URL` — Managed PostgreSQL connection URI
+   - `PORT` — `4000` (or platform-assigned port)
+   - `JWT_SECRET` — Strong random secret (`>= 16` chars, e.g. `openssl rand -hex 32`)
+   - `JWT_EXPIRES_IN` — `7d`
+   - `CORS_ORIGIN` or `FRONTEND_URL` — Your deployed Vercel URL (e.g., `https://scoutiq.vercel.app`, comma-separated if multiple)
+   - `GEMINI_API_KEY` *(optional)* — Google AI Studio free key for Gemini 2.5 Flash tool-calling (omitting it activates the deterministic local tool-router fallback)
+4. *(Optional Demo Data)* Run once against the production/staging DB if synthetic seed records and annual plans are needed:
+   ```bash
+   npx prisma db seed
+   ```
+
+### Step 2: Deploy Frontend (`apps/web`) on Vercel
+
+1. Import the repository in Vercel with **Root Directory** set to `apps/web` and Framework Preset **Next.js**.
+2. Configure the **Frontend Environment Variable**:
+   - `NEXT_PUBLIC_API_URL` — Public backend URL including prefix, e.g. `https://scoutiq-api.onrender.com/api/v1`
+3. Deploy and verify `CORS_ORIGIN` / `FRONTEND_URL` on the backend matches the live Vercel origin exactly.
+
+---
+
+## 8. Production Container Builds
 
 Multi-stage Dockerfiles are provided for both services:
 
