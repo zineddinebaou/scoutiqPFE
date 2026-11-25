@@ -224,5 +224,74 @@
       "APPROVED": "Validé",
       "PENDING_REVIEW": "À valider"
     }
+  },
+  "Players": {
+    "title": "Base de Données Joueurs",
+    "subtitle": "Recherchez, filtrez et évaluez les profils grâce aux statistiques par 90 min et notes contextuelles.",
+    "totalIndexed": "{count} profils correspondants",
+    "loading": "Interrogation du référentiel joueurs...",
+    "errorTitle": "Impossible de charger la base de joueurs",
+    "emptyTitle": "Aucun joueur ne correspond à ces critères",
+    "emptyDescription": "Élargissez la tranche d'âge, réduisez le seuil de minutes ou réinitialisez les filtres.",
+    "syntheticTag": "SYNTHÉTIQUE",
+    "lowSampleTag": "Échantillon réduit",
+    "filters": {
+      "searchPlaceholder": "Rechercher un joueur, un club ou une nationalité...",
+      "positionLabel": "Poste",
+      "allPositions": "Tous",
+      "maxAgeLabel": "Âge max",
+      "maxAgeAll": "Tous les âges",
+      "maxAgeOption": "U{age} (≤ {age})",
+      "minMinutesLabel": "Minutes min",
+      "minMinutesAll": "Toutes minutes",
+      "minMinutesOption": "{minutes}+ min",
+      "sortByLabel": "Trier par",
+      "sortOptions": {
+        "scoutIqRating": "Note ScoutIQ",
+        "minutesPlayed": "Minutes jouées",
+        "age": "Âge",
+        "fullName": "Nom du joueur"
+      },
+      "reset": "Réinitialiser"
+    },
+    "selection": {
+      "selectedCount": "{count} sur 4 sélectionné(s)",
+      "compareHint": "Sélectionnez 2 à 4 joueurs pour lancer une comparaison",
+      "compareSelected": "Comparer la sélection ({count})",
+      "addToShortlist": "Ajouter à une shortlist",
+      "shortlistAdding": "Ajout...",
+      "noShortlists": "Aucune shortlist disponible",
+      "shortlistResult": "{added} joueur(s) ajouté(s) à {name}.",
+      "shortlistAlready": "Déjà présent(s) dans {name}.",
+      "shortlistError": "Erreur lors de l'ajout à la shortlist.",
+      "clear": "Effacer"
+    },
+    "columns": {
+      "select": "Sél",
+      "selectPlayerAria": "Sélectionner {name}",
+      "player": "Joueur",
+      "clubAndCompetition": "Club & Compétition",
+      "position": "Poste",
+      "age": "Âge",
+      "minutes": "Minutes",
+      "goalsPer90": "Buts / 90",
+      "assistsPer90": "P.D. / 90",
+      "progPassesPer90": "Passes prog. / 90",
+      "rating": "ScoutIQ"
+    },
+    "pagination": {
+      "showingRange": "Affichage {from}–{to} sur {total} joueurs",
+      "pageOf": "Page {page} sur {totalPages}",
+      "previous": "Précédent",
+      "next": "Suivant"
+    },
+    "nationalities": {
+      "Algeria": "Algérie",
+      "Tunisia": "Tunisie",
+      "Morocco": "Maroc",
+      "Mali": "Mali",
+      "Ivory Coast": "Côte d'Ivoire",
+      "Senegal": "Sénégal"
+    }
   }
 }

@@ -1,0 +1,233 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { RotateCcw, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+import type { PlayerFiltersState, PlayerSortBy } from "@/types/players";
+
+const POSITIONS = [
+  "ALL",
+  "CB",
+  "LB",
+  "RB",
+  "CDM",
+  "CM",
+  "CAM",
+  "RW",
+  "LW",
+  "ST",
+] as const;
+
+const MAX_AGE_OPTIONS = ["20", "21", "23", "25", "28"] as const;
+const MIN_MINUTES_OPTIONS = ["300", "900", "1500"] as const;
+const SORT_OPTIONS: PlayerSortBy[] = [
+  "scoutIqRating",
+  "minutesPlayed",
+  "age",
+  "fullName",
+];
+
+interface PlayerFiltersBarProps {
+  filters: PlayerFiltersState;
+  onChange: (patch: Partial<PlayerFiltersState>) => void;
+  onReset: () => void;
+  hasActiveFilters: boolean;
+}
+
+export function PlayerFiltersBar({
+  filters,
+  onChange,
+  onReset,
+  hasActiveFilters,
+}: PlayerFiltersBarProps) {
+  const t = useTranslations("Players");
+  const [searchDraft, setSearchDraft] = React.useState(filters.search);
+  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleSearchInput = (nextValue: string) => {
+    setSearchDraft(nextValue);
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+    timerRef.current = setTimeout(() => {
+      onChange({ search: nextValue });
+    }, 300);
+  };
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const handleReset = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+    setSearchDraft("");
+    onReset();
+  };
+
+  return (
+    <div className="space-y-3 rounded-lg border border-border bg-card p-4">
+      {/* Top Row: Search + Parametric Selects + Reset */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            value={searchDraft}
+            onChange={(e) => handleSearchInput(e.target.value)}
+            placeholder={t("filters.searchPlaceholder")}
+            aria-label={t("filters.searchPlaceholder")}
+            className="h-9 w-full rounded-md border border-border bg-secondary ps-9 pe-3 text-xs text-foreground placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Max Age */}
+          <Select
+            value={filters.maxAge || "all"}
+            onValueChange={(value) =>
+              onChange({
+                maxAge: !value || value === "all" ? "" : String(value),
+              })
+            }
+          >
+            <SelectTrigger
+              aria-label={t("filters.maxAgeLabel")}
+              className="h-9 min-w-[130px] rounded-md border-border bg-secondary text-xs text-foreground"
+            >
+              <SelectValue className="text-start">
+                {filters.maxAge
+                  ? t("filters.maxAgeOption", { age: filters.maxAge })
+                  : t("filters.maxAgeAll")}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent className="border border-border-elevated bg-popover text-popover-foreground">
+              <SelectItem value="all" className="text-xs">
+                {t("filters.maxAgeAll")}
+              </SelectItem>
+              {MAX_AGE_OPTIONS.map((age) => (
+                <SelectItem key={age} value={age} className="text-xs">
+                  {t("filters.maxAgeOption", { age })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {/* Min Minutes */}
+          <Select
+            value={filters.minMinutes || "all"}
+            onValueChange={(value) =>
+              onChange({
+                minMinutes: !value || value === "all" ? "" : String(value),
+              })
+            }
+          >
+            <SelectTrigger
+              aria-label={t("filters.minMinutesLabel")}
+              className="h-9 min-w-[140px] rounded-md border-border bg-secondary text-xs text-foreground"
+            >
+              <SelectValue className="text-start">
+                {filters.minMinutes
+                  ? t("filters.minMinutesOption", {
+                      minutes: filters.minMinutes,
+                    })
+                  : t("filters.minMinutesAll")}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent className="border border-border-elevated bg-popover text-popover-foreground">
+              <SelectItem value="all" className="text-xs">
+                {t("filters.minMinutesAll")}
+              </SelectItem>
+              {MIN_MINUTES_OPTIONS.map((mins) => (
+                <SelectItem key={mins} value={mins} className="text-xs">
+                  {t("filters.minMinutesOption", { minutes: mins })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {/* Sort By */}
+          <Select
+            value={filters.sortBy}
+            onValueChange={(value) => {
+              if (!value) return;
+              const sortBy = value as PlayerSortBy;
+              onChange({
+                sortBy,
+                sortOrder: sortBy === "fullName" || sortBy === "age" ? "asc" : "desc",
+              });
+            }}
+          >
+            <SelectTrigger
+              aria-label={t("filters.sortByLabel")}
+              className="h-9 min-w-[155px] rounded-md border-border bg-secondary text-xs text-foreground"
+            >
+              <SelectValue className="text-start">
+                {t(`filters.sortOptions.${filters.sortBy}`)}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent className="border border-border-elevated bg-popover text-popover-foreground">
+              {SORT_OPTIONS.map((field) => (
+                <SelectItem key={field} value={field} className="text-xs">
+                  {t(`filters.sortOptions.${field}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!hasActiveFilters}
+            onClick={handleReset}
+            className="h-9 gap-1.5 rounded-md border-border bg-secondary px-3 text-xs text-foreground hover:border-border-elevated hover:bg-accent disabled:opacity-45"
+          >
+            <RotateCcw className="size-3.5 rtl:-scale-x-100" />
+            <span>{t("filters.reset")}</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* Bottom Row: Tactical Position Chips */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <span className="me-1 shrink-0 font-mono text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+          {t("filters.positionLabel")}:
+        </span>
+        {POSITIONS.map((pos) => {
+          const active = filters.position === pos;
+          return (
+            <button
+              key={pos}
+              type="button"
+              onClick={() => onChange({ position: pos })}
+              className={cn(
+                "shrink-0 rounded border px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors",
+                active
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-secondary text-muted-foreground hover:border-border-elevated hover:text-foreground"
+              )}
+            >
+              {pos === "ALL" ? t("filters.allPositions") : pos}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

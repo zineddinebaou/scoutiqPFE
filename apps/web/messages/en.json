@@ -224,5 +224,74 @@
       "APPROVED": "Approved",
       "PENDING_REVIEW": "Pending Review"
     }
+  },
+  "Players": {
+    "title": "Player Database",
+    "subtitle": "Search, filter, and benchmark players across competitions using per-90 metrics and position-peer ratings.",
+    "totalIndexed": "{count} matching profiles",
+    "loading": "Querying player registry...",
+    "errorTitle": "Unable to load player database",
+    "emptyTitle": "No players match your current filters",
+    "emptyDescription": "Try widening the age range, lowering minimum minutes played, or resetting active filters.",
+    "syntheticTag": "SYNTHETIC",
+    "lowSampleTag": "Low sample",
+    "filters": {
+      "searchPlaceholder": "Search player name, club, or nationality...",
+      "positionLabel": "Position",
+      "allPositions": "All",
+      "maxAgeLabel": "Max Age",
+      "maxAgeAll": "Any Age",
+      "maxAgeOption": "U{age} (≤ {age})",
+      "minMinutesLabel": "Min Minutes",
+      "minMinutesAll": "Any Minutes",
+      "minMinutesOption": "{minutes}+ min",
+      "sortByLabel": "Sort By",
+      "sortOptions": {
+        "scoutIqRating": "ScoutIQ Rating",
+        "minutesPlayed": "Minutes Played",
+        "age": "Age",
+        "fullName": "Player Name"
+      },
+      "reset": "Reset Filters"
+    },
+    "selection": {
+      "selectedCount": "{count} of 4 selected",
+      "compareHint": "Select 2 to 4 players to unlock side-by-side comparison",
+      "compareSelected": "Compare Selected ({count})",
+      "addToShortlist": "Add to Shortlist",
+      "shortlistAdding": "Adding...",
+      "noShortlists": "No shortlists created yet",
+      "shortlistResult": "Added {added} player(s) to {name}.",
+      "shortlistAlready": "Selected player(s) already in {name}.",
+      "shortlistError": "Failed to add selected player(s) to shortlist.",
+      "clear": "Clear"
+    },
+    "columns": {
+      "select": "Sel",
+      "selectPlayerAria": "Select {name}",
+      "player": "Player",
+      "clubAndCompetition": "Club & Competition",
+      "position": "Pos",
+      "age": "Age",
+      "minutes": "Minutes",
+      "goalsPer90": "G / 90",
+      "assistsPer90": "A / 90",
+      "progPassesPer90": "Prog P / 90",
+      "rating": "ScoutIQ"
+    },
+    "pagination": {
+      "showingRange": "Showing {from}–{to} of {total} players",
+      "pageOf": "Page {page} of {totalPages}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "nationalities": {
+      "Algeria": "Algeria",
+      "Tunisia": "Tunisia",
+      "Morocco": "Morocco",
+      "Mali": "Mali",
+      "Ivory Coast": "Ivory Coast",
+      "Senegal": "Senegal"
+    }
   }
 }

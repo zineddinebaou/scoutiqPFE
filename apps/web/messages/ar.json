@@ -224,5 +224,74 @@
       "APPROVED": "معتمد",
       "PENDING_REVIEW": "قيد المراجعة"
     }
+  },
+  "Players": {
+    "title": "قاعدة بيانات اللاعبين",
+    "subtitle": "ابحث وصفّ وقارن اللاعبين عبر الدوريات باستخدام مؤشرات لكل 90 دقيقة وتقييمات المراكز.",
+    "totalIndexed": "{count} ملف لاعب مطابق",
+    "loading": "جارٍ تحميل سجل اللاعبين...",
+    "errorTitle": "تعذر تحميل قاعدة بيانات اللاعبين",
+    "emptyTitle": "لا يوجد لاعبون مطابقون لمعايير البحث",
+    "emptyDescription": "حاول توسيع نطاق العمر أو تقليل الحد الأدنى لدقائق اللعب أو إعادة ضبط الفلاتر.",
+    "syntheticTag": "بيانات اصطناعية",
+    "lowSampleTag": "عينة محدودة",
+    "filters": {
+      "searchPlaceholder": "ابحث باسم اللاعب أو النادي أو الجنسية...",
+      "positionLabel": "المركز",
+      "allPositions": "الكل",
+      "maxAgeLabel": "العمر الأقصى",
+      "maxAgeAll": "جميع الأعمار",
+      "maxAgeOption": "أقل من {age}",
+      "minMinutesLabel": "أقل دقائق لعب",
+      "minMinutesAll": "كل الدقائق",
+      "minMinutesOption": "+{minutes} د",
+      "sortByLabel": "ترتيب حسب",
+      "sortOptions": {
+        "scoutIqRating": "تقييم ScoutIQ",
+        "minutesPlayed": "دقائق اللعب",
+        "age": "العمر",
+        "fullName": "اسم اللاعب"
+      },
+      "reset": "إعادة ضبط الفلاتر"
+    },
+    "selection": {
+      "selectedCount": "تم اختيار {count} من 4",
+      "compareHint": "اختر من 2 إلى 4 لاعبين للمقارنة المباشرة",
+      "compareSelected": "مقارنة المختارين ({count})",
+      "addToShortlist": "إضافة لقائمة مختصرة",
+      "shortlistAdding": "جارٍ الإضافة...",
+      "noShortlists": "لا توجد قوائم مختصرة بعد",
+      "shortlistResult": "تمت إضافة {added} لاعب(ين) إلى {name}.",
+      "shortlistAlready": "اللاعبون المختارون موجودون مسبقاً في {name}.",
+      "shortlistError": "تعذرت إضافة اللاعبين إلى القائمة المختصرة.",
+      "clear": "إلغاء التحديد"
+    },
+    "columns": {
+      "select": "تحديد",
+      "selectPlayerAria": "تحديد {name}",
+      "player": "اللاعب",
+      "clubAndCompetition": "النادي والمسابقة",
+      "position": "المركز",
+      "age": "العمر",
+      "minutes": "الدقائق",
+      "goalsPer90": "أهداف / 90",
+      "assistsPer90": "تمريرات حاسمة / 90",
+      "progPassesPer90": "تمريرات تقدمية / 90",
+      "rating": "ScoutIQ"
+    },
+    "pagination": {
+      "showingRange": "عرض {from}–{to} من أصل {total} لاعب",
+      "pageOf": "صفحة {page} من {totalPages}",
+      "previous": "السابق",
+      "next": "التالي"
+    },
+    "nationalities": {
+      "Algeria": "الجزائر",
+      "Tunisia": "تونس",
+      "Morocco": "المغرب",
+      "Mali": "مالي",
+      "Ivory Coast": "ساحل العاج",
+      "Senegal": "السنغال"
+    }
   }
 }
