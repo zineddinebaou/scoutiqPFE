@@ -11,15 +11,21 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards, } from '@nestjs/common';
+import { WorkspaceRole } from '@prisma/client';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { CurrentWorkspace } from '../../common/decorators/current-workspace.decorator.js';
+import { Roles } from '../../common/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
+import { CreateAssignmentDto } from './dto/create-assignment.dto.js';
 import { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
 import { CreateShortlistDto } from './dto/create-shortlist.dto.js';
+import { QueryAssignmentsDto } from './dto/query-assignments.dto.js';
 import { QueryReportsDto } from './dto/query-reports.dto.js';
+import { UpdateAssignmentStatusDto } from './dto/update-assignment-status.dto.js';
 import { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js';
 import { ScoutingService } from './scouting.service.js';
 let ScoutingController = class ScoutingController {
@@ -53,6 +59,15 @@ let ScoutingController = class ScoutingController {
     }
     updatePipelineStage(workspaceId, entryId, dto) {
         return this.scoutingService.updatePipelineStage(workspaceId, entryId, dto);
+    }
+    listAssignments(workspaceId, query) {
+        return this.scoutingService.listAssignments(workspaceId, query);
+    }
+    createAssignment(workspaceId, userId, dto) {
+        return this.scoutingService.createAssignment(workspaceId, userId, dto);
+    }
+    updateAssignmentStatus(workspaceMember, assignmentId, dto) {
+        return this.scoutingService.updateAssignmentStatus(workspaceMember, assignmentId, dto);
     }
     getDashboard(workspaceId) {
         return this.scoutingService.getDashboardSummary(workspaceId);
@@ -134,6 +149,33 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], ScoutingController.prototype, "updatePipelineStage", null);
 __decorate([
+    Get('assignments'),
+    __param(0, CurrentWorkspace('workspaceId')),
+    __param(1, Query()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, QueryAssignmentsDto]),
+    __metadata("design:returntype", void 0)
+], ScoutingController.prototype, "listAssignments", null);
+__decorate([
+    Post('assignments'),
+    Roles(WorkspaceRole.CLUB_ADMIN, WorkspaceRole.SPORTING_DIRECTOR, WorkspaceRole.HEAD_SCOUT),
+    __param(0, CurrentWorkspace('workspaceId')),
+    __param(1, CurrentUser('id')),
+    __param(2, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, CreateAssignmentDto]),
+    __metadata("design:returntype", void 0)
+], ScoutingController.prototype, "createAssignment", null);
+__decorate([
+    Patch('assignments/:id/status'),
+    __param(0, CurrentWorkspace()),
+    __param(1, Param('id')),
+    __param(2, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, UpdateAssignmentStatusDto]),
+    __metadata("design:returntype", void 0)
+], ScoutingController.prototype, "updateAssignmentStatus", null);
+__decorate([
     Get('dashboard'),
     __param(0, CurrentWorkspace('workspaceId')),
     __metadata("design:type", Function),
@@ -142,7 +184,7 @@ __decorate([
 ], ScoutingController.prototype, "getDashboard", null);
 ScoutingController = __decorate([
     Controller('scouting'),
-    UseGuards(JwtAuthGuard, WorkspaceGuard),
+    UseGuards(JwtAuthGuard, WorkspaceGuard, RolesGuard),
     __metadata("design:paramtypes", [ScoutingService])
 ], ScoutingController);
 export { ScoutingController };

@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import {
+  AssignmentStatus,
   PipelineStage,
   PlanTier,
   PreferredFoot,
@@ -1560,8 +1561,50 @@ async function main() {
         });
       }
 
+      const demoAssignments = [
+        {
+          id: `seed-assignment-1-${workspaceId}`,
+          playerId: 'seed-player-01',
+          title: 'Live Match Observation: Left-Footed Build-Up & Aerial Timing',
+          notes:
+            'SYNTHETIC DEMO: Evaluate Anis Boudjema against high-pressing opposition in transition.',
+          priority: PriorityLevel.HIGH,
+          status: AssignmentStatus.IN_PROGRESS,
+          dueDate: new Date('2026-12-10T18:00:00Z'),
+        },
+        {
+          id: `seed-assignment-2-${workspaceId}`,
+          playerId: 'seed-player-17',
+          title: 'Full 90-Min Video & Half-Space Dribbling Review',
+          notes:
+            'SYNTHETIC DEMO: Assess Riyad Mansouri off-ball pressing triggers and weak-foot finishing.',
+          priority: PriorityLevel.MEDIUM,
+          status: AssignmentStatus.PENDING,
+          dueDate: new Date('2026-12-18T18:00:00Z'),
+        },
+      ];
+
+      for (const assignment of demoAssignments) {
+        await prisma.scoutingAssignment.upsert({
+          where: { id: assignment.id },
+          update: {
+            title: assignment.title,
+            notes: assignment.notes,
+            priority: assignment.priority,
+            status: assignment.status,
+            dueDate: assignment.dueDate,
+          },
+          create: {
+            ...assignment,
+            workspaceId,
+            assignedToUserId: authorId,
+            assignedByUserId: authorId,
+          },
+        });
+      }
+
       console.log(
-        `Seeded demo scouting data for workspace "${existingWorkspace.name}" (${workspaceId}): 1 shortlist (3 players), 2 reports, 3 pipeline entries.`,
+        `Seeded demo scouting data for workspace "${existingWorkspace.name}" (${workspaceId}): 1 shortlist (3 players), 2 reports, 3 pipeline entries, 2 assignments.`,
       );
     }
   } finally {

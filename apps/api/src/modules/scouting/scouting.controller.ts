@@ -9,20 +9,27 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { WorkspaceRole } from '@prisma/client';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { CurrentWorkspace } from '../../common/decorators/current-workspace.decorator.js';
+import { Roles } from '../../common/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
+import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
+import { CreateAssignmentDto } from './dto/create-assignment.dto.js';
 import { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
 import { CreateShortlistDto } from './dto/create-shortlist.dto.js';
+import { QueryAssignmentsDto } from './dto/query-assignments.dto.js';
 import { QueryReportsDto } from './dto/query-reports.dto.js';
+import { UpdateAssignmentStatusDto } from './dto/update-assignment-status.dto.js';
 import { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js';
 import { ScoutingService } from './scouting.service.js';
 
 @Controller('scouting')
-@UseGuards(JwtAuthGuard, WorkspaceGuard)
+@UseGuards(JwtAuthGuard, WorkspaceGuard, RolesGuard)
 export class ScoutingController {
   constructor(private readonly scoutingService: ScoutingService) {}
 
@@ -115,6 +122,45 @@ export class ScoutingController {
     @Body() dto: UpdatePipelineStageDto,
   ) {
     return this.scoutingService.updatePipelineStage(workspaceId, entryId, dto);
+  }
+
+  // -------------------------------------------------------------------------
+  // Scouting Assignments
+  // -------------------------------------------------------------------------
+
+  @Get('assignments')
+  listAssignments(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @Query() query: QueryAssignmentsDto,
+  ) {
+    return this.scoutingService.listAssignments(workspaceId, query);
+  }
+
+  @Post('assignments')
+  @Roles(
+    WorkspaceRole.CLUB_ADMIN,
+    WorkspaceRole.SPORTING_DIRECTOR,
+    WorkspaceRole.HEAD_SCOUT,
+  )
+  createAssignment(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: CreateAssignmentDto,
+  ) {
+    return this.scoutingService.createAssignment(workspaceId, userId, dto);
+  }
+
+  @Patch('assignments/:id/status')
+  updateAssignmentStatus(
+    @CurrentWorkspace() workspaceMember: WorkspaceMemberContext,
+    @Param('id') assignmentId: string,
+    @Body() dto: UpdateAssignmentStatusDto,
+  ) {
+    return this.scoutingService.updateAssignmentStatus(
+      workspaceMember,
+      assignmentId,
+      dto,
+    );
   }
 
   // -------------------------------------------------------------------------

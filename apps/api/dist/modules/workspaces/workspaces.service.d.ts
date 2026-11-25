@@ -1,0 +1,45 @@
+import { PrismaService } from '../../prisma/prisma.service.js';
+import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
+import type { AddWorkspaceMemberDto } from './dto/add-workspace-member.dto.js';
+import type { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
+export declare class WorkspacesService {
+    private readonly prisma;
+    private readonly subscriptionEnforcement;
+    constructor(prisma: PrismaService, subscriptionEnforcement: SubscriptionEnforcementService);
+    listMembers(workspaceId: string): Promise<{
+        members: {
+            id: string;
+            userId: string;
+            fullName: string;
+            email: string;
+            role: import("@prisma/client").$Enums.WorkspaceRole;
+            isActive: boolean;
+            joinedAt: Date;
+        }[];
+        currentMembers: number;
+        maxMembers: number | null;
+    }>;
+    addMember(workspaceId: string, dto: AddWorkspaceMemberDto): Promise<{
+        id: string;
+        userId: string;
+        fullName: string;
+        email: string;
+        role: import("@prisma/client").$Enums.WorkspaceRole;
+        isActive: boolean;
+        joinedAt: Date;
+        createdNewAccount: boolean;
+    }>;
+    updateMemberRole(workspaceId: string, memberId: string, dto: UpdateMemberRoleDto): Promise<{
+        id: string;
+        userId: string;
+        fullName: string;
+        email: string;
+        role: import("@prisma/client").$Enums.WorkspaceRole;
+        isActive: boolean;
+        joinedAt: Date;
+    }>;
+    removeMember(workspaceId: string, memberId: string): Promise<{
+        deleted: boolean;
+        memberId: string;
+    }>;
+}

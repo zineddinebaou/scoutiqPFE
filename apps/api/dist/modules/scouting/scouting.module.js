@@ -5,6 +5,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module } from '@nestjs/common';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { ScoutingController } from './scouting.controller.js';
 import { ScoutingService } from './scouting.service.js';
@@ -14,7 +15,7 @@ ScoutingModule = __decorate([
     Module({
         imports: [AuthModule],
         controllers: [ScoutingController],
-        providers: [ScoutingService],
+        providers: [ScoutingService, RolesGuard],
         exports: [ScoutingService],
     })
 ], ScoutingModule);

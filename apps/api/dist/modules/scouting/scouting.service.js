@@ -10,8 +10,8 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional, } from '@nestjs/common';
-import { AssignmentStatus, PipelineStage, } from '@prisma/client';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, Optional, } from '@nestjs/common';
+import { AssignmentStatus, PipelineStage, WorkspaceRole, } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 const PRIORITY_RANK = {
@@ -306,6 +306,92 @@ let ScoutingService = class ScoutingService {
             },
         });
     }
+    async listAssignments(workspaceId, query) {
+        return this.prisma.scoutingAssignment.findMany({
+            where: {
+                workspaceId,
+                ...(query.assigneeId ? { assignedToUserId: query.assigneeId } : {}),
+                ...(query.status ? { status: query.status } : {}),
+            },
+            include: {
+                player: { select: PLAYER_SUMMARY_SELECT },
+                assignedTo: { select: { id: true, fullName: true, email: true } },
+                assignedBy: { select: { id: true, fullName: true, email: true } },
+            },
+            orderBy: [{ createdAt: 'desc' }],
+        });
+    }
+    async createAssignment(workspaceId, assignedByUserId, dto) {
+        const [player, assigneeMembership] = await Promise.all([
+            this.prisma.player.findUnique({
+                where: { id: dto.playerId },
+                select: { id: true },
+            }),
+            this.prisma.workspaceMember.findUnique({
+                where: {
+                    workspaceId_userId: {
+                        workspaceId,
+                        userId: dto.assignedToUserId,
+                    },
+                },
+                include: {
+                    user: { select: { isActive: true } },
+                },
+            }),
+        ]);
+        if (!player) {
+            throw new NotFoundException(`Player "${dto.playerId}" not found.`);
+        }
+        if (!assigneeMembership || !assigneeMembership.user.isActive) {
+            throw new BadRequestException(`Assigned user "${dto.assignedToUserId}" must be an active member of this workspace.`);
+        }
+        return this.prisma.scoutingAssignment.create({
+            data: {
+                workspaceId,
+                playerId: dto.playerId,
+                assignedToUserId: dto.assignedToUserId,
+                assignedByUserId,
+                title: dto.title.trim(),
+                notes: dto.notes?.trim() || null,
+                priority: dto.priority,
+                status: AssignmentStatus.PENDING,
+                dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
+            },
+            include: {
+                player: { select: PLAYER_SUMMARY_SELECT },
+                assignedTo: { select: { id: true, fullName: true, email: true } },
+                assignedBy: { select: { id: true, fullName: true, email: true } },
+            },
+        });
+    }
+    async updateAssignmentStatus(workspaceMember, assignmentId, dto) {
+        const { workspaceId, userId, role } = workspaceMember;
+        const existing = await this.prisma.scoutingAssignment.findFirst({
+            where: { id: assignmentId, workspaceId },
+            select: { id: true, assignedToUserId: true },
+        });
+        if (!existing) {
+            throw new NotFoundException(`Scouting assignment "${assignmentId}" not found in this workspace.`);
+        }
+        const canManageAny = role === WorkspaceRole.CLUB_ADMIN ||
+            role === WorkspaceRole.SPORTING_DIRECTOR ||
+            role === WorkspaceRole.HEAD_SCOUT;
+        if (!canManageAny && existing.assignedToUserId !== userId) {
+            throw new ForbiddenException('Only the assigned scout or scouting leadership can update this assignment status.');
+        }
+        await this.prisma.scoutingAssignment.updateMany({
+            where: { id: assignmentId, workspaceId },
+            data: { status: dto.status },
+        });
+        return this.prisma.scoutingAssignment.findFirst({
+            where: { id: assignmentId, workspaceId },
+            include: {
+                player: { select: PLAYER_SUMMARY_SELECT },
+                assignedTo: { select: { id: true, fullName: true, email: true } },
+                assignedBy: { select: { id: true, fullName: true, email: true } },
+            },
+        });
+    }
     async getDashboardSummary(workspaceId) {
         const [totalGlobalPlayersTracked, shortlistedCount, shortlistListsCount, reportsCount, pendingReviewReportsCount, activeAssignmentsCount, pipelineStageGroups, shortlistRows, recentReports,] = await Promise.all([
             this.prisma.player.count(),
@@ -315,7 +401,7 @@ let ScoutingService = class ScoutingService {
             this.prisma.scoutingReport.count({
                 where: { workspaceId, isApproved: false },
             }),
-            this.prisma.scoutAssignment.count({
+            this.prisma.scoutingAssignment.count({
                 where: {
                     workspaceId,
                     status: {

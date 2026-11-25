@@ -1,8 +1,14 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
 import {
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
+import {
+  AssignmentStatus,
   PipelineStage,
   PriorityLevel,
   RecommendationType,
+  WorkspaceRole,
 } from '@prisma/client';
 import { vi } from 'vitest';
 import type { PrismaService } from '../../prisma/prisma.service.js';
@@ -25,6 +31,10 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
   const reportCount = vi.fn();
   const assignmentFindFirst = vi.fn();
   const assignmentCount = vi.fn();
+  const scoutingAssignmentFindFirst = vi.fn();
+  const scoutingAssignmentUpdateMany = vi.fn();
+  const scoutingAssignmentCount = vi.fn();
+  const workspaceMemberFindUnique = vi.fn();
   const pipelineFindFirst = vi.fn();
   const pipelineCreate = vi.fn();
   const pipelineFindMany = vi.fn();
@@ -57,6 +67,14 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
     scoutAssignment: {
       findFirst: assignmentFindFirst,
       count: assignmentCount,
+    },
+    scoutingAssignment: {
+      findFirst: scoutingAssignmentFindFirst,
+      updateMany: scoutingAssignmentUpdateMany,
+      count: scoutingAssignmentCount,
+    },
+    workspaceMember: {
+      findUnique: workspaceMemberFindUnique,
     },
     pipelineEntry: {
       findFirst: pipelineFindFirst,
@@ -189,7 +207,7 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
     shortlistPlayerCount.mockResolvedValue(3);
     shortlistCount.mockResolvedValue(1);
     reportCount.mockResolvedValueOnce(2).mockResolvedValueOnce(1);
-    assignmentCount.mockResolvedValue(0);
+    scoutingAssignmentCount.mockResolvedValue(0);
     pipelineGroupBy.mockResolvedValue([
       { stage: PipelineStage.IDENTIFIED, _count: { _all: 1 } },
       { stage: PipelineStage.SHORTLISTED, _count: { _all: 2 } },
@@ -214,5 +232,28 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
       summary.pipelineBreakdown.find((s) => s.stage === PipelineStage.SHORTLISTED)
         ?.count,
     ).toBe(2);
+  });
+
+  it('prevents an unassigned scout from updating another scout assignment status', async () => {
+    scoutingAssignmentFindFirst.mockResolvedValue({
+      id: 'asg-1',
+      assignedToUserId: 'usr-other-scout',
+    });
+
+    await expect(
+      service.updateAssignmentStatus(
+        {
+          id: 'wm-scout',
+          workspaceId: 'ws-a',
+          userId: 'usr-scout-1',
+          role: WorkspaceRole.SCOUT,
+          workspace: { id: 'ws-a', name: 'Club A', slug: 'club-a' },
+        },
+        'asg-1',
+        { status: AssignmentStatus.COMPLETED },
+      ),
+    ).rejects.toThrow(ForbiddenException);
+
+    expect(scoutingAssignmentUpdateMany).not.toHaveBeenCalled();
   });
 });

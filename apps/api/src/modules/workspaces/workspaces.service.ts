@@ -1,0 +1,273 @@
+import { randomBytes } from 'node:crypto';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { WorkspaceRole } from '@prisma/client';
+import bcrypt from 'bcrypt';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import {
+  resolvePlanLimits,
+  SubscriptionEnforcementService,
+} from '../billing/subscription-enforcement.service.js';
+import type { AddWorkspaceMemberDto } from './dto/add-workspace-member.dto.js';
+import type { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
+
+const BCRYPT_SALT_ROUNDS = 12;
+
+@Injectable()
+export class WorkspacesService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly subscriptionEnforcement: SubscriptionEnforcementService,
+  ) {}
+
+  async listMembers(workspaceId: string) {
+    const [members, subscription] = await Promise.all([
+      this.prisma.workspaceMember.findMany({
+        where: { workspaceId },
+        include: {
+          user: {
+            select: {
+              id: true,
+              fullName: true,
+              email: true,
+              isActive: true,
+            },
+          },
+        },
+        orderBy: [{ createdAt: 'asc' }],
+      }),
+      this.prisma.subscription.findUnique({
+        where: { workspaceId },
+        include: {
+          plan: {
+            select: { limits: true },
+          },
+        },
+      }),
+    ]);
+
+    const maxMembers = subscription
+      ? resolvePlanLimits(subscription.plan.limits).maxMembers
+      : 0;
+
+    return {
+      members: members.map((member) => ({
+        id: member.id,
+        userId: member.user.id,
+        fullName: member.user.fullName,
+        email: member.user.email,
+        role: member.role,
+        isActive: member.user.isActive,
+        joinedAt: member.createdAt,
+      })),
+      currentMembers: members.length,
+      maxMembers,
+    };
+  }
+
+  async addMember(workspaceId: string, dto: AddWorkspaceMemberDto) {
+    // Enforce commercial seat cap independently from RBAC before adding/creating any user
+    await this.subscriptionEnforcement.assertMemberCapacity(workspaceId);
+
+    const normalizedEmail = dto.email.trim().toLowerCase();
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email: normalizedEmail },
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        isActive: true,
+      },
+    });
+
+    if (existingUser) {
+      const existingMembership = await this.prisma.workspaceMember.findUnique({
+        where: {
+          workspaceId_userId: {
+            workspaceId,
+            userId: existingUser.id,
+          },
+        },
+        select: { id: true },
+      });
+
+      if (existingMembership) {
+        throw new ConflictException(
+          'This user is already a member of the workspace.',
+        );
+      }
+
+      const member = await this.prisma.workspaceMember.create({
+        data: {
+          workspaceId,
+          userId: existingUser.id,
+          role: dto.role,
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              fullName: true,
+              email: true,
+              isActive: true,
+            },
+          },
+        },
+      });
+
+      return {
+        id: member.id,
+        userId: member.user.id,
+        fullName: member.user.fullName,
+        email: member.user.email,
+        role: member.role,
+        isActive: member.user.isActive,
+        joinedAt: member.createdAt,
+        createdNewAccount: false,
+      };
+    }
+
+    const rawPassword =
+      dto.temporaryPassword ?? randomBytes(16).toString('hex');
+    const passwordHash = await bcrypt.hash(rawPassword, BCRYPT_SALT_ROUNDS);
+
+    const createdMember = await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          email: normalizedEmail,
+          fullName: dto.fullName.trim(),
+          passwordHash,
+          preferredLocale: 'en',
+          isActive: true,
+        },
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          isActive: true,
+        },
+      });
+
+      const membership = await tx.workspaceMember.create({
+        data: {
+          workspaceId,
+          userId: user.id,
+          role: dto.role,
+        },
+      });
+
+      return {
+        id: membership.id,
+        userId: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        role: membership.role,
+        isActive: user.isActive,
+        joinedAt: membership.createdAt,
+        createdNewAccount: true,
+      };
+    });
+
+    return createdMember;
+  }
+
+  async updateMemberRole(
+    workspaceId: string,
+    memberId: string,
+    dto: UpdateMemberRoleDto,
+  ) {
+    const member = await this.prisma.workspaceMember.findFirst({
+      where: { id: memberId, workspaceId },
+      select: { id: true, role: true },
+    });
+
+    if (!member) {
+      throw new NotFoundException(
+        `Workspace member "${memberId}" not found in this workspace.`,
+      );
+    }
+
+    if (
+      member.role === WorkspaceRole.CLUB_ADMIN &&
+      dto.role !== WorkspaceRole.CLUB_ADMIN
+    ) {
+      const adminCount = await this.prisma.workspaceMember.count({
+        where: { workspaceId, role: WorkspaceRole.CLUB_ADMIN },
+      });
+      if (adminCount <= 1) {
+        throw new BadRequestException(
+          'Cannot demote the last Club Admin of this workspace.',
+        );
+      }
+    }
+
+    await this.prisma.workspaceMember.updateMany({
+      where: { id: memberId, workspaceId },
+      data: { role: dto.role },
+    });
+
+    const updated = await this.prisma.workspaceMember.findFirst({
+      where: { id: memberId, workspaceId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            isActive: true,
+          },
+        },
+      },
+    });
+
+    if (!updated) {
+      throw new NotFoundException(
+        `Workspace member "${memberId}" not found in this workspace.`,
+      );
+    }
+
+    return {
+      id: updated.id,
+      userId: updated.user.id,
+      fullName: updated.user.fullName,
+      email: updated.user.email,
+      role: updated.role,
+      isActive: updated.user.isActive,
+      joinedAt: updated.createdAt,
+    };
+  }
+
+  async removeMember(workspaceId: string, memberId: string) {
+    const member = await this.prisma.workspaceMember.findFirst({
+      where: { id: memberId, workspaceId },
+      select: { id: true, role: true },
+    });
+
+    if (!member) {
+      throw new NotFoundException(
+        `Workspace member "${memberId}" not found in this workspace.`,
+      );
+    }
+
+    if (member.role === WorkspaceRole.CLUB_ADMIN) {
+      const adminCount = await this.prisma.workspaceMember.count({
+        where: { workspaceId, role: WorkspaceRole.CLUB_ADMIN },
+      });
+      if (adminCount <= 1) {
+        throw new BadRequestException(
+          'Cannot remove the last Club Admin from this workspace.',
+        );
+      }
+    }
+
+    await this.prisma.workspaceMember.deleteMany({
+      where: { id: memberId, workspaceId },
+    });
+
+    return { deleted: true, memberId };
+  }
+}

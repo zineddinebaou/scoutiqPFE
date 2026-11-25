@@ -96,12 +96,14 @@ model User {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  memberships          WorkspaceMember[]
-  createdShortlists    Shortlist[]       @relation("ShortlistCreator")
-  scoutingReports      ScoutingReport[]  @relation("ReportAuthor")
-  assignedScouting     ScoutAssignment[] @relation("AssignedScout")
-  createdAssignments   ScoutAssignment[] @relation("AssignmentCreator")
-  assignedPipelineRows PipelineEntry[]   @relation("PipelineScout")
+  memberships           WorkspaceMember[]
+  createdShortlists     Shortlist[]          @relation("ShortlistCreator")
+  scoutingReports       ScoutingReport[]     @relation("ReportAuthor")
+  assignedScouting      ScoutAssignment[]    @relation("AssignedScout")
+  createdAssignments    ScoutAssignment[]    @relation("AssignmentCreator")
+  assignedScoutingTasks ScoutingAssignment[] @relation("ScoutingAssignmentAssignee")
+  createdScoutingTasks  ScoutingAssignment[] @relation("ScoutingAssignmentAssigner")
+  assignedPipelineRows  PipelineEntry[]      @relation("PipelineScout")
 }
 
 model Workspace {
@@ -113,13 +115,14 @@ model Workspace {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  members          WorkspaceMember[]
-  subscription     Subscription?
-  shortlists       Shortlist[]
-  shortlistPlayers ShortlistPlayer[]
-  scoutingReports  ScoutingReport[]
-  scoutAssignments ScoutAssignment[]
-  pipelineEntries  PipelineEntry[]
+  members             WorkspaceMember[]
+  subscription        Subscription?
+  shortlists          Shortlist[]
+  shortlistPlayers    ShortlistPlayer[]
+  scoutingReports     ScoutingReport[]
+  scoutAssignments    ScoutAssignment[]
+  scoutingAssignments ScoutingAssignment[]
+  pipelineEntries     PipelineEntry[]
 }
 
 // ---------------------------------------------------------------------------
@@ -271,12 +274,13 @@ model Player {
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
 
-  currentClub      Club?              @relation(fields: [currentClubId], references: [id], onDelete: SetNull)
-  seasonStats      PlayerSeasonStat[]
-  shortlistEntries ShortlistPlayer[]
-  scoutingReports  ScoutingReport[]
-  scoutAssignments ScoutAssignment[]
-  pipelineEntries  PipelineEntry[]
+  currentClub         Club?                @relation(fields: [currentClubId], references: [id], onDelete: SetNull)
+  seasonStats         PlayerSeasonStat[]
+  shortlistEntries    ShortlistPlayer[]
+  scoutingReports     ScoutingReport[]
+  scoutAssignments    ScoutAssignment[]
+  scoutingAssignments ScoutingAssignment[]
+  pipelineEntries     PipelineEntry[]
 
   @@index([fullName])
   @@index([primaryPosition])
@@ -393,6 +397,29 @@ model ScoutAssignment {
   @@index([workspaceId, status])
   @@index([workspaceId, assignedScoutId])
   @@index([playerId])
+}
+
+model ScoutingAssignment {
+  id               String           @id @default(cuid())
+  workspaceId      String
+  playerId         String
+  assignedToUserId String
+  assignedByUserId String
+  title            String
+  notes            String?
+  priority         PriorityLevel    @default(MEDIUM)
+  status           AssignmentStatus @default(PENDING)
+  dueDate          DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  workspace  Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  player     Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  assignedTo User      @relation("ScoutingAssignmentAssignee", fields: [assignedToUserId], references: [id], onDelete: Restrict)
+  assignedBy User      @relation("ScoutingAssignmentAssigner", fields: [assignedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId, status])
+  @@index([assignedToUserId])
 }
 
 model ScoutingReport {

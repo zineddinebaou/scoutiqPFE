@@ -28,6 +28,7 @@ describe('Subscription Plan Limits & Upgrade Flow (e2e)', () => {
   let accessToken = '';
   let workspaceId = '';
   let userId = '';
+  const extraUserIds: string[] = [];
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -58,6 +59,11 @@ describe('Subscription Plan Limits & Upgrade Flow (e2e)', () => {
       }
       if (userId) {
         await prisma.user.deleteMany({ where: { id: userId } });
+      }
+      if (extraUserIds.length > 0) {
+        await prisma.user.deleteMany({
+          where: { id: { in: extraUserIds } },
+        });
       }
     }
 
@@ -173,5 +179,90 @@ describe('Subscription Plan Limits & Upgrade Flow (e2e)', () => {
         priority: 'HIGH',
       })
       .expect(201);
+  });
+
+  it('blocks adding workspace members beyond plan limits.maxMembers with SUBSCRIPTION_LIMIT_REACHED', async () => {
+    // 1. Register a club on SCOUT (maxMembers: 1 -> owner already occupies 1/1 seat)
+    const scoutEmail = `member-cap-owner-${uniqueSuffix}@scoutiq.test`;
+    const regRes = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        email: scoutEmail,
+        password: 'StrongPassword123!',
+        fullName: 'Cap Test Admin',
+        clubName: `Member Cap Test ${uniqueSuffix}`,
+        preferredLocale: 'en',
+        planCode: 'SCOUT',
+      })
+      .expect(201);
+
+    const regBody = regRes.body as AuthRegisterResponse;
+    const ownerToken = regBody.accessToken;
+    const wsId = regBody.workspaces[0]?.id ?? '';
+    extraUserIds.push(regBody.user.id);
+
+    // 2. Attempting to add a 2nd member under SCOUT MUST fail with 403 SUBSCRIPTION_LIMIT_REACHED
+    const blockedRes = await request(app.getHttpServer())
+      .post('/api/v1/workspaces/members')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .set('x-workspace-id', wsId)
+      .send({
+        email: `blocked-scout-${uniqueSuffix}@scoutiq.test`,
+        fullName: 'Blocked Scout',
+        role: 'SCOUT',
+      })
+      .expect(403);
+
+    expect(blockedRes.body).toMatchObject({
+      code: 'SUBSCRIPTION_LIMIT_REACHED',
+      metric: 'WORKSPACE_MEMBERS',
+      currentUsage: 1,
+      limit: 1,
+    });
+
+    // 3. Upgrade to AGENT (maxMembers: 3) -> adding up to 2 more members succeeds, 4th member is blocked
+    await request(app.getHttpServer())
+      .post('/api/v1/billing/subscribe')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .set('x-workspace-id', wsId)
+      .send({ planCode: 'AGENT' })
+      .expect(201);
+
+    for (const idx of [1, 2]) {
+      const addRes = await request(app.getHttpServer())
+        .post('/api/v1/workspaces/members')
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .set('x-workspace-id', wsId)
+        .send({
+          email: `agent-member-${idx}-${uniqueSuffix}@scoutiq.test`,
+          fullName: `Agent Scout ${idx}`,
+          role: 'SCOUT',
+        })
+        .expect(201);
+
+      const added = addRes.body as { userId: string };
+      extraUserIds.push(added.userId);
+    }
+
+    const overAgentLimitRes = await request(app.getHttpServer())
+      .post('/api/v1/workspaces/members')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .set('x-workspace-id', wsId)
+      .send({
+        email: `over-limit-${uniqueSuffix}@scoutiq.test`,
+        fullName: 'Fourth Seat Blocked',
+        role: 'ANALYST',
+      })
+      .expect(403);
+
+    expect(overAgentLimitRes.body).toMatchObject({
+      code: 'SUBSCRIPTION_LIMIT_REACHED',
+      metric: 'WORKSPACE_MEMBERS',
+      currentUsage: 3,
+      limit: 3,
+    });
+
+    // Clean up child workspace explicitly before deleting users in afterAll
+    await prisma.workspace.deleteMany({ where: { id: wsId } });
   });
 });

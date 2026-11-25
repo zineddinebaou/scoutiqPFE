@@ -1,8 +1,12 @@
+import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
+import { CreateAssignmentDto } from './dto/create-assignment.dto.js';
 import { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
 import { CreateShortlistDto } from './dto/create-shortlist.dto.js';
+import { QueryAssignmentsDto } from './dto/query-assignments.dto.js';
 import { QueryReportsDto } from './dto/query-reports.dto.js';
+import { UpdateAssignmentStatusDto } from './dto/update-assignment-status.dto.js';
 import { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js';
 import { ScoutingService } from './scouting.service.js';
 export declare class ScoutingController {
@@ -321,6 +325,144 @@ export declare class ScoutingController {
         assignedScoutId: string | null;
         notes: string | null;
         stageUpdatedAt: Date;
+    }) | null>;
+    listAssignments(workspaceId: string, query: QueryAssignmentsDto): Promise<({
+        player: {
+            id: string;
+            isSynthetic: boolean;
+            fullName: string;
+            nationality: string;
+            dateOfBirth: Date | null;
+            primaryPosition: string;
+            dataSource: string;
+            currentClub: {
+                id: string;
+                name: string;
+                shortName: string | null;
+            } | null;
+            seasonStats: {
+                minutesPlayed: number | null;
+                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                scoutIqRating: number | null;
+                sampleSizeSufficient: boolean;
+            }[];
+        };
+        assignedBy: {
+            id: string;
+            email: string;
+            fullName: string;
+        };
+        assignedTo: {
+            id: string;
+            email: string;
+            fullName: string;
+        };
+    } & {
+        id: string;
+        workspaceId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import("@prisma/client").$Enums.AssignmentStatus;
+        playerId: string;
+        priority: import("@prisma/client").$Enums.PriorityLevel;
+        notes: string | null;
+        assignedToUserId: string;
+        title: string;
+        dueDate: Date | null;
+        assignedByUserId: string;
+    })[]>;
+    createAssignment(workspaceId: string, userId: string, dto: CreateAssignmentDto): Promise<{
+        player: {
+            id: string;
+            isSynthetic: boolean;
+            fullName: string;
+            nationality: string;
+            dateOfBirth: Date | null;
+            primaryPosition: string;
+            dataSource: string;
+            currentClub: {
+                id: string;
+                name: string;
+                shortName: string | null;
+            } | null;
+            seasonStats: {
+                minutesPlayed: number | null;
+                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                scoutIqRating: number | null;
+                sampleSizeSufficient: boolean;
+            }[];
+        };
+        assignedBy: {
+            id: string;
+            email: string;
+            fullName: string;
+        };
+        assignedTo: {
+            id: string;
+            email: string;
+            fullName: string;
+        };
+    } & {
+        id: string;
+        workspaceId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import("@prisma/client").$Enums.AssignmentStatus;
+        playerId: string;
+        priority: import("@prisma/client").$Enums.PriorityLevel;
+        notes: string | null;
+        assignedToUserId: string;
+        title: string;
+        dueDate: Date | null;
+        assignedByUserId: string;
+    }>;
+    updateAssignmentStatus(workspaceMember: WorkspaceMemberContext, assignmentId: string, dto: UpdateAssignmentStatusDto): Promise<({
+        player: {
+            id: string;
+            isSynthetic: boolean;
+            fullName: string;
+            nationality: string;
+            dateOfBirth: Date | null;
+            primaryPosition: string;
+            dataSource: string;
+            currentClub: {
+                id: string;
+                name: string;
+                shortName: string | null;
+            } | null;
+            seasonStats: {
+                minutesPlayed: number | null;
+                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                scoutIqRating: number | null;
+                sampleSizeSufficient: boolean;
+            }[];
+        };
+        assignedBy: {
+            id: string;
+            email: string;
+            fullName: string;
+        };
+        assignedTo: {
+            id: string;
+            email: string;
+            fullName: string;
+        };
+    } & {
+        id: string;
+        workspaceId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        status: import("@prisma/client").$Enums.AssignmentStatus;
+        playerId: string;
+        priority: import("@prisma/client").$Enums.PriorityLevel;
+        notes: string | null;
+        assignedToUserId: string;
+        title: string;
+        dueDate: Date | null;
+        assignedByUserId: string;
     }) | null>;
     getDashboard(workspaceId: string): Promise<{
         workspaceId: string;
