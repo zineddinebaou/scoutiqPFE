@@ -118,7 +118,7 @@ All UI components, color palettes, typography, spacing, data density, and page l
 - **Primary Text:** `#F1F5F9`
 - **Muted Text:** `#94A3B8`
 - **Border:** `#334155`
-- **Typography:** `Geist` for headings & tabular metrics (`font-feature-settings: "tnum" 1`), `Inter` for dense UI and data tables.
+- **Typography:** `Geist` for headings & tabular metrics (`font-feature-settings: "tnum" 1`) and `Inter` for dense UI and data tables in `en`/`fr`; **`IBM Plex Sans Arabic`** (`400`, `500`, `600`, `700`, CSS variable `--font-arabic`) for all headings, UI text, tables, and buttons when `locale === "ar"`.
 - **Mandatory Stitch Inspection:** Before building or updating any UI screen or shared shell component, read `docs/DESIGN.md` and inspect the corresponding screen(s) in Google Stitch via Stitch MCP (`get_screen` using `projects/9158809810090309007/screens/<screen_id>`).
 - **Avoid:** Excessive gradients, unnecessary animations, overly decorative UI, excessive rounded cards, excessive whitespace in analytical tables, fake data presented as real, and generic dashboard templates.
 
@@ -141,7 +141,7 @@ Multilingual support (`en`, `fr`, `ar`) is an architectural requirement from Day
 1. **Supported Locales & Directionality:**
    - **English (`en`):** Default language, `dir="ltr"`. Baseline dictionary for all translation keys.
    - **French (`fr`):** `dir="ltr"`. Natural, professional football recruitment and scouting terminology (never literal machine translations).
-   - **Arabic (`ar`):** `dir="rtl"`. Natural football terminology with full document- and component-level RTL mirroring (`<html lang="ar" dir="rtl">`).
+   - **Arabic (`ar`):** `dir="rtl"`. Natural football terminology with full document- and component-level RTL mirroring (`<html lang="ar" dir="rtl">`) and `IBM Plex Sans Arabic` (`--font-arabic`) applied across all Arabic UI components.
 2. **Zero Hardcoded UI Text:**
    - Every visible UI label, navigation item, button, tooltip, form label, validation error, empty state, loading state, table header, filter label, badge label, and dialog string MUST come from `next-intl` translation dictionaries (`apps/web/messages/{en,fr,ar}.json`) organized by logical namespaces (`Common`, `Navigation`, `Dashboard`, `Players`, `Discovery`, `Comparison`, `Shortlists`, `Scouting`, `Assignments`, `Reports`, `Recruitment`, `Notifications`, `Settings`, `Authentication`, `Validation`, `Errors`).
    - Do not leave untranslated strings or mix languages unless the text is a proper noun, football club/player name, acronym, or intentionally language-independent value (`PROJECT.md` §29.8).

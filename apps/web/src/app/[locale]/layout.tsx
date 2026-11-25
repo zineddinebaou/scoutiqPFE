@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import {
+  Geist,
+  Geist_Mono,
+  IBM_Plex_Sans_Arabic,
+  Inter,
+} from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
@@ -21,6 +26,12 @@ const geistMono = Geist_Mono({
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+});
+
+const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
+  variable: "--font-arabic",
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -48,16 +59,23 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
   const messages = await getMessages();
+  const isArabic = locale === "ar";
   const dir = isRtlLocale(locale) ? "rtl" : "ltr";
 
   return (
     <html
       lang={locale}
       dir={dir}
-      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} dark h-full`}
+      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable}${
+        isArabic ? ` ${ibmPlexSansArabic.variable}` : ""
+      } dark h-full`}
       suppressHydrationWarning
     >
-      <body className="min-h-full bg-background font-sans text-foreground antialiased">
+      <body
+        className={`min-h-full bg-background ${
+          isArabic ? ibmPlexSansArabic.className : "font-sans"
+        } text-foreground antialiased`}
+      >
         <NextIntlClientProvider messages={messages}>
           <AuthProvider>
             <TooltipProvider delay={150}>{children}</TooltipProvider>

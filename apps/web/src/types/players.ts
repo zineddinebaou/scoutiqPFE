@@ -95,3 +95,115 @@ export interface WorkspaceShortlistSummary {
   priority: "HIGH" | "MEDIUM" | "LOW";
   playerCount: number;
 }
+
+export interface PlayerSeasonRawStats {
+  appearances: number | null;
+  starts: number | null;
+  minutesPlayed: number | null;
+  goals: number | null;
+  assists: number | null;
+  expectedGoals: number | null;
+  expectedAssists: number | null;
+  progressivePasses: number | null;
+  progressiveCarries: number | null;
+  pressures: number | null;
+  interceptions: number | null;
+  tacklesWon: number | null;
+  aerialDuelsWon: number | null;
+  aerialDuelsTotal: number | null;
+}
+
+export interface PlayerSeasonStatDetail {
+  id: string;
+  season: {
+    id: string;
+    label: string;
+    isCurrent: boolean;
+  };
+  club: {
+    id: string;
+    name: string;
+    shortName: string | null;
+  };
+  competition: {
+    id: string;
+    name: string;
+    shortName: string | null;
+  };
+  rawStats: PlayerSeasonRawStats;
+  per90Metrics: PlayerPer90Metrics | null;
+  percentiles: Record<string, number | string> | null;
+  scoutIqRating: number | null;
+  sampleSizeSufficient: boolean;
+  dataTransparency: {
+    dataSource: string;
+    isSynthetic: boolean;
+    dataConfidence: number | null;
+    updatedAt: string | null;
+  };
+}
+
+export interface PlayerProfile extends PlayerListItem {
+  imageUrl: string | null;
+  seasonStats: PlayerSeasonStatDetail[];
+}
+
+export interface PlayerComparisonResponse {
+  players: PlayerProfile[];
+  comparisonContext: {
+    count: number;
+    minMinutesThreshold: number;
+    hasLowSamplePlayer: boolean;
+    positionsRepresented: string[];
+  };
+}
+
+export type ScoutingRecommendation =
+  | "WATCH"
+  | "SHORTLIST"
+  | "RECOMMEND"
+  | "REJECT";
+
+export interface PlayerScoutingReport {
+  id: string;
+  workspaceId: string;
+  playerId: string;
+  authorId: string;
+  assignmentId: string | null;
+  matchContext: string | null;
+  matchDate: string | null;
+  minutesObserved: number | null;
+  technicalRating: number | null;
+  tacticalRating: number | null;
+  physicalRating: number | null;
+  mentalRating: number | null;
+  overallRating: number;
+  strengths: string | null;
+  weaknesses: string | null;
+  summary: string | null;
+  overallAssessment: string | null;
+  recommendation: ScoutingRecommendation;
+  isApproved: boolean;
+  createdAt: string;
+  updatedAt: string;
+  author: {
+    id: string;
+    fullName: string;
+    email: string;
+  };
+}
+
+export interface CreateScoutingReportPayload {
+  playerId: string;
+  matchContext?: string;
+  minutesObserved?: number;
+  technicalRating?: number;
+  tacticalRating?: number;
+  physicalRating?: number;
+  mentalRating?: number;
+  overallRating?: number;
+  strengths?: string;
+  weaknesses?: string;
+  overallAssessment?: string;
+  recommendation: ScoutingRecommendation;
+}

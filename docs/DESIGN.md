@@ -129,7 +129,7 @@ colors:
 Dual-font architecture pairing **Geist** (structural titles, KPIs, monospaced numeric outputs) and **Inter** (dense tables, scouting narratives, UI controls).
 
 - **Tabular Numerals Rule:** Apply `font-feature-settings: "tnum" 1` (`tabular-nums` in Tailwind) to all analytical metrics, table rows, percentile badges, and contract/valuation figures to guarantee vertical alignment and prevent horizontal jitter.
-- **Multilingual / Arabic Rule:** When locale is `ar` (`dir="rtl"`), use an Arabic-capable companion font fallback alongside Geist/Inter while preserving `tnum` alignment and readability.
+- **Multilingual / Arabic Rule:** When locale is `ar` (`dir="rtl"`), use **`IBM Plex Sans Arabic`** (`400`, `500`, `600`, `700`, exposed via CSS variable `--font-arabic`) across all headings, UI controls, tables, and buttons, while `en` and `fr` (`dir="ltr"`) continue using **`Geist`** and **`Inter`**. Preserve `tnum` alignment and readability across all locales.
 
 | Token | Font Family | Size | Weight | Line Height | Letter Spacing | Usage |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

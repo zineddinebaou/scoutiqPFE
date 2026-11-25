@@ -125,6 +125,15 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  html[lang="ar"],
+  [dir="rtl"] {
+    --font-sans: var(--font-arabic), var(--font-inter), system-ui, -apple-system,
+      sans-serif;
+    --font-heading: var(--font-arabic), var(--font-geist-sans), system-ui,
+      -apple-system, sans-serif;
+    font-family: var(--font-arabic), system-ui, -apple-system, sans-serif;
+  }
 }
 
 @layer utilities {
@@ -136,5 +145,14 @@
     font-family: var(--font-heading);
     font-feature-settings: "tnum" 1;
     font-variant-numeric: tabular-nums;
+  }
+
+  html[lang="ar"] .font-sans,
+  [dir="rtl"] .font-sans,
+  html[lang="ar"] .font-heading,
+  [dir="rtl"] .font-heading,
+  html[lang="ar"] .tabular-metric,
+  [dir="rtl"] .tabular-metric {
+    font-family: var(--font-arabic), system-ui, -apple-system, sans-serif;
   }
 }
