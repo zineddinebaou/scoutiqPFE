@@ -637,5 +637,40 @@
       "SIGNED": "Signed",
       "REJECTED": "Rejected"
     }
+  },
+  "Assistant": {
+    "title": "AI Recruitment Assistant",
+    "subtitle": "Ask questions about ScoutIQ players, shortlists, scouting reports, and recruitment pipeline progression",
+    "groundingNotice": "Grounded strictly in ScoutIQ & club workspace data",
+    "modeLabel": "Engine",
+    "modes": {
+      "idle": "Ready",
+      "gemini-free": "Gemini Free",
+      "local-fallback": "Local Tool Engine"
+    },
+    "clearChat": "New Session",
+    "emptyTitle": "Start a grounded recruitment briefing",
+    "emptyDescription": "Every answer cites verified database records from the global player pool and your isolated club workspace.",
+    "starterPromptsTitle": "Suggested Recruitment Queries",
+    "starterPrompts": {
+      "u23Midfielders": "Find U23 CDM players with at least 900 minutes played",
+      "wingers": "Show top rated RW wingers in the database",
+      "shortlists": "Summarize our club shortlists and target players",
+      "pipeline": "What is the current status of our recruitment pipeline?"
+    },
+    "userLabel": "You",
+    "assistantLabel": "ScoutIQ Analyst",
+    "analyzing": "Analyzing club data...",
+    "referencedPlayersTitle": "Referenced Players ({count})",
+    "ageValue": "{age} yrs",
+    "ageUnknown": "Age N/A",
+    "clubFreeAgent": "Unattached",
+    "scoutIqLabel": "ScoutIQ",
+    "syntheticBadge": "SYNTHETIC",
+    "viewProfile": "Open Profile",
+    "inputPlaceholder": "Ask about players, positions, shortlists, scouting reports, or pipeline stages...",
+    "sendButton": "Send",
+    "inputHint": "Press Enter to send · Shift+Enter for new line",
+    "errorFallback": "Unable to reach the AI Recruitment Assistant. Please try again."
   }
 }

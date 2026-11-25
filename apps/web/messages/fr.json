@@ -637,5 +637,40 @@
       "SIGNED": "Signé",
       "REJECTED": "Écarté"
     }
+  },
+  "Assistant": {
+    "title": "Assistant IA de recrutement",
+    "subtitle": "Interrogez la base joueurs ScoutIQ, vos shortlists, rapports de scouting et l'état du pipeline",
+    "groundingNotice": "Strictement ancré sur les données ScoutIQ et l'espace privé du club",
+    "modeLabel": "Moteur",
+    "modes": {
+      "idle": "Prêt",
+      "gemini-free": "Gemini Gratuit",
+      "local-fallback": "Moteur d'outils local"
+    },
+    "clearChat": "Nouvelle session",
+    "emptyTitle": "Démarrez un briefing de recrutement vérifié",
+    "emptyDescription": "Chaque réponse cite exclusivement les enregistrements vérifiés de la base joueurs et de votre espace club.",
+    "starterPromptsTitle": "Requêtes de recrutement suggérées",
+    "starterPrompts": {
+      "u23Midfielders": "Trouver des milieux défensifs (CDM) U23 avec au moins 900 minutes",
+      "wingers": "Afficher les meilleurs ailiers droits (RW) de la base",
+      "shortlists": "Résumer les shortlists actuelles de notre club et leurs cibles",
+      "pipeline": "Quel est l'état actuel de notre pipeline de recrutement ?"
+    },
+    "userLabel": "Vous",
+    "assistantLabel": "Analyste ScoutIQ",
+    "analyzing": "Analyse des données du club...",
+    "referencedPlayersTitle": "Joueurs cités ({count})",
+    "ageValue": "{age} ans",
+    "ageUnknown": "Âge N/D",
+    "clubFreeAgent": "Sans club",
+    "scoutIqLabel": "ScoutIQ",
+    "syntheticBadge": "SYNTHÉTIQUE",
+    "viewProfile": "Ouvrir le profil",
+    "inputPlaceholder": "Interrogez les joueurs, postes, shortlists, rapports de scouting ou étapes du pipeline...",
+    "sendButton": "Envoyer",
+    "inputHint": "Appuyez sur Entrée pour envoyer · Maj+Entrée pour saut de ligne",
+    "errorFallback": "Impossible de joindre l'assistant IA de recrutement. Veuillez réessayer."
   }
 }
