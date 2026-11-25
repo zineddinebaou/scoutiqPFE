@@ -11,6 +11,7 @@ import { AppService } from './app.service.js';
 import { AssistantModule } from './modules/assistant/assistant.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { ImportsModule } from './modules/imports/imports.module.js';
 import { PlayersModule } from './modules/players/players.module.js';
 import { ScoutingModule } from './modules/scouting/scouting.module.js';
 import { UsersModule } from './modules/users/users.module.js';
@@ -35,6 +36,7 @@ AppModule = __decorate([
             PlayersModule,
             ScoutingModule,
             AssistantModule,
+            ImportsModule,
         ],
         controllers: [AppController],
         providers: [AppService],
