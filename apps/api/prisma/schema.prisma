@@ -1,0 +1,366 @@
+// ScoutIQ Hybrid Multi-Tenant Database Schema
+// Separates Global Football Entities from Workspace-Private Recruitment Data.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum WorkspaceRole {
+  CLUB_ADMIN
+  SPORTING_DIRECTOR
+  HEAD_SCOUT
+  SCOUT
+  ANALYST
+  VIEWER
+}
+
+enum PreferredFoot {
+  LEFT
+  RIGHT
+  BOTH
+}
+
+enum RecommendationType {
+  WATCH
+  SHORTLIST
+  RECOMMEND
+  REJECT
+}
+
+enum PipelineStage {
+  IDENTIFIED
+  INITIAL_REVIEW
+  SCOUTING
+  SHORTLISTED
+  CONTACT
+  NEGOTIATION
+  SIGNED
+  REJECTED
+}
+
+enum PriorityLevel {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum AssignmentStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+// ---------------------------------------------------------------------------
+// Workspace & Auth Layer
+// ---------------------------------------------------------------------------
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  passwordHash    String
+  fullName        String
+  preferredLocale String   @default("en")
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  memberships          WorkspaceMember[]
+  createdShortlists    Shortlist[]       @relation("ShortlistCreator")
+  scoutingReports      ScoutingReport[]  @relation("ReportAuthor")
+  assignedScouting     ScoutAssignment[] @relation("AssignedScout")
+  createdAssignments   ScoutAssignment[] @relation("AssignmentCreator")
+  assignedPipelineRows PipelineEntry[]   @relation("PipelineScout")
+}
+
+model Workspace {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  country     String?
+  isSynthetic Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members          WorkspaceMember[]
+  shortlists       Shortlist[]
+  shortlistPlayers ShortlistPlayer[]
+  scoutingReports  ScoutingReport[]
+  scoutAssignments ScoutAssignment[]
+  pipelineEntries  PipelineEntry[]
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        WorkspaceRole @default(SCOUT)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([workspaceId])
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Global Football Layer (Shared Read-Only Across Workspaces)
+// ---------------------------------------------------------------------------
+
+model Competition {
+  id          String   @id @default(cuid())
+  name        String
+  shortName   String?
+  country     String
+  tier        Int?
+  dataSource  String?
+  isSynthetic Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  clubs       Club[]
+  seasonStats PlayerSeasonStat[]
+
+  @@index([country])
+}
+
+model Season {
+  id        String   @id @default(cuid())
+  label     String   @unique
+  startYear Int
+  endYear   Int
+  isCurrent Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  playerStats PlayerSeasonStat[]
+}
+
+model Club {
+  id            String   @id @default(cuid())
+  name          String
+  shortName     String?
+  country       String
+  competitionId String?
+  dataSource    String?
+  isSynthetic   Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  competition Competition?       @relation(fields: [competitionId], references: [id], onDelete: SetNull)
+  players     Player[]
+  seasonStats PlayerSeasonStat[]
+
+  @@index([competitionId])
+  @@index([name])
+}
+
+model Player {
+  id                 String         @id @default(cuid())
+  fullName           String
+  dateOfBirth        DateTime?
+  nationality        String
+  primaryPosition    String
+  secondaryPositions String[]
+  heightCm           Int?
+  preferredFoot      PreferredFoot?
+  currentClubId      String?
+  marketValueEur     Int?
+  contractExpiresAt  DateTime?
+  imageUrl           String?
+  dataSource         String
+  sourceUrl          String?
+  isSynthetic        Boolean        @default(false)
+  dataConfidence     Float?
+  dataUpdatedAt      DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  currentClub      Club?              @relation(fields: [currentClubId], references: [id], onDelete: SetNull)
+  seasonStats      PlayerSeasonStat[]
+  shortlistEntries ShortlistPlayer[]
+  scoutingReports  ScoutingReport[]
+  scoutAssignments ScoutAssignment[]
+  pipelineEntries  PipelineEntry[]
+
+  @@index([fullName])
+  @@index([primaryPosition])
+  @@index([nationality])
+  @@index([currentClubId])
+}
+
+model PlayerSeasonStat {
+  id                   String   @id @default(cuid())
+  playerId             String
+  seasonId             String
+  clubId               String
+  competitionId        String
+  appearances          Int?
+  starts               Int?
+  minutesPlayed        Int?
+  goals                Int?
+  assists              Int?
+  expectedGoals        Float?
+  expectedAssists      Float?
+  progressivePasses    Int?
+  progressiveCarries   Int?
+  pressures            Int?
+  interceptions        Int?
+  tacklesWon           Int?
+  aerialDuelsWon       Int?
+  aerialDuelsTotal     Int?
+  per90Metrics         Json?
+  percentiles          Json?
+  scoutIqRating        Float?
+  sampleSizeSufficient Boolean  @default(false)
+  dataSource           String
+  dataConfidence       Float?
+  isSynthetic          Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  player      Player      @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  season      Season      @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  club        Club        @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  competition Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+
+  @@unique([playerId, seasonId, clubId, competitionId])
+  @@index([playerId])
+  @@index([seasonId])
+  @@index([competitionId])
+  @@index([clubId])
+}
+
+// ---------------------------------------------------------------------------
+// Tenant-Isolated Recruitment Layer (Strictly Scoped by workspaceId)
+// ---------------------------------------------------------------------------
+
+model Shortlist {
+  id          String        @id @default(cuid())
+  workspaceId String
+  name        String
+  description String?
+  priority    PriorityLevel @default(MEDIUM)
+  createdById String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  workspace Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy User              @relation("ShortlistCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  players   ShortlistPlayer[]
+
+  @@index([workspaceId])
+  @@index([workspaceId, priority])
+}
+
+model ShortlistPlayer {
+  id          String        @id @default(cuid())
+  workspaceId String
+  shortlistId String
+  playerId    String
+  priority    PriorityLevel @default(MEDIUM)
+  notes       String?
+  addedAt     DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  shortlist Shortlist @relation(fields: [shortlistId], references: [id], onDelete: Cascade)
+  player    Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([shortlistId, playerId])
+  @@index([workspaceId])
+  @@index([workspaceId, shortlistId])
+  @@index([playerId])
+}
+
+model ScoutAssignment {
+  id              String           @id @default(cuid())
+  workspaceId     String
+  playerId        String
+  assignedScoutId String
+  assignedById    String
+  priority        PriorityLevel    @default(MEDIUM)
+  status          AssignmentStatus @default(PENDING)
+  deadline        DateTime?
+  instructions    String?
+  notes           String?
+  completedAt     DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  workspace     Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  player        Player           @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  assignedScout User             @relation("AssignedScout", fields: [assignedScoutId], references: [id], onDelete: Restrict)
+  assignedBy    User             @relation("AssignmentCreator", fields: [assignedById], references: [id], onDelete: Restrict)
+  reports       ScoutingReport[]
+
+  @@index([workspaceId])
+  @@index([workspaceId, status])
+  @@index([workspaceId, assignedScoutId])
+  @@index([playerId])
+}
+
+model ScoutingReport {
+  id              String             @id @default(cuid())
+  workspaceId     String
+  playerId        String
+  authorId        String
+  assignmentId    String?
+  matchContext    String?
+  matchDate       DateTime?
+  minutesObserved Int?
+  technicalRating Float?
+  tacticalRating  Float?
+  physicalRating  Float?
+  mentalRating    Float?
+  overallRating   Float
+  strengths       String?
+  weaknesses      String?
+  summary         String?
+  recommendation  RecommendationType
+  isApproved      Boolean            @default(false)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  workspace  Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  player     Player           @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  author     User             @relation("ReportAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  assignment ScoutAssignment? @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId])
+  @@index([workspaceId, playerId])
+  @@index([workspaceId, authorId])
+}
+
+model PipelineEntry {
+  id              String        @id @default(cuid())
+  workspaceId     String
+  playerId        String
+  stage           PipelineStage @default(IDENTIFIED)
+  priority        PriorityLevel @default(MEDIUM)
+  assignedScoutId String?
+  notes           String?
+  stageUpdatedAt  DateTime      @default(now())
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  player        Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  assignedScout User?     @relation("PipelineScout", fields: [assignedScoutId], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, playerId])
+  @@index([workspaceId])
+  @@index([workspaceId, stage])
+  @@index([playerId])
+}
