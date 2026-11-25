@@ -1,4 +1,5 @@
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 import type { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
 import type { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import type { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
@@ -7,7 +8,8 @@ import type { QueryReportsDto } from './dto/query-reports.dto.js';
 import type { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js';
 export declare class ScoutingService {
     private readonly prisma;
-    constructor(prisma: PrismaService);
+    private readonly subscriptionEnforcement?;
+    constructor(prisma: PrismaService, subscriptionEnforcement?: SubscriptionEnforcementService | undefined);
     createShortlist(workspaceId: string, userId: string, dto: CreateShortlistDto): Promise<{
         _count: {
             players: number;

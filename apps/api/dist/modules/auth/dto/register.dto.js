@@ -7,6 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+import { PlanTier } from '@prisma/client';
 import { IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength, } from 'class-validator';
 export class RegisterDto {
     email;
@@ -14,6 +15,7 @@ export class RegisterDto {
     fullName;
     clubName;
     preferredLocale;
+    planCode;
 }
 __decorate([
     IsEmail(),
@@ -42,4 +44,14 @@ __decorate([
     IsIn(['en', 'fr', 'ar']),
     __metadata("design:type", String)
 ], RegisterDto.prototype, "preferredLocale", void 0);
+__decorate([
+    IsOptional(),
+    IsIn([
+        PlanTier.SCOUT,
+        PlanTier.AGENT,
+        PlanTier.CLUB_STARTER,
+        PlanTier.CLUB_PRO,
+    ]),
+    __metadata("design:type", String)
+], RegisterDto.prototype, "planCode", void 0);
 //# sourceMappingURL=register.dto.js.map

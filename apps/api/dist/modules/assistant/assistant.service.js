@@ -7,10 +7,14 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 var AssistantService_1;
 import { createPartFromFunctionResponse, FunctionCallingConfigMode, GoogleGenAI, } from '@google/genai';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 const GEMINI_MODEL = 'gemini-2.5-flash';
 const MAX_TOOL_ROUNDS = 4;
 const KNOWN_POSITIONS = [
@@ -124,11 +128,14 @@ function buildSystemInstruction(locale) {
 }
 let AssistantService = AssistantService_1 = class AssistantService {
     prisma;
+    subscriptionEnforcement;
     logger = new Logger(AssistantService_1.name);
-    constructor(prisma) {
+    constructor(prisma, subscriptionEnforcement) {
         this.prisma = prisma;
+        this.subscriptionEnforcement = subscriptionEnforcement;
     }
     async chat(workspaceId, dto) {
+        await this.subscriptionEnforcement?.assertAndRecordAiUsage(workspaceId);
         const locale = dto.locale ?? 'en';
         const message = dto.message.trim();
         const referencedPlayersMap = new Map();
@@ -714,7 +721,9 @@ let AssistantService = AssistantService_1 = class AssistantService {
 };
 AssistantService = AssistantService_1 = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [PrismaService])
+    __param(1, Optional()),
+    __metadata("design:paramtypes", [PrismaService,
+        SubscriptionEnforcementService])
 ], AssistantService);
 export { AssistantService };
 //# sourceMappingURL=assistant.service.js.map

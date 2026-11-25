@@ -1,3 +1,4 @@
+import { PlanTier } from '@prisma/client';
 import {
   IsEmail,
   IsIn,
@@ -29,4 +30,13 @@ export class RegisterDto {
   @IsOptional()
   @IsIn(['en', 'fr', 'ar'])
   preferredLocale?: 'en' | 'fr' | 'ar';
+
+  @IsOptional()
+  @IsIn([
+    PlanTier.SCOUT,
+    PlanTier.AGENT,
+    PlanTier.CLUB_STARTER,
+    PlanTier.CLUB_PRO,
+  ])
+  planCode?: PlanTier;
 }

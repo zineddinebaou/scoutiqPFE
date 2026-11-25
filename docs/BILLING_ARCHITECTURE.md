@@ -18,20 +18,20 @@ This document is the authoritative specification for ScoutIQ's commercial plans,
 
 ## 2. Plan Tiers (`PlanTier`)
 
-| Plan Code | Display Name | Target Segment | Annual Price (EUR) | Max Seats | Max Shortlists | Max Pipeline Entries | Annual Reports (`YYYY`) | Monthly AI Requests (`YYYY-MM`) | Annual Exports (`YYYY`) | Max Compare Players |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `SCOUT` | **Scout** | Independent Scouts & Talent Spotters | €99 / yr | `1` | `3` | `15` | `50` | `30` | `12` | `2` |
-| `AGENT` | **Agent** | Licensed Player Agents & Boutiques | €249 / yr | `3` | `10` | `50` | `150` | `100` | `40` | `4` |
-| `CLUB_STARTER` | **Club Starter** | Emerging-Market & Lower-Division Clubs | €499 / yr | `5` | `15` | `75` | `300` | `150` | `60` | `4` |
-| `CLUB_PRO` | **Club Professional** | Professional Clubs & Multi-Scout Departments | €999 / yr | `15` | `50` | `250` | `1,200` | `500` | `240` | `4` |
-| `CLUB_ENTERPRISE` | **Club Enterprise** | Multi-Club Groups, Federations & Custom Deployments | Custom (`null`) | Unlimited (`null`) | Unlimited (`null`) | Unlimited (`null`) | Unlimited (`null`) | Unlimited (`null`) | Unlimited (`null`) | `4` |
+| Plan Code | Display Name | Target Segment | Annual Price (EUR) | Max Members (`maxMembers`) | Max Shortlists (`maxShortlists`) | Max Shortlist Players (`maxShortlistPlayers`) | Max Pipeline Entries | Annual Reports (`maxReportsPerYear`, `YYYY`) | Monthly AI Requests (`maxAiRequestsPerMonth`, `YYYY-MM`) | Annual Exports (`maxExportsPerYear`, `YYYY`) | Max Compare Players |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `SCOUT` | **Scout** | Independent Scouts & Talent Spotters | €99 / yr | `1` | `3` | `30` | `15` | `50` | `30` | `12` | `2` |
+| `AGENT` | **Agent** | Licensed Player Agents & Boutiques | €249 / yr | `3` | `10` | `100` | `50` | `150` | `100` | `40` | `4` |
+| `CLUB_STARTER` | **Club Starter** | Emerging-Market & Lower-Division Clubs | €499 / yr | `5` | `15` | `150` | `75` | `300` | `150` | `60` | `4` |
+| `CLUB_PRO` | **Club Professional** | Professional Clubs & Multi-Scout Departments | €999 / yr | `15` | `50` | `500` | `250` | `1,200` | `500` | `240` | `4` |
+| `CLUB_ENTERPRISE` | **Club Enterprise** | Multi-Club Groups, Federations & Custom Deployments | Custom (`null`) | Unlimited (`null`) | Unlimited (`null`) | Unlimited (`null`) | Unlimited (`null`) | Unlimited (`null`) | Unlimited (`null`) | Unlimited (`null`) | `4` |
 
 ### Feature Flags (`SubscriptionPlan.features` JSON)
 
 - `csvImport` (`boolean`): `false` on `SCOUT`; `true` on `AGENT`, `CLUB_STARTER`, `CLUB_PRO`, `CLUB_ENTERPRISE`.
-- `aiAssistant` (`boolean`): `true` on all tiers (governed by `maxMonthlyAiRequests`).
+- `aiAssistant` (`boolean`): `true` on all tiers (governed by `maxAiRequestsPerMonth`).
 - `pipelineKanban` (`boolean`): `true` on all tiers (governed by `maxPipelineEntries`).
-- `scoutingReports` (`boolean`): `true` on all tiers (governed by `maxAnnualReports`).
+- `scoutingReports` (`boolean`): `true` on all tiers (governed by `maxReportsPerYear`).
 - `prioritySupport` (`boolean`): `true` on `CLUB_PRO` and `CLUB_ENTERPRISE`.
 - `customIntegrations` (`boolean`): `true` on `CLUB_ENTERPRISE`.
 

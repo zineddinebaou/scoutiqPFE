@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 import { randomBytes } from 'node:crypto';
 import { ConflictException, Injectable, UnauthorizedException, } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { WorkspaceRole } from '@prisma/client';
+import { PlanTier, SubscriptionStatus, WorkspaceRole } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/prisma.service.js';
 const BCRYPT_SALT_ROUNDS = 12;
@@ -81,6 +81,28 @@ let AuthService = class AuthService {
                     role: true,
                 },
             });
+            const targetPlanCode = dto.planCode ?? PlanTier.CLUB_STARTER;
+            const plan = await tx.subscriptionPlan.findUnique({
+                where: { code: targetPlanCode },
+                select: { id: true },
+            });
+            if (plan) {
+                const now = new Date();
+                const oneYearLater = new Date(now);
+                oneYearLater.setUTCFullYear(oneYearLater.getUTCFullYear() + 1);
+                await tx.subscription.create({
+                    data: {
+                        workspaceId: workspace.id,
+                        planId: plan.id,
+                        status: SubscriptionStatus.ACTIVE,
+                        startDate: now,
+                        renewalDate: oneYearLater,
+                        expiresAt: oneYearLater,
+                        paymentStatus: 'PAID',
+                        externalRef: `REG-${workspace.id}`,
+                    },
+                });
+            }
             return {
                 user,
                 workspaces: [

@@ -6,9 +6,10 @@ import {
   GoogleGenAI,
   type Part,
 } from '@google/genai';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { PipelineStage, type Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 import type {
   AssistantChatResponse,
   AssistantLocale,
@@ -154,12 +155,18 @@ function buildSystemInstruction(locale: AssistantLocale): string {
 export class AssistantService {
   private readonly logger = new Logger(AssistantService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional()
+    private readonly subscriptionEnforcement?: SubscriptionEnforcementService,
+  ) {}
 
   async chat(
     workspaceId: string,
     dto: ChatAssistantDto,
   ): Promise<AssistantChatResponse> {
+    await this.subscriptionEnforcement?.assertAndRecordAiUsage(workspaceId);
+
     const locale: AssistantLocale = dto.locale ?? 'en';
     const message = dto.message.trim();
     const referencedPlayersMap = new Map<string, ReferencedPlayerSummary>();

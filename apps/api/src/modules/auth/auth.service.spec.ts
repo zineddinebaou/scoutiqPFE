@@ -51,6 +51,8 @@ describe('AuthService', () => {
     const txMemberCreate = vi.fn().mockResolvedValue({
       role: WorkspaceRole.CLUB_ADMIN,
     });
+    const txPlanFindUnique = vi.fn().mockResolvedValue({ id: 'plan-starter' });
+    const txSubscriptionCreate = vi.fn().mockResolvedValue({ id: 'sub-1' });
 
     transactionMock.mockImplementation(
       async (cb: (tx: unknown) => Promise<unknown>) =>
@@ -58,6 +60,8 @@ describe('AuthService', () => {
           user: { create: txUserCreate },
           workspace: { create: txWorkspaceCreate },
           workspaceMember: { create: txMemberCreate },
+          subscriptionPlan: { findUnique: txPlanFindUnique },
+          subscription: { create: txSubscriptionCreate },
         }),
     );
 

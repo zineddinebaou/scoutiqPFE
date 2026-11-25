@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   AssignmentStatus,
@@ -10,6 +11,7 @@ import {
   PriorityLevel,
 } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 import type { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
 import type { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import type { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
@@ -53,7 +55,11 @@ const PLAYER_SUMMARY_SELECT = {
 
 @Injectable()
 export class ScoutingService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional()
+    private readonly subscriptionEnforcement?: SubscriptionEnforcementService,
+  ) {}
 
   // -------------------------------------------------------------------------
   // Shortlists
@@ -64,6 +70,8 @@ export class ScoutingService {
     userId: string,
     dto: CreateShortlistDto,
   ) {
+    await this.subscriptionEnforcement?.assertShortlistCapacity(workspaceId);
+
     return this.prisma.shortlist.create({
       data: {
         workspaceId,
@@ -135,6 +143,10 @@ export class ScoutingService {
         'Player is already on this shortlist.',
       );
     }
+
+    await this.subscriptionEnforcement?.assertShortlistPlayerCapacity(
+      workspaceId,
+    );
 
     return this.prisma.shortlistPlayer.create({
       data: {
@@ -230,6 +242,8 @@ export class ScoutingService {
         'Either overallRating or at least one evaluation rating (technical, tactical, physical, mental) is required.',
       );
     }
+
+    await this.subscriptionEnforcement?.assertAndRecordReportUsage(workspaceId);
 
     const report = await this.prisma.scoutingReport.create({
       data: {

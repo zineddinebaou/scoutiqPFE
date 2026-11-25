@@ -7,9 +7,13 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { BadRequestException, ConflictException, Injectable, NotFoundException, } from '@nestjs/common';
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional, } from '@nestjs/common';
 import { AssignmentStatus, PipelineStage, } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 const PRIORITY_RANK = {
     HIGH: 0,
     MEDIUM: 1,
@@ -44,10 +48,13 @@ const PLAYER_SUMMARY_SELECT = {
 };
 let ScoutingService = class ScoutingService {
     prisma;
-    constructor(prisma) {
+    subscriptionEnforcement;
+    constructor(prisma, subscriptionEnforcement) {
         this.prisma = prisma;
+        this.subscriptionEnforcement = subscriptionEnforcement;
     }
     async createShortlist(workspaceId, userId, dto) {
+        await this.subscriptionEnforcement?.assertShortlistCapacity(workspaceId);
         return this.prisma.shortlist.create({
             data: {
                 workspaceId,
@@ -108,6 +115,7 @@ let ScoutingService = class ScoutingService {
         if (existing) {
             throw new ConflictException('Player is already on this shortlist.');
         }
+        await this.subscriptionEnforcement?.assertShortlistPlayerCapacity(workspaceId);
         return this.prisma.shortlistPlayer.create({
             data: {
                 workspaceId,
@@ -172,6 +180,7 @@ let ScoutingService = class ScoutingService {
         if (overallRating === undefined) {
             throw new BadRequestException('Either overallRating or at least one evaluation rating (technical, tactical, physical, mental) is required.');
         }
+        await this.subscriptionEnforcement?.assertAndRecordReportUsage(workspaceId);
         const report = await this.prisma.scoutingReport.create({
             data: {
                 workspaceId,
@@ -382,7 +391,9 @@ let ScoutingService = class ScoutingService {
 };
 ScoutingService = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [PrismaService])
+    __param(1, Optional()),
+    __metadata("design:paramtypes", [PrismaService,
+        SubscriptionEnforcementService])
 ], ScoutingService);
 export { ScoutingService };
 //# sourceMappingURL=scouting.service.js.map
