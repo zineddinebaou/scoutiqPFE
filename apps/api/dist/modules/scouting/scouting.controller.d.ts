@@ -18,8 +18,8 @@ export declare class ScoutingController {
         createdAt: Date;
         updatedAt: Date;
         name: string;
-        priority: import("@prisma/client").$Enums.PriorityLevel;
         description: string | null;
+        priority: import("@prisma/client").$Enums.PriorityLevel;
         createdById: string;
     }>;
     listShortlists(workspaceId: string): Promise<{
@@ -30,6 +30,9 @@ export declare class ScoutingController {
                 isSynthetic: boolean;
                 fullName: string;
                 nationality: string;
+                dateOfBirth: Date | null;
+                primaryPosition: string;
+                dataSource: string;
                 currentClub: {
                     id: string;
                     name: string;
@@ -37,14 +40,11 @@ export declare class ScoutingController {
                 } | null;
                 seasonStats: {
                     minutesPlayed: number | null;
-                    scoutIqRating: number | null;
                     per90Metrics: import("@prisma/client/runtime/client").JsonValue;
                     percentiles: import("@prisma/client/runtime/client").JsonValue;
+                    scoutIqRating: number | null;
                     sampleSizeSufficient: boolean;
                 }[];
-                dateOfBirth: Date | null;
-                primaryPosition: string;
-                dataSource: string;
             };
         } & {
             id: string;
@@ -53,8 +53,8 @@ export declare class ScoutingController {
             playerId: string;
             priority: import("@prisma/client").$Enums.PriorityLevel;
             notes: string | null;
-            addedAt: Date;
             shortlistId: string;
+            addedAt: Date;
         })[];
         createdBy: {
             id: string;
@@ -66,8 +66,8 @@ export declare class ScoutingController {
         createdAt: Date;
         updatedAt: Date;
         name: string;
-        priority: import("@prisma/client").$Enums.PriorityLevel;
         description: string | null;
+        priority: import("@prisma/client").$Enums.PriorityLevel;
         createdById: string;
     }[]>;
     addPlayerToShortlist(workspaceId: string, shortlistId: string, dto: AddShortlistPlayerDto): Promise<{
@@ -76,6 +76,9 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
+            dateOfBirth: Date | null;
+            primaryPosition: string;
+            dataSource: string;
             currentClub: {
                 id: string;
                 name: string;
@@ -83,14 +86,11 @@ export declare class ScoutingController {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                scoutIqRating: number | null;
                 per90Metrics: import("@prisma/client/runtime/client").JsonValue;
                 percentiles: import("@prisma/client/runtime/client").JsonValue;
+                scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
-            dateOfBirth: Date | null;
-            primaryPosition: string;
-            dataSource: string;
         };
     } & {
         id: string;
@@ -99,8 +99,8 @@ export declare class ScoutingController {
         playerId: string;
         priority: import("@prisma/client").$Enums.PriorityLevel;
         notes: string | null;
-        addedAt: Date;
         shortlistId: string;
+        addedAt: Date;
     }>;
     removePlayerFromShortlist(workspaceId: string, shortlistId: string, playerId: string): Promise<{
         deleted: boolean;
@@ -114,6 +114,9 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
+            dateOfBirth: Date | null;
+            primaryPosition: string;
+            dataSource: string;
             currentClub: {
                 id: string;
                 name: string;
@@ -121,14 +124,11 @@ export declare class ScoutingController {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                scoutIqRating: number | null;
                 per90Metrics: import("@prisma/client/runtime/client").JsonValue;
                 percentiles: import("@prisma/client/runtime/client").JsonValue;
+                scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
-            dateOfBirth: Date | null;
-            primaryPosition: string;
-            dataSource: string;
         };
         author: {
             id: string;
@@ -140,6 +140,7 @@ export declare class ScoutingController {
         createdAt: Date;
         updatedAt: Date;
         playerId: string;
+        authorId: string;
         assignmentId: string | null;
         matchContext: string | null;
         matchDate: Date | null;
@@ -151,10 +152,9 @@ export declare class ScoutingController {
         overallRating: number;
         strengths: string | null;
         weaknesses: string | null;
-        recommendation: import("@prisma/client").$Enums.RecommendationType;
         summary: string | null;
+        recommendation: import("@prisma/client").$Enums.RecommendationType;
         isApproved: boolean;
-        authorId: string;
     }>;
     listReports(workspaceId: string, query: QueryReportsDto): Promise<{
         overallAssessment: string | null;
@@ -163,6 +163,9 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
+            dateOfBirth: Date | null;
+            primaryPosition: string;
+            dataSource: string;
             currentClub: {
                 id: string;
                 name: string;
@@ -170,14 +173,11 @@ export declare class ScoutingController {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                scoutIqRating: number | null;
                 per90Metrics: import("@prisma/client/runtime/client").JsonValue;
                 percentiles: import("@prisma/client/runtime/client").JsonValue;
+                scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
-            dateOfBirth: Date | null;
-            primaryPosition: string;
-            dataSource: string;
         };
         author: {
             id: string;
@@ -189,6 +189,7 @@ export declare class ScoutingController {
         createdAt: Date;
         updatedAt: Date;
         playerId: string;
+        authorId: string;
         assignmentId: string | null;
         matchContext: string | null;
         matchDate: Date | null;
@@ -200,10 +201,9 @@ export declare class ScoutingController {
         overallRating: number;
         strengths: string | null;
         weaknesses: string | null;
-        recommendation: import("@prisma/client").$Enums.RecommendationType;
         summary: string | null;
+        recommendation: import("@prisma/client").$Enums.RecommendationType;
         isApproved: boolean;
-        authorId: string;
     }[]>;
     createPipelineEntry(workspaceId: string, dto: CreatePipelineEntryDto): Promise<{
         player: {
@@ -211,6 +211,9 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
+            dateOfBirth: Date | null;
+            primaryPosition: string;
+            dataSource: string;
             currentClub: {
                 id: string;
                 name: string;
@@ -218,14 +221,11 @@ export declare class ScoutingController {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                scoutIqRating: number | null;
                 per90Metrics: import("@prisma/client/runtime/client").JsonValue;
                 percentiles: import("@prisma/client/runtime/client").JsonValue;
+                scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
-            dateOfBirth: Date | null;
-            primaryPosition: string;
-            dataSource: string;
         };
         assignedScout: {
             id: string;
@@ -239,9 +239,9 @@ export declare class ScoutingController {
         updatedAt: Date;
         playerId: string;
         priority: import("@prisma/client").$Enums.PriorityLevel;
-        notes: string | null;
         stage: import("@prisma/client").$Enums.PipelineStage;
         assignedScoutId: string | null;
+        notes: string | null;
         stageUpdatedAt: Date;
     }>;
     listPipeline(workspaceId: string): Promise<({
@@ -250,6 +250,9 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
+            dateOfBirth: Date | null;
+            primaryPosition: string;
+            dataSource: string;
             currentClub: {
                 id: string;
                 name: string;
@@ -257,14 +260,11 @@ export declare class ScoutingController {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                scoutIqRating: number | null;
                 per90Metrics: import("@prisma/client/runtime/client").JsonValue;
                 percentiles: import("@prisma/client/runtime/client").JsonValue;
+                scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
-            dateOfBirth: Date | null;
-            primaryPosition: string;
-            dataSource: string;
         };
         assignedScout: {
             id: string;
@@ -278,9 +278,9 @@ export declare class ScoutingController {
         updatedAt: Date;
         playerId: string;
         priority: import("@prisma/client").$Enums.PriorityLevel;
-        notes: string | null;
         stage: import("@prisma/client").$Enums.PipelineStage;
         assignedScoutId: string | null;
+        notes: string | null;
         stageUpdatedAt: Date;
     })[]>;
     updatePipelineStage(workspaceId: string, entryId: string, dto: UpdatePipelineStageDto): Promise<({
@@ -289,6 +289,9 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
+            dateOfBirth: Date | null;
+            primaryPosition: string;
+            dataSource: string;
             currentClub: {
                 id: string;
                 name: string;
@@ -296,14 +299,11 @@ export declare class ScoutingController {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                scoutIqRating: number | null;
                 per90Metrics: import("@prisma/client/runtime/client").JsonValue;
                 percentiles: import("@prisma/client/runtime/client").JsonValue;
+                scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
-            dateOfBirth: Date | null;
-            primaryPosition: string;
-            dataSource: string;
         };
         assignedScout: {
             id: string;
@@ -317,9 +317,9 @@ export declare class ScoutingController {
         updatedAt: Date;
         playerId: string;
         priority: import("@prisma/client").$Enums.PriorityLevel;
-        notes: string | null;
         stage: import("@prisma/client").$Enums.PipelineStage;
         assignedScoutId: string | null;
+        notes: string | null;
         stageUpdatedAt: Date;
     }) | null>;
     getDashboard(workspaceId: string): Promise<{
@@ -347,6 +347,9 @@ export declare class ScoutingController {
                 isSynthetic: boolean;
                 fullName: string;
                 nationality: string;
+                dateOfBirth: Date | null;
+                primaryPosition: string;
+                dataSource: string;
                 currentClub: {
                     id: string;
                     name: string;
@@ -354,14 +357,11 @@ export declare class ScoutingController {
                 } | null;
                 seasonStats: {
                     minutesPlayed: number | null;
-                    scoutIqRating: number | null;
                     per90Metrics: import("@prisma/client/runtime/client").JsonValue;
                     percentiles: import("@prisma/client/runtime/client").JsonValue;
+                    scoutIqRating: number | null;
                     sampleSizeSufficient: boolean;
                 }[];
-                dateOfBirth: Date | null;
-                primaryPosition: string;
-                dataSource: string;
             };
         }[];
         recentReports: {
@@ -371,6 +371,9 @@ export declare class ScoutingController {
                 isSynthetic: boolean;
                 fullName: string;
                 nationality: string;
+                dateOfBirth: Date | null;
+                primaryPosition: string;
+                dataSource: string;
                 currentClub: {
                     id: string;
                     name: string;
@@ -378,14 +381,11 @@ export declare class ScoutingController {
                 } | null;
                 seasonStats: {
                     minutesPlayed: number | null;
-                    scoutIqRating: number | null;
                     per90Metrics: import("@prisma/client/runtime/client").JsonValue;
                     percentiles: import("@prisma/client/runtime/client").JsonValue;
+                    scoutIqRating: number | null;
                     sampleSizeSufficient: boolean;
                 }[];
-                dateOfBirth: Date | null;
-                primaryPosition: string;
-                dataSource: string;
             };
             author: {
                 id: string;
@@ -396,6 +396,7 @@ export declare class ScoutingController {
             createdAt: Date;
             updatedAt: Date;
             playerId: string;
+            authorId: string;
             assignmentId: string | null;
             matchContext: string | null;
             matchDate: Date | null;
@@ -407,10 +408,9 @@ export declare class ScoutingController {
             overallRating: number;
             strengths: string | null;
             weaknesses: string | null;
-            recommendation: import("@prisma/client").$Enums.RecommendationType;
             summary: string | null;
+            recommendation: import("@prisma/client").$Enums.RecommendationType;
             isApproved: boolean;
-            authorId: string;
         }[];
     }>;
 }

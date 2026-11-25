@@ -366,4 +366,30 @@ describe('Multi-Tenant Workspace Isolation (e2e)', () => {
       ),
     ).toBe(true);
   });
+
+  it('isolates AI Assistant workspace queries between Club A and Club B', async () => {
+    // Spoofing Club A x-workspace-id as Club B is rejected with 403 Forbidden
+    await request(app.getHttpServer())
+      .post('/api/v1/assistant/chat')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({ message: 'Show our shortlists', locale: 'en' })
+      .expect(403);
+
+    // Querying as Club B using Club B workspace returns zero Club A shortlist/report data
+    const clubBChatRes = await request(app.getHttpServer())
+      .post('/api/v1/assistant/chat')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .send({ message: 'Show our shortlists', locale: 'en' })
+      .expect(201);
+
+    const clubBChat = clubBChatRes.body as {
+      reply: string;
+      referencedPlayers: unknown[];
+      mode: string;
+    };
+    expect(clubBChat.reply).not.toContain(`Club A Priority Targets ${uniqueSuffix}`);
+    expect(clubBChat.referencedPlayers).toHaveLength(0);
+  });
 });

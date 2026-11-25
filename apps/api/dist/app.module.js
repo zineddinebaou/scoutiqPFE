@@ -8,6 +8,7 @@ import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AssistantModule } from './modules/assistant/assistant.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { PlayersModule } from './modules/players/players.module.js';
@@ -33,6 +34,7 @@ AppModule = __decorate([
             WorkspacesModule,
             PlayersModule,
             ScoutingModule,
+            AssistantModule,
         ],
         controllers: [AppController],
         providers: [AppService],
