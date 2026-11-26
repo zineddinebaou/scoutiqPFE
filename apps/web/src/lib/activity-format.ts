@@ -2,6 +2,7 @@ import {
   CheckCircle2,
   ClipboardList,
   CreditCard,
+  FileDown,
   FileText,
   GitBranch,
   UserPlus,
@@ -15,6 +16,7 @@ const KNOWN_ACTIONS = new Set<string>([
   "PIPELINE_MOVED",
   "MEMBER_ADDED",
   "SUBSCRIPTION_UPDATED",
+  "DATA_EXPORTED",
 ]);
 
 export function resolveActivityActionKey(
@@ -61,6 +63,11 @@ export function getActivityBadgeStyle(actionType: WorkspaceActivityAction): {
         icon: CreditCard,
         colorClass:
           "border-signal-emerald/35 bg-signal-emerald/12 text-signal-emerald",
+      };
+    case "DATA_EXPORTED":
+      return {
+        icon: FileDown,
+        colorClass: "border-signal-cyan/35 bg-signal-cyan/12 text-signal-cyan",
       };
     default:
       return {

@@ -151,6 +151,7 @@ export function BillingDashboardView() {
     ? [
         { key: "aiRequests", bucket: billing.usage.aiRequests },
         { key: "scoutingReports", bucket: billing.usage.scoutingReports },
+        { key: "dataExports", bucket: billing.usage.dataExports },
         { key: "shortlists", bucket: billing.usage.shortlists },
         { key: "shortlistPlayers", bucket: billing.usage.shortlistPlayers },
         { key: "members", bucket: billing.usage.members },
@@ -349,7 +350,9 @@ export function BillingDashboardView() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-foreground">
-                          {t(`metrics.${key}`)}
+                          {key === "dataExports"
+                            ? t("annualExports")
+                            : t(`metrics.${key}`)}
                         </span>
                         <span
                           className={cn(

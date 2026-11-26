@@ -13,6 +13,7 @@ interface SubscriptionLimitBannerProps {
 const KNOWN_METRICS = new Set([
   "AI_REQUEST",
   "SCOUTING_REPORT",
+  "DATA_EXPORT",
   "SHORTLISTS",
   "SHORTLIST_PLAYERS",
   "WORKSPACE_MEMBERS",

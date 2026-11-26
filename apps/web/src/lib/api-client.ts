@@ -49,10 +49,10 @@ export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
   workspaceId?: string | null;
 }
 
-async function request<T>(
+async function executeFetch(
   path: string,
   options: ApiRequestOptions = {}
-): Promise<T> {
+): Promise<Response> {
   const {
     body,
     headers: customHeaders,
@@ -88,10 +88,6 @@ async function request<T>(
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-  const contentType = response.headers.get("content-type") ?? "";
-  const isJson = contentType.includes("application/json");
-  const payload = isJson ? await response.json().catch(() => null) : null;
-
   if (response.status === 401 && !skipAuthRedirect) {
     clearAuthStorage();
     unauthorizedListeners.forEach((listener) => listener());
@@ -104,23 +100,62 @@ async function request<T>(
     }
   }
 
+  return response;
+}
+
+async function throwResponseError(response: Response): Promise<never> {
+  const contentType = response.headers.get("content-type") ?? "";
+  const isJson = contentType.includes("application/json");
+  const payload = isJson ? await response.json().catch(() => null) : null;
+
+  const rawMessage =
+    payload && typeof payload === "object" && "message" in payload
+      ? (payload as { message?: string | string[] }).message
+      : undefined;
+  const message = Array.isArray(rawMessage)
+    ? rawMessage.join(", ")
+    : rawMessage || response.statusText || "Request failed";
+  throw new ApiError(response.status, message, payload);
+}
+
+async function request<T>(
+  path: string,
+  options: ApiRequestOptions = {}
+): Promise<T> {
+  const response = await executeFetch(path, options);
+
   if (!response.ok) {
-    const rawMessage =
-      payload && typeof payload === "object" && "message" in payload
-        ? (payload as { message?: string | string[] }).message
-        : undefined;
-    const message = Array.isArray(rawMessage)
-      ? rawMessage.join(", ")
-      : rawMessage || response.statusText || "Request failed";
-    throw new ApiError(response.status, message, payload);
+    await throwResponseError(response);
   }
 
+  const contentType = response.headers.get("content-type") ?? "";
+  const isJson = contentType.includes("application/json");
+  const payload = isJson ? await response.json().catch(() => null) : null;
   return payload as T;
+}
+
+async function requestBlob(
+  path: string,
+  options: ApiRequestOptions = {}
+): Promise<{ blob: Blob; contentDisposition: string | null }> {
+  const response = await executeFetch(path, { ...options, method: "GET" });
+
+  if (!response.ok) {
+    await throwResponseError(response);
+  }
+
+  const blob = await response.blob();
+  return {
+    blob,
+    contentDisposition: response.headers.get("content-disposition"),
+  };
 }
 
 export const apiClient = {
   get: <T>(path: string, options?: ApiRequestOptions) =>
     request<T>(path, { ...options, method: "GET" }),
+  getBlob: (path: string, options?: ApiRequestOptions) =>
+    requestBlob(path, options),
   post: <T>(path: string, body?: unknown, options?: ApiRequestOptions) =>
     request<T>(path, { ...options, method: "POST", body }),
   patch: <T>(path: string, body?: unknown, options?: ApiRequestOptions) =>

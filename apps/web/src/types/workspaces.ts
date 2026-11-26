@@ -34,6 +34,7 @@ export type WorkspaceActivityAction =
   | "PIPELINE_MOVED"
   | "MEMBER_ADDED"
   | "SUBSCRIPTION_UPDATED"
+  | "DATA_EXPORTED"
   | string;
 
 export interface WorkspaceActivityItem {

@@ -336,6 +336,11 @@
     "addToPipeline": "Ajouter au pipeline",
     "addedToPipeline": "Dans le pipeline",
     "comparePlayer": "Comparer",
+    "exportPdfDossier": "Exporter le dossier PDF",
+    "exportPdfDownloading": "Génération du PDF...",
+    "exportPdfSuccess": "Dossier de recrutement pour {name} téléchargé.",
+    "exportPdfError": "Impossible d'exporter le dossier de recrutement PDF.",
+    "exportPdfLimitReached": "Quota annuel d'exportation atteint ({currentUsage}/{limit}). Mettez à niveau votre forfait pour exporter davantage de dossiers.",
     "shortlistDialogTitle": "Ajouter {name} à une shortlist",
     "shortlistDialogDescription": "Sélectionnez une shortlist du club, le niveau de priorité et une note optionnelle.",
     "selectShortlistLabel": "Shortlist cible",
@@ -963,10 +968,12 @@
     "metrics": {
       "aiRequests": "Requêtes IA mensuelles",
       "scoutingReports": "Rapports annuels",
+      "dataExports": "Exports PDF & données annuels",
       "shortlists": "Shortlists actives",
       "shortlistPlayers": "Joueurs en shortlist",
       "members": "Membres de l'espace"
     },
+    "annualExports": "Exports PDF & données annuels",
     "upgradeSectionTitle": "Changer ou mettre à niveau le forfait annuel",
     "upgradeSectionSubtitle": "Activez un forfait supérieur pour ajuster immédiatement les quotas de votre club",
     "adminOnlyNotice": "Seuls les Administrateurs du club peuvent modifier l'abonnement. Votre rôle ({role}) dispose d'un accès en lecture seule.",
@@ -984,6 +991,7 @@
       "metricLabels": {
         "AI_REQUEST": "Requêtes IA mensuelles",
         "SCOUTING_REPORT": "Rapports annuels",
+        "DATA_EXPORT": "Exports PDF & données annuels",
         "SHORTLISTS": "Shortlists actives",
         "SHORTLIST_PLAYERS": "Joueurs en shortlist",
         "WORKSPACE_MEMBERS": "Membres de l'espace"
@@ -1194,6 +1202,7 @@
       "PIPELINE_MOVED": "Étape pipeline modifiée",
       "MEMBER_ADDED": "Membre ajouté",
       "SUBSCRIPTION_UPDATED": "Abonnement mis à jour",
+      "DATA_EXPORTED": "Dossier PDF exporté",
       "DEFAULT": "Événement espace"
     }
   }

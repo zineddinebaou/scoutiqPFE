@@ -336,6 +336,11 @@
     "addToPipeline": "إضافة إلى مسار التعاقد",
     "addedToPipeline": "في مسار التعاقد",
     "comparePlayer": "مقارنة",
+    "exportPdfDossier": "تصدير ملف اللاعب PDF",
+    "exportPdfDownloading": "جارٍ إنشاء ملف PDF...",
+    "exportPdfSuccess": "تم تحميل الملف الاستكشافي للاعب {name}.",
+    "exportPdfError": "تعذر تصدير ملف التقرير الاستكشافي PDF.",
+    "exportPdfLimitReached": "تم بلوغ الحد السنوي للتصدير ({currentUsage}/{limit}). قم بترقية باقتك لتصدير المزيد من الملفات.",
     "shortlistDialogTitle": "إضافة {name} إلى قائمة مختصرة",
     "shortlistDialogDescription": "اختر القائمة المختصرة للنادي ومستوى الأولوية وملاحظة اختيارية.",
     "selectShortlistLabel": "القائمة المختصرة",
@@ -963,10 +968,12 @@
     "metrics": {
       "aiRequests": "طلبات الذكاء الاصطناعي الشهرية",
       "scoutingReports": "تقارير الكشافين السنوية",
+      "dataExports": "تصديرات PDF والبيانات السنوية",
       "shortlists": "القوائم المختصرة النشطة",
       "shortlistPlayers": "اللاعبون المحفوظون في القوائم",
       "members": "أعضاء مساحة العمل"
     },
+    "annualExports": "تصديرات PDF والبيانات السنوية",
     "upgradeSectionTitle": "تبديل أو ترقية الباقة السنوية",
     "upgradeSectionSubtitle": "فعّل باقة سنوية أخرى لتحديث حصص ناديك فوراً",
     "adminOnlyNotice": "يقتصر تعديل الاشتراك على مدير النادي (Club Admin). دورك الحالي ({role}) للعرض فقط.",
@@ -984,6 +991,7 @@
       "metricLabels": {
         "AI_REQUEST": "طلبات الذكاء الاصطناعي الشهرية",
         "SCOUTING_REPORT": "تقارير الكشافين السنوية",
+        "DATA_EXPORT": "تصديرات PDF والبيانات السنوية",
         "SHORTLISTS": "القوائم المختصرة النشطة",
         "SHORTLIST_PLAYERS": "اللاعبون المحفوظون في القوائم",
         "WORKSPACE_MEMBERS": "أعضاء مساحة العمل"
@@ -1194,6 +1202,7 @@
       "PIPELINE_MOVED": "تحديث مرحلة التعاقد",
       "MEMBER_ADDED": "إضافة عضو للفريق",
       "SUBSCRIPTION_UPDATED": "تحديث باقة الاشتراك",
+      "DATA_EXPORTED": "تصدير ملف PDF للاعب",
       "DEFAULT": "نشاط في مساحة العمل"
     }
   }

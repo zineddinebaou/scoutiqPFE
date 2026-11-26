@@ -7,8 +7,10 @@ import {
   ArrowLeft,
   BookmarkPlus,
   CheckCircle2,
+  FileDown,
   GitCompareArrows,
   GitPullRequest,
+  Loader2,
   ShieldCheck,
   Sparkles,
   X,
@@ -35,6 +37,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useAuth } from "@/context/AuthContext";
 import { Link } from "@/i18n/navigation";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { extractSubscriptionLimitError } from "@/lib/billing-errors";
@@ -81,10 +84,12 @@ export function PlayerProfileHeader({
   const t = useTranslations("PlayerProfile");
   const tPlayers = useTranslations("Players");
   const tComparison = useTranslations("Comparison");
+  const { activeWorkspaceId } = useAuth();
 
   const [addedToPipeline, setAddedToPipeline] = React.useState(false);
   const inPipeline = initialInPipeline || addedToPipeline;
   const [pipelineBusy, setPipelineBusy] = React.useState(false);
+  const [exportingPdf, setExportingPdf] = React.useState(false);
 
   const [shortlistDialogOpen, setShortlistDialogOpen] = React.useState(false);
   const [selectedShortlistId, setSelectedShortlistId] = React.useState("");
@@ -221,6 +226,49 @@ export function PlayerProfileHeader({
       }
     } finally {
       setShortlistBusy(false);
+    }
+  };
+
+  const handleExportPdf = async () => {
+    if (exportingPdf) return;
+    setExportingPdf(true);
+    setFeedback(null);
+    setLimitError(null);
+
+    try {
+      const { blob } = await apiClient.getBlob(
+        `/players/${encodeURIComponent(player.id)}/export/pdf`,
+        { workspaceId: activeWorkspaceId }
+      );
+      const safePlayerName = player.fullName
+        .trim()
+        .replace(/[\\/:*?"<>|]+/g, "");
+      const objectUrl = URL.createObjectURL(blob);
+      const downloadLink = document.createElement("a");
+      downloadLink.href = objectUrl;
+      downloadLink.download = `scoutiq-dossier-${safePlayerName || player.id}.pdf`;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+
+      setFeedback({
+        type: "success",
+        text: t("exportPdfSuccess", { name: player.fullName }),
+      });
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 401) return;
+      const limitPayload = extractSubscriptionLimitError(err);
+      if (limitPayload) {
+        setLimitError(limitPayload);
+        return;
+      }
+      setFeedback({
+        type: "error",
+        text: t("exportPdfError"),
+      });
+    } finally {
+      setExportingPdf(false);
     }
   };
 
@@ -580,6 +628,24 @@ export function PlayerProfileHeader({
                 <GitCompareArrows className="size-3.5" />
                 {t("comparePlayer")}
               </Link>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={exportingPdf}
+                onClick={handleExportPdf}
+                className="h-9 gap-1.5 border-border bg-secondary px-3 text-xs font-medium text-foreground hover:bg-accent"
+              >
+                {exportingPdf ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <FileDown className="size-3.5" />
+                )}
+                {exportingPdf
+                  ? t("exportPdfDownloading")
+                  : t("exportPdfDossier")}
+              </Button>
             </div>
           </div>
         </div>

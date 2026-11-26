@@ -74,6 +74,7 @@ export interface WorkspaceBillingResponse {
   usage: {
     aiRequests: UsageMetricBucket;
     scoutingReports: UsageMetricBucket;
+    dataExports: UsageMetricBucket;
     shortlists: UsageMetricBucket;
     shortlistPlayers: UsageMetricBucket;
     members: UsageMetricBucket;

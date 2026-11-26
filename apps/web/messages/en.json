@@ -336,6 +336,11 @@
     "addToPipeline": "Add to Pipeline",
     "addedToPipeline": "In Pipeline",
     "comparePlayer": "Compare",
+    "exportPdfDossier": "Export PDF Dossier",
+    "exportPdfDownloading": "Generating PDF...",
+    "exportPdfSuccess": "Scouting dossier for {name} downloaded.",
+    "exportPdfError": "Unable to export PDF scouting dossier.",
+    "exportPdfLimitReached": "Annual export limit reached ({currentUsage}/{limit}). Upgrade your plan to export more dossiers.",
     "shortlistDialogTitle": "Add {name} to Shortlist",
     "shortlistDialogDescription": "Choose a workspace shortlist, recruitment priority, and optional context note.",
     "selectShortlistLabel": "Target Shortlist",
@@ -963,10 +968,12 @@
     "metrics": {
       "aiRequests": "Monthly AI Requests",
       "scoutingReports": "Annual Scouting Reports",
+      "dataExports": "Annual PDF & Data Exports",
       "shortlists": "Active Shortlists",
       "shortlistPlayers": "Saved Shortlist Players",
       "members": "Workspace Members"
     },
+    "annualExports": "Annual PDF & Data Exports",
     "upgradeSectionTitle": "Switch or Upgrade Annual Plan",
     "upgradeSectionSubtitle": "Activate a different annual plan tier to update your club's quotas immediately",
     "adminOnlyNotice": "Only Club Admin users can activate or switch plans. Your current role ({role}) has read-only billing access.",
@@ -984,6 +991,7 @@
       "metricLabels": {
         "AI_REQUEST": "Monthly AI Requests",
         "SCOUTING_REPORT": "Annual Scouting Reports",
+        "DATA_EXPORT": "Annual PDF & Data Exports",
         "SHORTLISTS": "Active Shortlists",
         "SHORTLIST_PLAYERS": "Saved Shortlist Players",
         "WORKSPACE_MEMBERS": "Workspace Members"
@@ -1194,6 +1202,7 @@
       "PIPELINE_MOVED": "Pipeline Stage Moved",
       "MEMBER_ADDED": "Team Member Added",
       "SUBSCRIPTION_UPDATED": "Subscription Updated",
+      "DATA_EXPORTED": "PDF Dossier Exported",
       "DEFAULT": "Workspace Event"
     }
   }
