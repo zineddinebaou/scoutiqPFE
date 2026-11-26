@@ -28,6 +28,7 @@ describe('Multi-Tenant Workspace Isolation (e2e)', () => {
   let clubAToken = '';
   let clubAWorkspaceId = '';
   let clubAUserId = '';
+  const extraCleanupUserIds: string[] = [];
 
   let clubBToken = '';
   let clubBWorkspaceId = '';
@@ -186,7 +187,9 @@ describe('Multi-Tenant Workspace Isolation (e2e)', () => {
   afterAll(async () => {
     if (prisma) {
       const workspaceIds = [clubAWorkspaceId, clubBWorkspaceId].filter(Boolean);
-      const userIds = [clubAUserId, clubBUserId].filter(Boolean);
+      const userIds = [clubAUserId, clubBUserId, ...extraCleanupUserIds].filter(
+        Boolean,
+      );
 
       if (workspaceIds.length > 0) {
         await prisma.workspaceActivity.deleteMany({
@@ -656,5 +659,88 @@ describe('Multi-Tenant Workspace Isolation (e2e)', () => {
       true,
     );
     expect(exportRes.text).toContain('Club A private recruitment note');
+  });
+
+  it('rejects SCOUT with 403 on PATCH /api/v1/workspaces/current while allowing CLUB_ADMIN and supports PATCH /api/v1/auth/profile', async () => {
+    const scoutEmail = `club-a-scout-${uniqueSuffix}@scoutiq.test`;
+    const scoutTempPassword = 'ScoutPassword123!';
+
+    const addMemberRes = await request(app.getHttpServer())
+      .post('/api/v1/workspaces/members')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({
+        email: scoutEmail,
+        fullName: 'Club A Field Scout',
+        role: 'SCOUT',
+        temporaryPassword: scoutTempPassword,
+      })
+      .expect(201);
+
+    const scoutUserId = (addMemberRes.body as { userId: string }).userId;
+    extraCleanupUserIds.push(scoutUserId);
+
+    const scoutLoginRes = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email: scoutEmail, password: scoutTempPassword })
+      .expect(200);
+
+    const scoutToken = (scoutLoginRes.body as { accessToken: string })
+      .accessToken;
+
+    // SCOUT cannot update workspace profile settings -> 403 Forbidden
+    await request(app.getHttpServer())
+      .patch('/api/v1/workspaces/current')
+      .set('Authorization', `Bearer ${scoutToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({
+        name: 'Unauthorized Rename',
+        country: 'Algeria',
+        league: 'Ligue Pro 1',
+      })
+      .expect(403);
+
+    // CLUB_ADMIN succeeds updating name, country, and league -> 200 OK
+    const updatedName = `Club A Updated FC ${uniqueSuffix}`;
+    const workspaceUpdateRes = await request(app.getHttpServer())
+      .patch('/api/v1/workspaces/current')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({
+        name: updatedName,
+        country: 'Algeria',
+        league: 'Algerian Ligue Professionnelle 1',
+      })
+      .expect(200);
+
+    expect(workspaceUpdateRes.body).toEqual(
+      expect.objectContaining({
+        id: clubAWorkspaceId,
+        name: updatedName,
+        country: 'Algeria',
+        league: 'Algerian Ligue Professionnelle 1',
+      }),
+    );
+
+    // Authenticated user can update personal fullName and password via PATCH /api/v1/auth/profile
+    const newScoutPassword = 'NewScoutPassword456!';
+    const profileRes = await request(app.getHttpServer())
+      .patch('/api/v1/auth/profile')
+      .set('Authorization', `Bearer ${scoutToken}`)
+      .send({
+        fullName: 'Club A Senior Field Scout',
+        currentPassword: scoutTempPassword,
+        newPassword: newScoutPassword,
+      })
+      .expect(200);
+
+    expect(
+      (profileRes.body as { fullName: string }).fullName,
+    ).toBe('Club A Senior Field Scout');
+
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email: scoutEmail, password: newScoutPassword })
+      .expect(200);
   });
 });

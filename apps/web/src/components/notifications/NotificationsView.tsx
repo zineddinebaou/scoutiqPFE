@@ -51,7 +51,12 @@ const CATEGORY_ACTION_MAP: Record<
     "MATCH_LOG_CREATED",
     "PIPELINE_MOVED",
   ]),
-  TEAM_BILLING: new Set(["MEMBER_ADDED", "SUBSCRIPTION_UPDATED", "DATA_EXPORTED"]),
+  TEAM_BILLING: new Set([
+    "MEMBER_ADDED",
+    "SUBSCRIPTION_UPDATED",
+    "WORKSPACE_UPDATED",
+    "DATA_EXPORTED",
+  ]),
 };
 
 export function NotificationsView() {

@@ -1,0 +1,67 @@
+﻿fullName,age,nationality,primaryPosition,clubName,leagueName,season,minutesPlayed,goals,assists,xg,xa,progressivePasses,tacklesWon,interceptions,isSynthetic
+Masimba Mambare,40,TUN,CM,Highlanders F.C.,Tunisian Ligue 1,2026-2027,2144,0,3,1.73,2.87,49,10,6,False
+Shepherd Murape,23,TUN,CM,Dynamos F.C.,Tunisian Ligue 1,2026-2027,1518,0,1,2.42,1.0,129,15,15,False
+Talbert Shumba,36,TUN,GK,Dynamos F.C.,Tunisian Ligue 1,2026-2027,1682,2,1,0.65,3.07,115,19,12,False
+Bruce Kangwa,38,TUN,CM,Highlanders F.C.,Tunisian Ligue 1,2026-2027,1025,2,4,1.16,0.85,44,11,15,False
+Carlos Rusere,32,TUN,CM,Dynamos F.C.,Tunisian Ligue 1,2026-2027,754,2,0,1.94,2.07,86,11,9,False
+Stephen Alimenda,38,TUN,CM,Dynamos F.C.,Tunisian Ligue 1,2026-2027,1664,4,4,1.48,1.82,47,20,17,False
+Marshal Mudehwe,33,TUN,CM,FC Platinum,Tunisian Ligue 1,2026-2027,2311,3,4,2.88,1.71,115,15,4,False
+Augustine Mbara,35,TUN,CB,Dynamos F.C.,Tunisian Ligue 1,2026-2027,1303,3,1,0.59,3.37,142,47,23,False
+Cephas Chimedza,42,TUN,CM,Dynamos F.C.,Tunisian Ligue 1,2026-2027,2410,4,2,1.01,2.84,67,20,12,False
+George Chigova,35,TUN,GK,Dynamos F.C.,Tunisian Ligue 1,2026-2027,1584,0,3,2.3,3.16,68,19,15,False
+Tafadzwa Rusike,37,TUN,ST,Dynamos F.C.,Tunisian Ligue 1,2026-2027,1948,3,4,3.98,6.34,62,12,15,False
+Milton Ncube,39,TUN,CM,Highlanders F.C.,Tunisian Ligue 1,2026-2027,1398,4,3,2.42,2.58,128,22,11,False
+Ian Nekati,37,TUN,CB,FC Platinum,Tunisian Ligue 1,2026-2027,1299,4,1,0.65,0.88,128,51,50,False
+Pascal Manhanga,35,TUN,CM,Highlanders F.C.,Tunisian Ligue 1,2026-2027,1811,0,4,1.81,1.75,97,5,3,False
+Thandolwenkosi Ngwenya,24,TUN,CM,FC Platinum,Tunisian Ligue 1,2026-2027,1610,4,2,0.54,2.45,70,15,7,False
+Phillip Marufu,42,TUN,CM,Dynamos F.C.,Tunisian Ligue 1,2026-2027,2035,4,3,1.23,3.12,111,8,8,False
+Justice Majabvi,42,TUN,CM,Dynamos F.C.,Tunisian Ligue 1,2026-2027,1359,1,2,0.65,2.2,101,22,17,False
+Mthulisi Maphosa,37,TUN,CB,Highlanders F.C.,Tunisian Ligue 1,2026-2027,1248,3,2,1.41,0.89,64,32,47,False
+Tichaona Chipunza,32,TUN,CB,Dynamos F.C.,Tunisian Ligue 1,2026-2027,1005,4,3,0.89,1.81,84,25,25,False
+Themba Ndlovu,42,TUN,CB,Dynamos F.C.,Tunisian Ligue 1,2026-2027,2159,2,0,0.77,2.0,119,61,39,False
+Farai Madhanaga,31,TUN,CB,FC Platinum,Tunisian Ligue 1,2026-2027,1057,2,1,2.98,0.97,88,45,37,False
+Oscar Machapa,39,TUN,CM,Dynamos F.C.,Tunisian Ligue 1,2026-2027,2020,2,2,2.63,2.91,141,6,8,False
+Nelson Mazivisa,41,TUN,ST,FC Platinum,Tunisian Ligue 1,2026-2027,1209,13,6,3.46,3.85,37,10,9,False
+Kumbulani Banda,37,TUN,CM,Dynamos F.C.,Tunisian Ligue 1,2026-2027,2045,2,1,0.91,1.0,67,16,13,False
+Jameson Mukombwe,35,TUN,CB,FC Platinum,Tunisian Ligue 1,2026-2027,1175,3,4,2.17,1.43,108,32,46,False
+Charles Sibanda,41,TUN,ST,FC Platinum,Tunisian Ligue 1,2026-2027,677,5,4,2.69,6.92,18,11,18,False
+Danisa Phiri,37,TUN,CB,Highlanders F.C.,Tunisian Ligue 1,2026-2027,735,2,3,2.71,0.38,126,52,46,False
+Cleopas Dube,36,TUN,ST,Highlanders F.C.,Tunisian Ligue 1,2026-2027,768,6,2,8.51,6.99,49,4,9,False
+Winston Mhango,38,TUN,CM,FC Platinum,Tunisian Ligue 1,2026-2027,1994,0,3,2.47,1.97,52,6,15,False
+Elisha Muroiwa,37,TUN,CM,Dynamos F.C.,Tunisian Ligue 1,2026-2027,583,3,1,1.62,2.15,103,13,18,False
+Erick Chipeta,36,TUN,CB,Hwange Colliery F.C.,Tunisian Ligue 1,2026-2027,931,4,3,2.3,1.74,47,66,40,False
+Carlington Nyadombo,41,TUN,CB,Gunners F.C.,Tunisian Ligue 1,2026-2027,2267,3,1,0.43,2.74,125,67,46,False
+Kelvin Moyo,33,TUN,CB,Highlanders F.C.,Tunisian Ligue 1,2026-2027,1981,2,2,0.69,0.81,84,30,24,False
+Honest Moyo,35,TUN,CB,Highlanders F.C.,Tunisian Ligue 1,2026-2027,745,4,0,0.42,3.44,87,24,20,False
+Evans Chikwaikwai,41,TUN,ST,Chicken Inn F.C.,Tunisian Ligue 1,2026-2027,1026,11,7,6.64,5.47,26,7,13,False
+Edmore Sibanda,42,TUN,GK,Gunners F.C.,Tunisian Ligue 1,2026-2027,652,1,1,0.36,2.79,118,21,5,False
+Danny Phiri,37,TUN,CM,Chicken Inn F.C.,Tunisian Ligue 1,2026-2027,1311,3,2,0.37,0.72,114,18,10,False
+Tafadzwa Kutinyu,32,TUN,CM,Bantu Tshintsha Guluva Rovers F.C.,Tunisian Ligue 1,2026-2027,1657,2,3,1.79,1.69,100,11,5,False
+Edmore Chirambadare,34,TUN,CM,Chicken Inn F.C.,Tunisian Ligue 1,2026-2027,1984,2,1,1.59,2.35,136,17,7,False
+Takabva Mawaya,33,TUN,GK,ZPC Kariba,Tunisian Ligue 1,2026-2027,541,2,1,0.95,1.48,54,8,7,False
+Edmore Sibanda,42,TUN,GK,CAPS United F.C.,Tunisian Ligue 1,2026-2027,1825,0,4,0.51,2.93,141,9,4,False
+Tafadzwa Dube,42,TUN,GK,CAPS United F.C.,Tunisian Ligue 1,2026-2027,1632,2,0,0.28,3.19,99,8,14,False
+Gerald Phiri Jr.,33,TUN,CM,CAPS United F.C.,Tunisian Ligue 1,2026-2027,1993,0,3,2.95,1.07,95,16,5,False
+Lawrence Mhlanga,33,TUN,CB,Bantu Tshintsha Guluva Rovers F.C.,Tunisian Ligue 1,2026-2027,1805,3,1,1.46,3.23,82,26,43,False
+Simba Sithole,35,TUN,ST,How Mine FC,Tunisian Ligue 1,2026-2027,1487,5,9,4.21,5.92,59,5,15,False
+Prince Dube,29,TUN,ST,Highlanders F.C.,Tunisian Ligue 1,2026-2027,686,8,5,8.19,8.03,31,18,14,False
+Liberty Chakoroma,32,TUN,CB,Ngezi Platinum F.C.,Tunisian Ligue 1,2026-2027,1357,2,4,0.5,0.5,113,48,48,False
+Divine Lunga,31,TUN,CB,Chicken Inn F.C.,Tunisian Ligue 1,2026-2027,2068,4,0,0.65,2.45,88,44,25,False
+Denver Mukamba,34,TUN,CM,Kiglon F.C.,Tunisian Ligue 1,2026-2027,577,4,3,1.89,2.72,125,5,8,False
+Jimmy Dzingai,36,TUN,CB,CAPS United F.C.,Tunisian Ligue 1,2026-2027,1224,0,2,1.4,2.06,144,59,54,False
+Dennis Dauda,38,TUN,CB,CAPS United F.C.,Tunisian Ligue 1,2026-2027,1076,4,2,1.55,0.74,116,32,24,False
+Bernard Donovan,31,TUN,GK,Motor Action F.C.,Tunisian Ligue 1,2026-2027,2115,0,3,1.32,3.0,41,6,17,False
+Peter Muduhwa,33,TUN,CB,Highlanders F.C.,Tunisian Ligue 1,2026-2027,2322,3,0,1.42,1.25,138,39,46,False
+Maxwell Nyamupanedengu,42,TUN,GK,Harare City F.C.,Tunisian Ligue 1,2026-2027,1341,4,4,2.36,2.22,114,22,11,False
+Archford Gutu,33,TUN,CM,CAPS United F.C.,Tunisian Ligue 1,2026-2027,618,3,2,0.77,1.39,121,13,4,False
+Sharon Teterai,26,TUN,CB,Black Rhinos F.C.,Tunisian Ligue 1,2026-2027,1779,0,1,2.82,1.37,110,23,33,False
+Frank adu kwame,41,TUN,CB,CAPS United F.C.,Tunisian Ligue 1,2026-2027,1040,3,3,2.12,1.12,83,66,50,False
+Lot Chiwunga,40,TUN,ST,Black Rhinos F.C.,Tunisian Ligue 1,2026-2027,1829,10,3,9.99,2.19,60,20,6,False
+Hardlife Zvirekwi,39,TUN,CB,CAPS United F.C.,Tunisian Ligue 1,2026-2027,1801,3,3,0.34,3.17,114,62,40,False
+Raphael Manuvire,38,TUN,CM,Chapungu United F.C.,Tunisian Ligue 1,2026-2027,1215,4,4,2.12,3.48,132,9,4,False
+Innocent Muchaneka,35,TUN,CM,Chicken Inn F.C.,Tunisian Ligue 1,2026-2027,1367,0,4,1.28,2.55,99,9,17,False
+Rodreck Mutuma,38,TUN,ST,CAPS United F.C.,Tunisian Ligue 1,2026-2027,1555,14,5,11.73,5.0,30,13,10,False
+Praise Tonha,31,TUN,CB,CAPS United F.C.,Tunisian Ligue 1,2026-2027,1053,3,4,0.22,1.25,136,39,31,False
+Kudakwashe Musharu,39,TUN,ST,Motor Action F.C.,Tunisian Ligue 1,2026-2027,1377,12,5,6.27,3.17,15,13,3,False
+Devon Chafa,36,TUN,CB,CAPS United F.C.,Tunisian Ligue 1,2026-2027,2391,1,0,1.42,2.9,59,65,30,False
+Faith Chezhara,25,TUN,CM,Harare City F.C.,Tunisian Ligue 1,2026-2027,1730,2,0,1.24,0.36,55,9,3,False

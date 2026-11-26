@@ -8,7 +8,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { randomBytes } from 'node:crypto';
-import { ConflictException, Injectable, UnauthorizedException, } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, UnauthorizedException, } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PlanTier, SubscriptionStatus, WorkspaceRole } from '@prisma/client';
 import bcrypt from 'bcrypt';
@@ -68,6 +68,7 @@ let AuthService = class AuthService {
                     name: true,
                     slug: true,
                     country: true,
+                    league: true,
                     isSynthetic: true,
                 },
             });
@@ -140,6 +141,7 @@ let AuthService = class AuthService {
                                 name: true,
                                 slug: true,
                                 country: true,
+                                league: true,
                                 isSynthetic: true,
                             },
                         },
@@ -190,6 +192,7 @@ let AuthService = class AuthService {
                                 name: true,
                                 slug: true,
                                 country: true,
+                                league: true,
                                 isSynthetic: true,
                             },
                         },
@@ -209,6 +212,56 @@ let AuthService = class AuthService {
             user,
             workspaces,
         };
+    }
+    async updateProfile(userId, dto) {
+        const wantsNameUpdate = dto.fullName !== undefined;
+        const wantsPasswordUpdate = dto.newPassword !== undefined || dto.currentPassword !== undefined;
+        if (!wantsNameUpdate && !wantsPasswordUpdate) {
+            throw new BadRequestException('Provide fullName or password change fields to update your profile.');
+        }
+        const record = await this.prisma.user.findUnique({
+            where: { id: userId },
+            select: {
+                id: true,
+                email: true,
+                passwordHash: true,
+                fullName: true,
+                preferredLocale: true,
+                isActive: true,
+            },
+        });
+        if (!record || !record.isActive) {
+            throw new UnauthorizedException('Account not found or inactive.');
+        }
+        const updateData = {};
+        if (wantsNameUpdate) {
+            const trimmedName = dto.fullName?.trim() ?? '';
+            if (trimmedName.length < 2) {
+                throw new BadRequestException('Full name must be at least 2 characters.');
+            }
+            updateData.fullName = trimmedName;
+        }
+        if (wantsPasswordUpdate) {
+            if (!dto.currentPassword || !dto.newPassword) {
+                throw new BadRequestException('Both currentPassword and newPassword are required to change your password.');
+            }
+            const passwordMatches = await bcrypt.compare(dto.currentPassword, record.passwordHash);
+            if (!passwordMatches) {
+                throw new BadRequestException('Current password is incorrect.');
+            }
+            updateData.passwordHash = await bcrypt.hash(dto.newPassword, BCRYPT_SALT_ROUNDS);
+        }
+        return this.prisma.user.update({
+            where: { id: userId },
+            data: updateData,
+            select: {
+                id: true,
+                email: true,
+                fullName: true,
+                preferredLocale: true,
+                isActive: true,
+            },
+        });
     }
     signToken(user) {
         const payload = {

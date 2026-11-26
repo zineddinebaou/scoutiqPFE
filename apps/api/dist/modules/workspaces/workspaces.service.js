@@ -251,6 +251,52 @@ let WorkspacesService = class WorkspacesService {
         });
         return { deleted: true, memberId };
     }
+    async updateCurrentWorkspace(workspaceId, dto, actorUserId) {
+        const updateData = {};
+        if (dto.name !== undefined) {
+            const trimmedName = dto.name.trim();
+            if (trimmedName.length < 2) {
+                throw new BadRequestException('Club workspace name must be at least 2 characters.');
+            }
+            updateData.name = trimmedName;
+        }
+        if (dto.country !== undefined) {
+            updateData.country =
+                dto.country === null ? null : dto.country.trim() || null;
+        }
+        if (dto.league !== undefined) {
+            updateData.league =
+                dto.league === null ? null : dto.league.trim() || null;
+        }
+        if (Object.keys(updateData).length === 0) {
+            throw new BadRequestException('Provide at least one workspace field (name, country, or league) to update.');
+        }
+        const updated = await this.prisma.workspace.update({
+            where: { id: workspaceId },
+            data: updateData,
+            select: {
+                id: true,
+                name: true,
+                slug: true,
+                country: true,
+                league: true,
+                isSynthetic: true,
+                updatedAt: true,
+            },
+        });
+        await this.activityService?.record({
+            workspaceId,
+            actorUserId,
+            actionType: 'WORKSPACE_UPDATED',
+            entityTitle: updated.name,
+            entityLink: '/settings',
+            metadata: {
+                country: updated.country,
+                league: updated.league,
+            },
+        });
+        return updated;
+    }
 };
 WorkspacesService = __decorate([
     Injectable(),

@@ -21,6 +21,7 @@ import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import { ActivityService } from './activity.service.js';
 import { AddWorkspaceMemberDto } from './dto/add-workspace-member.dto.js';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
+import { UpdateWorkspaceDto } from './dto/update-workspace.dto.js';
 import { WorkspaceAnalyticsService } from './workspace-analytics.service.js';
 import { WorkspacesService } from './workspaces.service.js';
 let WorkspacesController = class WorkspacesController {
@@ -31,6 +32,9 @@ let WorkspacesController = class WorkspacesController {
         this.workspacesService = workspacesService;
         this.activityService = activityService;
         this.analyticsService = analyticsService;
+    }
+    updateCurrentWorkspace(workspaceId, actorUserId, dto) {
+        return this.workspacesService.updateCurrentWorkspace(workspaceId, dto, actorUserId);
     }
     getDepartmentAnalytics(workspaceId) {
         return this.analyticsService.getDepartmentAnalytics(workspaceId);
@@ -54,6 +58,16 @@ let WorkspacesController = class WorkspacesController {
         return this.activityService.markAllRead(workspaceId, userId);
     }
 };
+__decorate([
+    Patch('current'),
+    Roles(WorkspaceRole.CLUB_ADMIN, WorkspaceRole.SPORTING_DIRECTOR),
+    __param(0, CurrentWorkspace('workspaceId')),
+    __param(1, CurrentUser('id')),
+    __param(2, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, UpdateWorkspaceDto]),
+    __metadata("design:returntype", void 0)
+], WorkspacesController.prototype, "updateCurrentWorkspace", null);
 __decorate([
     Get('analytics'),
     Roles(WorkspaceRole.CLUB_ADMIN, WorkspaceRole.SPORTING_DIRECTOR, WorkspaceRole.HEAD_SCOUT, WorkspaceRole.ANALYST),

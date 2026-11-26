@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
@@ -15,6 +16,7 @@ import type {
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { LoginDto } from './dto/login.dto.js';
 import type { RegisterDto } from './dto/register.dto.js';
+import type { UpdateProfileDto } from './dto/update-profile.dto.js';
 
 export interface AuthResponse {
   accessToken: string;
@@ -89,6 +91,7 @@ export class AuthService {
           name: true,
           slug: true,
           country: true,
+          league: true,
           isSynthetic: true,
         },
       });
@@ -170,6 +173,7 @@ export class AuthService {
                 name: true,
                 slug: true,
                 country: true,
+                league: true,
                 isSynthetic: true,
               },
             },
@@ -231,6 +235,7 @@ export class AuthService {
                 name: true,
                 slug: true,
                 country: true,
+                league: true,
                 isSynthetic: true,
               },
             },
@@ -253,6 +258,83 @@ export class AuthService {
       user,
       workspaces,
     };
+  }
+
+  async updateProfile(
+    userId: string,
+    dto: UpdateProfileDto,
+  ): Promise<AuthenticatedUser> {
+    const wantsNameUpdate = dto.fullName !== undefined;
+    const wantsPasswordUpdate =
+      dto.newPassword !== undefined || dto.currentPassword !== undefined;
+
+    if (!wantsNameUpdate && !wantsPasswordUpdate) {
+      throw new BadRequestException(
+        'Provide fullName or password change fields to update your profile.',
+      );
+    }
+
+    const record = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        passwordHash: true,
+        fullName: true,
+        preferredLocale: true,
+        isActive: true,
+      },
+    });
+
+    if (!record || !record.isActive) {
+      throw new UnauthorizedException('Account not found or inactive.');
+    }
+
+    const updateData: {
+      fullName?: string;
+      passwordHash?: string;
+    } = {};
+
+    if (wantsNameUpdate) {
+      const trimmedName = dto.fullName?.trim() ?? '';
+      if (trimmedName.length < 2) {
+        throw new BadRequestException(
+          'Full name must be at least 2 characters.',
+        );
+      }
+      updateData.fullName = trimmedName;
+    }
+
+    if (wantsPasswordUpdate) {
+      if (!dto.currentPassword || !dto.newPassword) {
+        throw new BadRequestException(
+          'Both currentPassword and newPassword are required to change your password.',
+        );
+      }
+      const passwordMatches = await bcrypt.compare(
+        dto.currentPassword,
+        record.passwordHash,
+      );
+      if (!passwordMatches) {
+        throw new BadRequestException('Current password is incorrect.');
+      }
+      updateData.passwordHash = await bcrypt.hash(
+        dto.newPassword,
+        BCRYPT_SALT_ROUNDS,
+      );
+    }
+
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: updateData,
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        preferredLocale: true,
+        isActive: true,
+      },
+    });
   }
 
   private signToken(user: AuthenticatedUser): Promise<string> {

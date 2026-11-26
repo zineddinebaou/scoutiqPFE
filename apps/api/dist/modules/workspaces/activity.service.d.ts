@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
-export type WorkspaceActivityAction = 'ASSIGNMENT_CREATED' | 'ASSIGNMENT_COMPLETED' | 'REPORT_CREATED' | 'MATCH_LOG_CREATED' | 'PIPELINE_MOVED' | 'MEMBER_ADDED' | 'SUBSCRIPTION_UPDATED' | 'DATA_EXPORTED';
+export type WorkspaceActivityAction = 'ASSIGNMENT_CREATED' | 'ASSIGNMENT_COMPLETED' | 'REPORT_CREATED' | 'MATCH_LOG_CREATED' | 'PIPELINE_MOVED' | 'MEMBER_ADDED' | 'SUBSCRIPTION_UPDATED' | 'WORKSPACE_UPDATED' | 'DATA_EXPORTED';
 export interface RecordActivityParams {
     workspaceId: string;
     actorUserId?: string | null;

@@ -3,6 +3,7 @@ import type { AuthenticatedUser, WorkspaceSummary } from '../../common/types/aut
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { LoginDto } from './dto/login.dto.js';
 import type { RegisterDto } from './dto/register.dto.js';
+import type { UpdateProfileDto } from './dto/update-profile.dto.js';
 export interface AuthResponse {
     accessToken: string;
     user: AuthenticatedUser;
@@ -19,5 +20,6 @@ export declare class AuthService {
     register(dto: RegisterDto): Promise<AuthResponse>;
     login(dto: LoginDto): Promise<AuthResponse>;
     getMe(userId: string): Promise<MeResponse>;
+    updateProfile(userId: string, dto: UpdateProfileDto): Promise<AuthenticatedUser>;
     private signToken;
 }

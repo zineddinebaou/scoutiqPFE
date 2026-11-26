@@ -3,6 +3,7 @@ import { SubscriptionEnforcementService } from '../billing/subscription-enforcem
 import { ActivityService } from './activity.service.js';
 import type { AddWorkspaceMemberDto } from './dto/add-workspace-member.dto.js';
 import type { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
+import type { UpdateWorkspaceDto } from './dto/update-workspace.dto.js';
 export declare class WorkspacesService {
     private readonly prisma;
     private readonly subscriptionEnforcement;
@@ -43,5 +44,14 @@ export declare class WorkspacesService {
     removeMember(workspaceId: string, memberId: string): Promise<{
         deleted: boolean;
         memberId: string;
+    }>;
+    updateCurrentWorkspace(workspaceId: string, dto: UpdateWorkspaceDto, actorUserId?: string): Promise<{
+        id: string;
+        updatedAt: Date;
+        name: string;
+        slug: string;
+        country: string | null;
+        league: string | null;
+        isSynthetic: boolean;
     }>;
 }

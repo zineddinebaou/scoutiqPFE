@@ -18,6 +18,7 @@ import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import { ActivityService } from './activity.service.js';
 import { AddWorkspaceMemberDto } from './dto/add-workspace-member.dto.js';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
+import { UpdateWorkspaceDto } from './dto/update-workspace.dto.js';
 import { WorkspaceAnalyticsService } from './workspace-analytics.service.js';
 import { WorkspacesService } from './workspaces.service.js';
 
@@ -29,6 +30,20 @@ export class WorkspacesController {
     private readonly activityService: ActivityService,
     private readonly analyticsService: WorkspaceAnalyticsService,
   ) {}
+
+  @Patch('current')
+  @Roles(WorkspaceRole.CLUB_ADMIN, WorkspaceRole.SPORTING_DIRECTOR)
+  updateCurrentWorkspace(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @CurrentUser('id') actorUserId: string,
+    @Body() dto: UpdateWorkspaceDto,
+  ) {
+    return this.workspacesService.updateCurrentWorkspace(
+      workspaceId,
+      dto,
+      actorUserId,
+    );
+  }
 
   @Get('analytics')
   @Roles(

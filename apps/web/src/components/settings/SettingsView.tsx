@@ -7,10 +7,14 @@ import {
   AlertTriangle,
   Building2,
   CheckCircle2,
+  CreditCard,
   Download,
   FileSpreadsheet,
+  KeyRound,
+  Save,
   Shield,
   Upload,
+  UserCog,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/badge";
@@ -30,12 +34,15 @@ import { useAuth } from "@/context/AuthContext";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { parseCsvOrJsonRecords } from "@/lib/csv-import";
 import { cn } from "@/lib/utils";
+import type { WorkspaceBillingResponse } from "@/types/billing";
 import type {
   CsvTemplateApiResponse,
   ImportPlayerRecordInput,
   ImportPlayersPayload,
   ImportPlayersSummaryResponse,
 } from "@/types/imports";
+
+const WORKSPACE_EDIT_ROLES = new Set(["CLUB_ADMIN", "SPORTING_DIRECTOR"]);
 
 const IMPORT_ALLOWED_ROLES = new Set([
   "CLUB_ADMIN",
@@ -48,7 +55,80 @@ const MAX_PREVIEW_ROWS = 25;
 export function SettingsView() {
   const tSettings = useTranslations("Settings");
   const tImports = useTranslations("Imports");
-  const { user, activeWorkspace } = useAuth();
+  const { user, activeWorkspace, activeWorkspaceId, isHydrated, isAuthenticated, refreshSession } =
+    useAuth();
+
+  // Workspace Profile Form State
+  const [clubNameDraft, setClubNameDraft] = React.useState(
+    activeWorkspace?.name ?? ""
+  );
+  const [countryDraft, setCountryDraft] = React.useState(
+    activeWorkspace?.country ?? ""
+  );
+  const [leagueDraft, setLeagueDraft] = React.useState(
+    activeWorkspace?.league ?? ""
+  );
+  const [activePlanName, setActivePlanName] = React.useState<string | null>(
+    null
+  );
+  const [workspaceBusy, setWorkspaceBusy] = React.useState(false);
+  const [workspaceFeedback, setWorkspaceFeedback] = React.useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  // Personal Profile & Password State
+  const [fullNameDraft, setFullNameDraft] = React.useState(
+    user?.fullName ?? ""
+  );
+  const [profileBusy, setProfileBusy] = React.useState(false);
+  const [profileFeedback, setProfileFeedback] = React.useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  const [currentPassword, setCurrentPassword] = React.useState("");
+  const [newPassword, setNewPassword] = React.useState("");
+  const [confirmPassword, setConfirmPassword] = React.useState("");
+  const [passwordBusy, setPasswordBusy] = React.useState(false);
+  const [passwordFeedback, setPasswordFeedback] = React.useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  React.useEffect(() => {
+    setClubNameDraft(activeWorkspace?.name ?? "");
+    setCountryDraft(activeWorkspace?.country ?? "");
+    setLeagueDraft(activeWorkspace?.league ?? "");
+  }, [activeWorkspace?.id, activeWorkspace?.name, activeWorkspace?.country, activeWorkspace?.league]);
+
+  React.useEffect(() => {
+    setFullNameDraft(user?.fullName ?? "");
+  }, [user?.id, user?.fullName]);
+
+  React.useEffect(() => {
+    if (!isHydrated || !isAuthenticated || !activeWorkspaceId) {
+      setActivePlanName(null);
+      return;
+    }
+    let cancelled = false;
+    apiClient
+      .get<WorkspaceBillingResponse>("/billing/workspace")
+      .then((res) => {
+        if (!cancelled) {
+          setActivePlanName(res.plan.name);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setActivePlanName(null);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isHydrated, isAuthenticated, activeWorkspaceId]);
 
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
@@ -69,7 +149,118 @@ export function SettingsView() {
     React.useState<ImportPlayersSummaryResponse | null>(null);
 
   const role = activeWorkspace?.role ?? "VIEWER";
+  const canEditWorkspace = WORKSPACE_EDIT_ROLES.has(role);
   const canImport = IMPORT_ALLOWED_ROLES.has(role);
+
+  const handleSaveWorkspace = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canEditWorkspace || workspaceBusy) return;
+
+    setWorkspaceBusy(true);
+    setWorkspaceFeedback(null);
+
+    try {
+      await apiClient.patch("/workspaces/current", {
+        name: clubNameDraft.trim(),
+        country: countryDraft.trim() || null,
+        league: leagueDraft.trim() || null,
+      });
+      await refreshSession();
+      setWorkspaceFeedback({
+        type: "success",
+        text: tSettings("workspaceSavedSuccess"),
+      });
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 401) return;
+      setWorkspaceFeedback({
+        type: "error",
+        text:
+          err instanceof Error ? err.message : tSettings("workspaceSaveError"),
+      });
+    } finally {
+      setWorkspaceBusy(false);
+    }
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (profileBusy) return;
+
+    setProfileBusy(true);
+    setProfileFeedback(null);
+
+    try {
+      await apiClient.patch("/auth/profile", {
+        fullName: fullNameDraft.trim(),
+      });
+      await refreshSession();
+      setProfileFeedback({
+        type: "success",
+        text: tSettings("profileSavedSuccess"),
+      });
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 401) return;
+      setProfileFeedback({
+        type: "error",
+        text:
+          err instanceof Error ? err.message : tSettings("profileSaveError"),
+      });
+    } finally {
+      setProfileBusy(false);
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (passwordBusy) return;
+    setPasswordFeedback(null);
+
+    if (!currentPassword) {
+      setPasswordFeedback({
+        type: "error",
+        text: tSettings("currentPasswordRequiredError"),
+      });
+      return;
+    }
+    if (newPassword.length < 8) {
+      setPasswordFeedback({
+        type: "error",
+        text: tSettings("passwordLengthError"),
+      });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordFeedback({
+        type: "error",
+        text: tSettings("passwordMismatchError"),
+      });
+      return;
+    }
+
+    setPasswordBusy(true);
+    try {
+      await apiClient.patch("/auth/profile", {
+        currentPassword,
+        newPassword,
+      });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordFeedback({
+        type: "success",
+        text: tSettings("passwordSavedSuccess"),
+      });
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 401) return;
+      setPasswordFeedback({
+        type: "error",
+        text:
+          err instanceof Error ? err.message : tSettings("passwordSaveError"),
+      });
+    } finally {
+      setPasswordBusy(false);
+    }
+  };
 
   const handleDownloadTemplate = async () => {
     if (templateBusy) return;
@@ -188,53 +379,332 @@ export function SettingsView() {
           </p>
         </div>
 
-        {/* Workspace Identity Card */}
-        <section className="rounded-xl border border-border bg-card p-5">
-          <div className="mb-4 flex items-center gap-2">
-            <Building2 className="size-4 text-primary" />
-            <h2 className="text-sm font-semibold text-foreground">
-              {tSettings("workspaceCardTitle")}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-lg border border-border bg-secondary/60 p-3.5">
-              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                {tSettings("clubNameLabel")}
-              </p>
-              <p className="mt-1 text-sm font-semibold text-foreground">
-                {activeWorkspace?.name ?? "—"}
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-border bg-secondary/60 p-3.5">
-              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                {tSettings("roleLabel")}
-              </p>
-              <div className="mt-1">
-                <Badge
-                  variant="outline"
-                  className="gap-1.5 border-primary/40 bg-primary/10 text-xs font-semibold text-primary"
-                >
-                  <Shield className="size-3" />
-                  {tSettings(`roles.${role}`)}
-                </Badge>
+        {/* Club Workspace & Personal Account Grid */}
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+          {/* Club Workspace Profile */}
+          <section className="space-y-4 rounded-md border border-[#1E293B] bg-[#0F1623] p-5 xl:col-span-6">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#1E293B] pb-3">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <Building2 className="size-4 text-[#10B981]" />
+                  <h2 className="text-sm font-semibold text-foreground">
+                    {tSettings("workspaceCardTitle")}
+                  </h2>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {tSettings("workspaceProfileSubtitle")}
+                </p>
               </div>
+
+              <Badge
+                variant="outline"
+                className="gap-1 rounded-[4px] border-[#10B981]/35 bg-[#10B981]/10 font-mono text-[10px] font-semibold text-[#10B981]"
+              >
+                <CreditCard className="size-3" />
+                {activePlanName ?? tSettings("noPlanLabel")}
+              </Badge>
             </div>
 
-            <div className="rounded-lg border border-border bg-secondary/60 p-3.5">
-              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                {tSettings("accountLabel")}
+            <div className="rounded-md border border-[#1E293B] bg-[#090D16] px-3 py-2">
+              <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                {tSettings("workspaceIdLabel")}
               </p>
-              <p className="mt-1 truncate text-sm font-semibold text-foreground">
-                {user?.fullName ?? "—"}
-              </p>
-              <p className="truncate font-mono text-[11px] text-muted-foreground">
-                {user?.email ?? ""}
+              <p className="mt-0.5 truncate font-mono text-xs text-foreground">
+                {activeWorkspace?.id ?? "—"}
               </p>
             </div>
-          </div>
-        </section>
+
+            {!canEditWorkspace && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-md border border-[#F59E0B]/35 bg-[#F59E0B]/10 px-3 py-2.5 text-xs text-[#F59E0B]"
+              >
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                <span>
+                  {tSettings("workspaceReadOnlyNotice", {
+                    role: tSettings(`roles.${role}`),
+                  })}
+                </span>
+              </div>
+            )}
+
+            <form onSubmit={handleSaveWorkspace} className="space-y-3.5">
+              <div className="space-y-1.5">
+                <Label htmlFor="workspace-club-name" className="text-xs">
+                  {tSettings("clubNameFieldLabel")}
+                </Label>
+                <Input
+                  id="workspace-club-name"
+                  required
+                  minLength={2}
+                  maxLength={120}
+                  value={clubNameDraft}
+                  disabled={!canEditWorkspace || workspaceBusy}
+                  onChange={(e) => setClubNameDraft(e.target.value)}
+                  placeholder={tSettings("clubNamePlaceholder")}
+                  className="h-9 rounded-md border-[#1E293B] bg-[#090D16] text-xs text-foreground"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="workspace-country" className="text-xs">
+                    {tSettings("countryFieldLabel")}
+                  </Label>
+                  <Input
+                    id="workspace-country"
+                    maxLength={100}
+                    value={countryDraft}
+                    disabled={!canEditWorkspace || workspaceBusy}
+                    onChange={(e) => setCountryDraft(e.target.value)}
+                    placeholder={tSettings("countryPlaceholder")}
+                    className="h-9 rounded-md border-[#1E293B] bg-[#090D16] text-xs text-foreground"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="workspace-league" className="text-xs">
+                    {tSettings("leagueFieldLabel")}
+                  </Label>
+                  <Input
+                    id="workspace-league"
+                    maxLength={120}
+                    value={leagueDraft}
+                    disabled={!canEditWorkspace || workspaceBusy}
+                    onChange={(e) => setLeagueDraft(e.target.value)}
+                    placeholder={tSettings("leaguePlaceholder")}
+                    className="h-9 rounded-md border-[#1E293B] bg-[#090D16] text-xs text-foreground"
+                  />
+                </div>
+              </div>
+
+              {workspaceFeedback && (
+                <div
+                  role="status"
+                  className={cn(
+                    "flex items-center gap-2 rounded-md border px-3 py-2 text-xs",
+                    workspaceFeedback.type === "success"
+                      ? "border-[#10B981]/35 bg-[#10B981]/10 text-[#10B981]"
+                      : "border-[#EF4444]/35 bg-[#EF4444]/10 text-[#EF4444]"
+                  )}
+                >
+                  {workspaceFeedback.type === "success" ? (
+                    <CheckCircle2 className="size-3.5 shrink-0" />
+                  ) : (
+                    <AlertCircle className="size-3.5 shrink-0" />
+                  )}
+                  <span>{workspaceFeedback.text}</span>
+                </div>
+              )}
+
+              <div className="flex justify-end pt-1">
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={!canEditWorkspace || workspaceBusy}
+                  className="h-8 gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                >
+                  <Save className="size-3.5" />
+                  {workspaceBusy
+                    ? tSettings("savingWorkspaceButton")
+                    : tSettings("saveWorkspaceButton")}
+                </Button>
+              </div>
+            </form>
+          </section>
+
+          {/* Personal Profile & Password */}
+          <section className="space-y-5 rounded-md border border-[#1E293B] bg-[#0F1623] p-5 xl:col-span-6">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#1E293B] pb-3">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <UserCog className="size-4 text-[#0EA5E9]" />
+                  <h2 className="text-sm font-semibold text-foreground">
+                    {tSettings("personalProfileTitle")}
+                  </h2>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {tSettings("personalProfileSubtitle")}
+                </p>
+              </div>
+
+              <Badge
+                variant="outline"
+                className="gap-1.5 rounded-[4px] border-primary/40 bg-primary/10 text-[10px] font-semibold text-primary"
+              >
+                <Shield className="size-3" />
+                {tSettings(`roles.${role}`)}
+              </Badge>
+            </div>
+
+            <form onSubmit={handleSaveProfile} className="space-y-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="account-email" className="text-xs">
+                    {tSettings("emailFieldLabel")}
+                  </Label>
+                  <Input
+                    id="account-email"
+                    readOnly
+                    disabled
+                    value={user?.email ?? ""}
+                    className="h-9 rounded-md border-[#1E293B] bg-[#090D16] font-mono text-xs text-muted-foreground"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="account-full-name" className="text-xs">
+                    {tSettings("fullNameFieldLabel")}
+                  </Label>
+                  <Input
+                    id="account-full-name"
+                    required
+                    minLength={2}
+                    maxLength={120}
+                    value={fullNameDraft}
+                    disabled={profileBusy}
+                    onChange={(e) => setFullNameDraft(e.target.value)}
+                    placeholder={tSettings("fullNamePlaceholder")}
+                    className="h-9 rounded-md border-[#1E293B] bg-[#090D16] text-xs text-foreground"
+                  />
+                </div>
+              </div>
+
+              {profileFeedback && (
+                <div
+                  role="status"
+                  className={cn(
+                    "flex items-center gap-2 rounded-md border px-3 py-2 text-xs",
+                    profileFeedback.type === "success"
+                      ? "border-[#10B981]/35 bg-[#10B981]/10 text-[#10B981]"
+                      : "border-[#EF4444]/35 bg-[#EF4444]/10 text-[#EF4444]"
+                  )}
+                >
+                  {profileFeedback.type === "success" ? (
+                    <CheckCircle2 className="size-3.5 shrink-0" />
+                  ) : (
+                    <AlertCircle className="size-3.5 shrink-0" />
+                  )}
+                  <span>{profileFeedback.text}</span>
+                </div>
+              )}
+
+              <div className="flex justify-end">
+                <Button
+                  type="submit"
+                  variant="outline"
+                  size="sm"
+                  disabled={profileBusy}
+                  className="h-8 gap-1.5 rounded-md border-[#1E293B] bg-[#151E2E] px-3 text-xs font-medium text-foreground hover:border-[#334155]"
+                >
+                  <Save className="size-3.5" />
+                  {profileBusy
+                    ? tSettings("savingProfileButton")
+                    : tSettings("saveProfileButton")}
+                </Button>
+              </div>
+            </form>
+
+            <div className="border-t border-[#1E293B] pt-4">
+              <div className="mb-3 space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <KeyRound className="size-3.5 text-muted-foreground" />
+                  <h3 className="text-xs font-semibold text-foreground">
+                    {tSettings("passwordSectionTitle")}
+                  </h3>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  {tSettings("passwordSectionSubtitle")}
+                </p>
+              </div>
+
+              <form onSubmit={handleChangePassword} className="space-y-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="current-password" className="text-xs">
+                      {tSettings("currentPasswordLabel")}
+                    </Label>
+                    <Input
+                      id="current-password"
+                      type="password"
+                      autoComplete="current-password"
+                      value={currentPassword}
+                      disabled={passwordBusy}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      className="h-9 rounded-md border-[#1E293B] bg-[#090D16] text-xs text-foreground"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="new-password" className="text-xs">
+                      {tSettings("newPasswordLabel")}
+                    </Label>
+                    <Input
+                      id="new-password"
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={8}
+                      value={newPassword}
+                      disabled={passwordBusy}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="h-9 rounded-md border-[#1E293B] bg-[#090D16] text-xs text-foreground"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="confirm-password" className="text-xs">
+                      {tSettings("confirmPasswordLabel")}
+                    </Label>
+                    <Input
+                      id="confirm-password"
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={8}
+                      value={confirmPassword}
+                      disabled={passwordBusy}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="h-9 rounded-md border-[#1E293B] bg-[#090D16] text-xs text-foreground"
+                    />
+                  </div>
+                </div>
+
+                {passwordFeedback && (
+                  <div
+                    role="status"
+                    className={cn(
+                      "flex items-center gap-2 rounded-md border px-3 py-2 text-xs",
+                      passwordFeedback.type === "success"
+                        ? "border-[#10B981]/35 bg-[#10B981]/10 text-[#10B981]"
+                        : "border-[#EF4444]/35 bg-[#EF4444]/10 text-[#EF4444]"
+                    )}
+                  >
+                    {passwordFeedback.type === "success" ? (
+                      <CheckCircle2 className="size-3.5 shrink-0" />
+                    ) : (
+                      <AlertCircle className="size-3.5 shrink-0" />
+                    )}
+                    <span>{passwordFeedback.text}</span>
+                  </div>
+                )}
+
+                <div className="flex justify-end">
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    size="sm"
+                    disabled={passwordBusy}
+                    className="h-8 gap-1.5 rounded-md border-[#1E293B] bg-[#151E2E] px-3 text-xs font-medium text-foreground hover:border-[#334155]"
+                  >
+                    <KeyRound className="size-3.5" />
+                    {passwordBusy
+                      ? tSettings("changingPasswordButton")
+                      : tSettings("changePasswordButton")}
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
 
         {/* Data Importer Panel */}
         <section className="space-y-5 rounded-xl border border-border bg-card p-5">

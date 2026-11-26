@@ -53,6 +53,7 @@ interface AuthContextValue {
   register: (payload: RegisterPayload) => Promise<void>;
   logout: () => void;
   setActiveWorkspaceId: (workspaceId: string) => void;
+  refreshSession: () => Promise<void>;
 }
 
 const AuthContext = React.createContext<AuthContextValue | null>(null);
@@ -200,6 +201,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     writeAuthStorage(updated);
   }, []);
 
+  const refreshSession = React.useCallback(async () => {
+    const current = readAuthStorage();
+    if (!current?.accessToken) return;
+    const me = await apiClient.get<MeApiResponse>("/auth/me", {
+      skipAuthRedirect: false,
+    });
+    const latest = readAuthStorage();
+    if (!latest?.accessToken) return;
+    writeAuthStorage({
+      accessToken: latest.accessToken,
+      user: me.user,
+      workspaces: me.workspaces,
+      activeWorkspaceId: resolveActiveWorkspaceId(
+        me.workspaces,
+        latest.activeWorkspaceId
+      ),
+    });
+  }, []);
+
   const activeWorkspace = React.useMemo(() => {
     if (!state?.workspaces?.length) return null;
     return (
@@ -223,6 +243,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       register,
       logout,
       setActiveWorkspaceId,
+      refreshSession,
     }),
     [
       state,
@@ -233,6 +254,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       register,
       logout,
       setActiveWorkspaceId,
+      refreshSession,
     ]
   );
 

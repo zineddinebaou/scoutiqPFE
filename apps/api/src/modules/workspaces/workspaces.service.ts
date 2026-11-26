@@ -16,6 +16,7 @@ import {
 import { ActivityService } from './activity.service.js';
 import type { AddWorkspaceMemberDto } from './dto/add-workspace-member.dto.js';
 import type { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
+import type { UpdateWorkspaceDto } from './dto/update-workspace.dto.js';
 
 const BCRYPT_SALT_ROUNDS = 12;
 
@@ -303,5 +304,71 @@ export class WorkspacesService {
     });
 
     return { deleted: true, memberId };
+  }
+
+  async updateCurrentWorkspace(
+    workspaceId: string,
+    dto: UpdateWorkspaceDto,
+    actorUserId?: string,
+  ) {
+    const updateData: {
+      name?: string;
+      country?: string | null;
+      league?: string | null;
+    } = {};
+
+    if (dto.name !== undefined) {
+      const trimmedName = dto.name.trim();
+      if (trimmedName.length < 2) {
+        throw new BadRequestException(
+          'Club workspace name must be at least 2 characters.',
+        );
+      }
+      updateData.name = trimmedName;
+    }
+
+    if (dto.country !== undefined) {
+      updateData.country =
+        dto.country === null ? null : dto.country.trim() || null;
+    }
+
+    if (dto.league !== undefined) {
+      updateData.league =
+        dto.league === null ? null : dto.league.trim() || null;
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      throw new BadRequestException(
+        'Provide at least one workspace field (name, country, or league) to update.',
+      );
+    }
+
+    const updated = await this.prisma.workspace.update({
+      where: { id: workspaceId },
+      data: updateData,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        country: true,
+        league: true,
+        isSynthetic: true,
+        updatedAt: true,
+      },
+    });
+
+    await this.activityService?.record({
+      workspaceId,
+      actorUserId,
+      actionType: 'WORKSPACE_UPDATED',
+      entityTitle: updated.name,
+      entityLink: '/settings',
+      metadata: {
+        country: updated.country,
+        league: updated.league,
+      },
+    });
+
+    return updated;
   }
 }

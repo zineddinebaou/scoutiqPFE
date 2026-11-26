@@ -1,5 +1,6 @@
 import {
   Binoculars,
+  Building2,
   CheckCircle2,
   ClipboardList,
   CreditCard,
@@ -18,6 +19,7 @@ const KNOWN_ACTIONS = new Set<string>([
   "PIPELINE_MOVED",
   "MEMBER_ADDED",
   "SUBSCRIPTION_UPDATED",
+  "WORKSPACE_UPDATED",
   "DATA_EXPORTED",
 ]);
 
@@ -70,6 +72,11 @@ export function getActivityBadgeStyle(actionType: WorkspaceActivityAction): {
         icon: CreditCard,
         colorClass:
           "border-signal-emerald/35 bg-signal-emerald/12 text-signal-emerald",
+      };
+    case "WORKSPACE_UPDATED":
+      return {
+        icon: Building2,
+        colorClass: "border-signal-cyan/35 bg-signal-cyan/12 text-signal-cyan",
       };
     case "DATA_EXPORTED":
       return {

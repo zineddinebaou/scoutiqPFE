@@ -10,6 +10,7 @@ export type WorkspaceActivityAction =
   | 'PIPELINE_MOVED'
   | 'MEMBER_ADDED'
   | 'SUBSCRIPTION_UPDATED'
+  | 'WORKSPACE_UPDATED'
   | 'DATA_EXPORTED';
 
 export interface RecordActivityParams {

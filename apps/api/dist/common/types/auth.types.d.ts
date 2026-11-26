@@ -16,6 +16,7 @@ export interface WorkspaceSummary {
     name: string;
     slug: string;
     country: string | null;
+    league?: string | null;
     isSynthetic: boolean;
     role: WorkspaceRole;
 }

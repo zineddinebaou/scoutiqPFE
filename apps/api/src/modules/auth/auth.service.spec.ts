@@ -1,4 +1,8 @@
-import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { JwtService } from '@nestjs/jwt';
 import { WorkspaceRole } from '@prisma/client';
 import bcrypt from 'bcrypt';
@@ -8,12 +12,14 @@ import { AuthService } from './auth.service.js';
 
 describe('AuthService', () => {
   const userFindUniqueMock = vi.fn();
+  const userUpdateMock = vi.fn();
   const transactionMock = vi.fn();
   const signAsyncMock = vi.fn();
 
   const prismaMock = {
     user: {
       findUnique: userFindUniqueMock,
+      update: userUpdateMock,
     },
     $transaction: transactionMock,
   } as unknown as PrismaService;
@@ -26,6 +32,7 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     userFindUniqueMock.mockReset();
+    userUpdateMock.mockReset();
     transactionMock.mockReset();
     signAsyncMock.mockReset();
   });
@@ -157,5 +164,49 @@ describe('AuthService', () => {
         password: 'WrongPassword',
       }),
     ).rejects.toThrow(UnauthorizedException);
+  });
+
+  it('verifies currentPassword before hashing newPassword on updateProfile', async () => {
+    const oldHash = await bcrypt.hash('OldSecret123!', 10);
+    userFindUniqueMock.mockResolvedValue({
+      id: 'usr-1',
+      email: 'director@mca.dz',
+      passwordHash: oldHash,
+      fullName: 'Karim Ziani',
+      preferredLocale: 'en',
+      isActive: true,
+    });
+
+    await expect(
+      authService.updateProfile('usr-1', {
+        currentPassword: 'WrongCurrentPassword',
+        newPassword: 'NewStrongPassword9!',
+      }),
+    ).rejects.toThrow(BadRequestException);
+    expect(userUpdateMock).not.toHaveBeenCalled();
+
+    userUpdateMock.mockResolvedValue({
+      id: 'usr-1',
+      email: 'director@mca.dz',
+      fullName: 'Karim Ziani Jr',
+      preferredLocale: 'en',
+      isActive: true,
+    });
+
+    const updated = await authService.updateProfile('usr-1', {
+      fullName: 'Karim Ziani Jr',
+      currentPassword: 'OldSecret123!',
+      newPassword: 'NewStrongPassword9!',
+    });
+
+    expect(updated.fullName).toBe('Karim Ziani Jr');
+    const updateArgs = userUpdateMock.mock.calls[0][0].data as {
+      fullName: string;
+      passwordHash: string;
+    };
+    expect(updateArgs.passwordHash).not.toBe('NewStrongPassword9!');
+    expect(
+      await bcrypt.compare('NewStrongPassword9!', updateArgs.passwordHash),
+    ).toBe(true);
   });
 });

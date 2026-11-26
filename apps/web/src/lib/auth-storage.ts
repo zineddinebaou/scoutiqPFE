@@ -19,6 +19,7 @@ export interface AuthWorkspace {
   name: string;
   slug: string;
   country: string | null;
+  league?: string | null;
   isSynthetic: boolean;
   role: WorkspaceRole;
 }
