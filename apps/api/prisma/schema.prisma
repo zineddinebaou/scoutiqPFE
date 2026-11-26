@@ -82,6 +82,17 @@ enum UsageMetricType {
   DATA_EXPORT
 }
 
+enum MatchVenue {
+  HOME
+  AWAY
+  NEUTRAL
+}
+
+enum ScoutingMode {
+  LIVE_STADIUM
+  VIDEO_ANALYSIS
+}
+
 // ---------------------------------------------------------------------------
 // Workspace & Auth Layer
 // ---------------------------------------------------------------------------
@@ -105,6 +116,7 @@ model User {
   createdScoutingTasks  ScoutingAssignment[] @relation("ScoutingAssignmentAssigner")
   assignedPipelineRows  PipelineEntry[]      @relation("PipelineScout")
   workspaceActivities   WorkspaceActivity[]  @relation("ActivityActor")
+  matchScoutingLogs     MatchScoutingLog[]   @relation("MatchLogScout")
 }
 
 model Workspace {
@@ -125,6 +137,7 @@ model Workspace {
   scoutingAssignments ScoutingAssignment[]
   pipelineEntries     PipelineEntry[]
   activities          WorkspaceActivity[]
+  matchScoutingLogs   MatchScoutingLog[]
 }
 
 // ---------------------------------------------------------------------------
@@ -283,6 +296,7 @@ model Player {
   scoutAssignments    ScoutAssignment[]
   scoutingAssignments ScoutingAssignment[]
   pipelineEntries     PipelineEntry[]
+  matchScoutingLogs   MatchScoutingLog[]
 
   @@index([fullName])
   @@index([primaryPosition])
@@ -493,4 +507,29 @@ model WorkspaceActivity {
   actor     User?     @relation("ActivityActor", fields: [actorUserId], references: [id], onDelete: SetNull)
 
   @@index([workspaceId, createdAt])
+}
+
+model MatchScoutingLog {
+  id            String       @id @default(cuid())
+  workspaceId   String
+  playerId      String
+  scoutUserId   String
+  opponent      String
+  competition   String
+  matchDate     DateTime
+  venue         MatchVenue   @default(HOME)
+  scoutingMode  ScoutingMode @default(LIVE_STADIUM)
+  minutesPlayed Int
+  startedMatch  Boolean      @default(true)
+  matchRating   Float
+  tacticalNotes String
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  player    Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  scout     User      @relation("MatchLogScout", fields: [scoutUserId], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId, matchDate])
+  @@index([workspaceId, playerId])
 }

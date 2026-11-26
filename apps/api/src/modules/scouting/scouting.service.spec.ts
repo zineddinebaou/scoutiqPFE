@@ -40,6 +40,10 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
   const pipelineFindMany = vi.fn();
   const pipelineUpdateMany = vi.fn();
   const pipelineGroupBy = vi.fn();
+  const matchLogFindMany = vi.fn();
+  const matchLogFindFirst = vi.fn();
+  const matchLogCreate = vi.fn();
+  const matchLogDeleteMany = vi.fn();
 
   const prismaMock = {
     shortlist: {
@@ -82,6 +86,12 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
       findMany: pipelineFindMany,
       updateMany: pipelineUpdateMany,
       groupBy: pipelineGroupBy,
+    },
+    matchScoutingLog: {
+      findMany: matchLogFindMany,
+      findFirst: matchLogFindFirst,
+      create: matchLogCreate,
+      deleteMany: matchLogDeleteMany,
     },
   } as unknown as PrismaService;
 
@@ -255,5 +265,59 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
     ).rejects.toThrow(ForbiddenException);
 
     expect(scoutingAssignmentUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it('scopes deleteMatchLog by workspaceId and allows creator or scouting leadership while rejecting other scouts', async () => {
+    matchLogFindFirst.mockResolvedValueOnce(null);
+    await expect(
+      service.deleteMatchLog(
+        {
+          id: 'wm-b',
+          workspaceId: 'ws-b',
+          userId: 'usr-b',
+          role: WorkspaceRole.CLUB_ADMIN,
+          workspace: { id: 'ws-b', name: 'Club B', slug: 'club-b' },
+        },
+        'log-from-ws-a',
+      ),
+    ).rejects.toThrow(NotFoundException);
+
+    matchLogFindFirst.mockResolvedValueOnce({
+      id: 'log-1',
+      scoutUserId: 'usr-other',
+    });
+    await expect(
+      service.deleteMatchLog(
+        {
+          id: 'wm-scout',
+          workspaceId: 'ws-a',
+          userId: 'usr-scout-1',
+          role: WorkspaceRole.SCOUT,
+          workspace: { id: 'ws-a', name: 'Club A', slug: 'club-a' },
+        },
+        'log-1',
+      ),
+    ).rejects.toThrow(ForbiddenException);
+    expect(matchLogDeleteMany).not.toHaveBeenCalled();
+
+    matchLogFindFirst.mockResolvedValueOnce({
+      id: 'log-1',
+      scoutUserId: 'usr-other',
+    });
+    await expect(
+      service.deleteMatchLog(
+        {
+          id: 'wm-head',
+          workspaceId: 'ws-a',
+          userId: 'usr-head',
+          role: WorkspaceRole.HEAD_SCOUT,
+          workspace: { id: 'ws-a', name: 'Club A', slug: 'club-a' },
+        },
+        'log-1',
+      ),
+    ).resolves.toEqual({ deleted: true, id: 'log-1' });
+    expect(matchLogDeleteMany).toHaveBeenCalledWith({
+      where: { id: 'log-1', workspaceId: 'ws-a' },
+    });
   });
 });

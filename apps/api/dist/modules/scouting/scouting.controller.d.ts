@@ -1,10 +1,12 @@
 import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
 import { CreateAssignmentDto } from './dto/create-assignment.dto.js';
+import { CreateMatchLogDto } from './dto/create-match-log.dto.js';
 import { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
 import { CreateShortlistDto } from './dto/create-shortlist.dto.js';
 import { QueryAssignmentsDto } from './dto/query-assignments.dto.js';
+import { QueryMatchLogsDto } from './dto/query-match-logs.dto.js';
 import { QueryReportsDto } from './dto/query-reports.dto.js';
 import { UpdateAssignmentStatusDto } from './dto/update-assignment-status.dto.js';
 import { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js';
@@ -464,6 +466,66 @@ export declare class ScoutingController {
         dueDate: Date | null;
         assignedByUserId: string;
     }) | null>;
+    listMatchLogs(workspaceId: string, query: QueryMatchLogsDto): Promise<{
+        id: string;
+        workspaceId: string;
+        playerId: string;
+        scoutUserId: string;
+        opponent: string;
+        competition: string;
+        matchDate: Date;
+        venue: string;
+        scoutingMode: string;
+        minutesPlayed: number;
+        startedMatch: boolean;
+        matchRating: number;
+        tacticalNotes: string;
+        createdAt: Date;
+        updatedAt: Date;
+        player: {
+            id: string;
+            fullName: string;
+            primaryPosition: string;
+            clubName: string | null;
+            isSynthetic: boolean;
+        };
+        scout: {
+            id: string;
+            fullName: string;
+        };
+    }[]>;
+    createMatchLog(workspaceId: string, userId: string, dto: CreateMatchLogDto): Promise<{
+        id: string;
+        workspaceId: string;
+        playerId: string;
+        scoutUserId: string;
+        opponent: string;
+        competition: string;
+        matchDate: Date;
+        venue: string;
+        scoutingMode: string;
+        minutesPlayed: number;
+        startedMatch: boolean;
+        matchRating: number;
+        tacticalNotes: string;
+        createdAt: Date;
+        updatedAt: Date;
+        player: {
+            id: string;
+            fullName: string;
+            primaryPosition: string;
+            clubName: string | null;
+            isSynthetic: boolean;
+        };
+        scout: {
+            id: string;
+            fullName: string;
+        };
+    }>;
+    deleteMatchLog(workspaceMember: WorkspaceMemberContext, matchLogId: string): Promise<{
+        deleted: boolean;
+        id: string;
+    }>;
     getDashboard(workspaceId: string): Promise<{
         workspaceId: string;
         metrics: {

@@ -192,6 +192,9 @@ describe('Multi-Tenant Workspace Isolation (e2e)', () => {
         await prisma.workspaceActivity.deleteMany({
           where: { workspaceId: { in: workspaceIds } },
         });
+        await prisma.matchScoutingLog.deleteMany({
+          where: { workspaceId: { in: workspaceIds } },
+        });
         await prisma.scoutingAssignment.deleteMany({
           where: { workspaceId: { in: workspaceIds } },
         });
@@ -534,5 +537,92 @@ describe('Multi-Tenant Workspace Isolation (e2e)', () => {
         (m) => m.reportsCount === 0 && m.completedAssignmentsCount === 0,
       ),
     ).toBe(true);
+  });
+
+  it('strictly isolates match scouting logs between Club A and Club B on list and delete', async () => {
+    const createRes = await request(app.getHttpServer())
+      .post('/api/v1/scouting/match-logs')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({
+        playerId: testPlayerId,
+        opponent: `USM Alger ${uniqueSuffix}`,
+        competition: 'Algerian Ligue Professionnelle 1',
+        matchDate: '2026-11-22T18:00:00Z',
+        venue: 'AWAY',
+        scoutingMode: 'LIVE_STADIUM',
+        minutesPlayed: 88,
+        startedMatch: true,
+        matchRating: 8.4,
+        tacticalNotes: 'Club A private live match observation log.',
+      })
+      .expect(201);
+
+    const clubALog = createRes.body as {
+      id: string;
+      workspaceId: string;
+      playerId: string;
+      scoutUserId: string;
+      opponent: string;
+      player: { id: string; fullName: string; clubName: string | null };
+      scout: { id: string; fullName: string };
+    };
+    expect(clubALog.id).toBeTruthy();
+    expect(clubALog.workspaceId).toBe(clubAWorkspaceId);
+    expect(clubALog.player.id).toBe(testPlayerId);
+    expect(clubALog.scout.id).toBe(clubAUserId);
+
+    // Club B spoofing Club A header is blocked with 403
+    await request(app.getHttpServer())
+      .get('/api/v1/scouting/match-logs')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(403);
+
+    await request(app.getHttpServer())
+      .delete(`/api/v1/scouting/match-logs/${clubALog.id}`)
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(403);
+
+    // Club B listing with its own workspace cannot see Club A's match log
+    const clubBListRes = await request(app.getHttpServer())
+      .get('/api/v1/scouting/match-logs')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(200);
+
+    expect(Array.isArray(clubBListRes.body)).toBe(true);
+    expect(
+      (clubBListRes.body as Array<{ id: string }>).some(
+        (l) => l.id === clubALog.id,
+      ),
+    ).toBe(false);
+
+    // Club B attempting to delete Club A's match log under Club B workspace returns 404 Not Found
+    await request(app.getHttpServer())
+      .delete(`/api/v1/scouting/match-logs/${clubALog.id}`)
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(404);
+
+    // Club A still sees its match log when filtering by playerId and can delete it
+    const clubAListRes = await request(app.getHttpServer())
+      .get(`/api/v1/scouting/match-logs?playerId=${encodeURIComponent(testPlayerId)}`)
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(200);
+
+    expect(
+      (clubAListRes.body as Array<{ id: string }>).some(
+        (l) => l.id === clubALog.id,
+      ),
+    ).toBe(true);
+
+    await request(app.getHttpServer())
+      .delete(`/api/v1/scouting/match-logs/${clubALog.id}`)
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(200);
   });
 });

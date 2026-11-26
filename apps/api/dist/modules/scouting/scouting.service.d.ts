@@ -4,10 +4,12 @@ import { SubscriptionEnforcementService } from '../billing/subscription-enforcem
 import { ActivityService } from '../workspaces/activity.service.js';
 import type { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
 import type { CreateAssignmentDto } from './dto/create-assignment.dto.js';
+import type { CreateMatchLogDto } from './dto/create-match-log.dto.js';
 import type { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import type { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
 import type { CreateShortlistDto } from './dto/create-shortlist.dto.js';
 import type { QueryAssignmentsDto } from './dto/query-assignments.dto.js';
+import type { QueryMatchLogsDto } from './dto/query-match-logs.dto.js';
 import type { QueryReportsDto } from './dto/query-reports.dto.js';
 import type { UpdateAssignmentStatusDto } from './dto/update-assignment-status.dto.js';
 import type { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js';
@@ -558,5 +560,66 @@ export declare class ScoutingService {
             recommendation: import("@prisma/client").$Enums.RecommendationType;
             isApproved: boolean;
         }[];
+    }>;
+    private formatMatchLogRow;
+    listMatchLogs(workspaceId: string, query: QueryMatchLogsDto): Promise<{
+        id: string;
+        workspaceId: string;
+        playerId: string;
+        scoutUserId: string;
+        opponent: string;
+        competition: string;
+        matchDate: Date;
+        venue: string;
+        scoutingMode: string;
+        minutesPlayed: number;
+        startedMatch: boolean;
+        matchRating: number;
+        tacticalNotes: string;
+        createdAt: Date;
+        updatedAt: Date;
+        player: {
+            id: string;
+            fullName: string;
+            primaryPosition: string;
+            clubName: string | null;
+            isSynthetic: boolean;
+        };
+        scout: {
+            id: string;
+            fullName: string;
+        };
+    }[]>;
+    createMatchLog(workspaceId: string, scoutUserId: string, dto: CreateMatchLogDto): Promise<{
+        id: string;
+        workspaceId: string;
+        playerId: string;
+        scoutUserId: string;
+        opponent: string;
+        competition: string;
+        matchDate: Date;
+        venue: string;
+        scoutingMode: string;
+        minutesPlayed: number;
+        startedMatch: boolean;
+        matchRating: number;
+        tacticalNotes: string;
+        createdAt: Date;
+        updatedAt: Date;
+        player: {
+            id: string;
+            fullName: string;
+            primaryPosition: string;
+            clubName: string | null;
+            isSynthetic: boolean;
+        };
+        scout: {
+            id: string;
+            fullName: string;
+        };
+    }>;
+    deleteMatchLog(workspaceMember: WorkspaceMemberContext, matchLogId: string): Promise<{
+        deleted: boolean;
+        id: string;
     }>;
 }

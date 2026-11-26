@@ -3,12 +3,14 @@ import { resolve } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import {
   AssignmentStatus,
+  MatchVenue,
   PipelineStage,
   PlanTier,
   PreferredFoot,
   PriorityLevel,
   PrismaClient,
   RecommendationType,
+  ScoutingMode,
   SubscriptionStatus,
 } from '@prisma/client';
 
@@ -1603,8 +1605,75 @@ async function main() {
         });
       }
 
+      const demoMatchLogs = [
+        {
+          id: `seed-match-log-1-${workspaceId}`,
+          playerId: 'seed-player-09',
+          opponent: 'CR Belouizdad',
+          competition: 'Algerian Ligue Professionnelle 1',
+          matchDate: new Date('2026-11-20T17:00:00Z'),
+          venue: MatchVenue.HOME,
+          scoutingMode: ScoutingMode.LIVE_STADIUM,
+          minutesPlayed: 90,
+          startedMatch: true,
+          matchRating: 8.6,
+          tacticalNotes:
+            'SYNTHETIC DEMO LOG: Controlled tempo from single-pivot base, 9 progressive passes bypassing first press line.',
+        },
+        {
+          id: `seed-match-log-2-${workspaceId}`,
+          playerId: 'seed-player-01',
+          opponent: 'USM Alger',
+          competition: 'Algerian Ligue Professionnelle 1',
+          matchDate: new Date('2026-11-18T19:00:00Z'),
+          venue: MatchVenue.AWAY,
+          scoutingMode: ScoutingMode.LIVE_STADIUM,
+          minutesPlayed: 90,
+          startedMatch: true,
+          matchRating: 8.1,
+          tacticalNotes:
+            'SYNTHETIC DEMO LOG: Dominant defending wide left channel, clean left-footed switches to right touchline.',
+        },
+        {
+          id: `seed-match-log-3-${workspaceId}`,
+          playerId: 'seed-player-17',
+          opponent: 'JS Kabylie',
+          competition: 'Algerian Ligue Professionnelle 1',
+          matchDate: new Date('2026-11-12T16:30:00Z'),
+          venue: MatchVenue.HOME,
+          scoutingMode: ScoutingMode.VIDEO_ANALYSIS,
+          minutesPlayed: 74,
+          startedMatch: true,
+          matchRating: 7.7,
+          tacticalNotes:
+            'SYNTHETIC DEMO LOG: Sharp inside-right half-space carries; subbed at 74 min after heavy pressing workload.',
+        },
+      ];
+
+      for (const log of demoMatchLogs) {
+        await prisma.matchScoutingLog.upsert({
+          where: { id: log.id },
+          update: {
+            opponent: log.opponent,
+            competition: log.competition,
+            matchDate: log.matchDate,
+            venue: log.venue,
+            scoutingMode: log.scoutingMode,
+            minutesPlayed: log.minutesPlayed,
+            startedMatch: log.startedMatch,
+            matchRating: log.matchRating,
+            tacticalNotes: log.tacticalNotes,
+          },
+          create: {
+            ...log,
+            workspaceId,
+            scoutUserId: authorId,
+          },
+        });
+      }
+
       console.log(
-        `Seeded demo scouting data for workspace "${existingWorkspace.name}" (${workspaceId}): 1 shortlist (3 players), 2 reports, 3 pipeline entries, 2 assignments.`,
+        `Seeded demo scouting data for workspace "${existingWorkspace.name}" (${workspaceId}): 1 shortlist (3 players), 2 reports, 3 pipeline entries, 2 assignments, 3 match logs.`,
       );
     }
   } finally {

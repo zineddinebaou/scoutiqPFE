@@ -20,10 +20,12 @@ import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
 import { CreateAssignmentDto } from './dto/create-assignment.dto.js';
+import { CreateMatchLogDto } from './dto/create-match-log.dto.js';
 import { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
 import { CreateShortlistDto } from './dto/create-shortlist.dto.js';
 import { QueryAssignmentsDto } from './dto/query-assignments.dto.js';
+import { QueryMatchLogsDto } from './dto/query-match-logs.dto.js';
 import { QueryReportsDto } from './dto/query-reports.dto.js';
 import { UpdateAssignmentStatusDto } from './dto/update-assignment-status.dto.js';
 import { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js';
@@ -68,6 +70,15 @@ let ScoutingController = class ScoutingController {
     }
     updateAssignmentStatus(workspaceMember, assignmentId, dto) {
         return this.scoutingService.updateAssignmentStatus(workspaceMember, assignmentId, dto);
+    }
+    listMatchLogs(workspaceId, query) {
+        return this.scoutingService.listMatchLogs(workspaceId, query);
+    }
+    createMatchLog(workspaceId, userId, dto) {
+        return this.scoutingService.createMatchLog(workspaceId, userId, dto);
+    }
+    deleteMatchLog(workspaceMember, matchLogId) {
+        return this.scoutingService.deleteMatchLog(workspaceMember, matchLogId);
     }
     getDashboard(workspaceId) {
         return this.scoutingService.getDashboardSummary(workspaceId);
@@ -176,6 +187,32 @@ __decorate([
     __metadata("design:paramtypes", [Object, String, UpdateAssignmentStatusDto]),
     __metadata("design:returntype", void 0)
 ], ScoutingController.prototype, "updateAssignmentStatus", null);
+__decorate([
+    Get('match-logs'),
+    __param(0, CurrentWorkspace('workspaceId')),
+    __param(1, Query()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, QueryMatchLogsDto]),
+    __metadata("design:returntype", void 0)
+], ScoutingController.prototype, "listMatchLogs", null);
+__decorate([
+    Post('match-logs'),
+    Roles(WorkspaceRole.CLUB_ADMIN, WorkspaceRole.SPORTING_DIRECTOR, WorkspaceRole.HEAD_SCOUT, WorkspaceRole.SCOUT, WorkspaceRole.ANALYST),
+    __param(0, CurrentWorkspace('workspaceId')),
+    __param(1, CurrentUser('id')),
+    __param(2, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, CreateMatchLogDto]),
+    __metadata("design:returntype", void 0)
+], ScoutingController.prototype, "createMatchLog", null);
+__decorate([
+    Delete('match-logs/:id'),
+    __param(0, CurrentWorkspace()),
+    __param(1, Param('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", void 0)
+], ScoutingController.prototype, "deleteMatchLog", null);
 __decorate([
     Get('dashboard'),
     __param(0, CurrentWorkspace('workspaceId')),

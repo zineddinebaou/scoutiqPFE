@@ -19,10 +19,12 @@ import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
 import { CreateAssignmentDto } from './dto/create-assignment.dto.js';
+import { CreateMatchLogDto } from './dto/create-match-log.dto.js';
 import { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
 import { CreateShortlistDto } from './dto/create-shortlist.dto.js';
 import { QueryAssignmentsDto } from './dto/query-assignments.dto.js';
+import { QueryMatchLogsDto } from './dto/query-match-logs.dto.js';
 import { QueryReportsDto } from './dto/query-reports.dto.js';
 import { UpdateAssignmentStatusDto } from './dto/update-assignment-status.dto.js';
 import { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js';
@@ -167,6 +169,42 @@ export class ScoutingController {
       assignmentId,
       dto,
     );
+  }
+
+  // -------------------------------------------------------------------------
+  // Match Scouting Logs
+  // -------------------------------------------------------------------------
+
+  @Get('match-logs')
+  listMatchLogs(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @Query() query: QueryMatchLogsDto,
+  ) {
+    return this.scoutingService.listMatchLogs(workspaceId, query);
+  }
+
+  @Post('match-logs')
+  @Roles(
+    WorkspaceRole.CLUB_ADMIN,
+    WorkspaceRole.SPORTING_DIRECTOR,
+    WorkspaceRole.HEAD_SCOUT,
+    WorkspaceRole.SCOUT,
+    WorkspaceRole.ANALYST,
+  )
+  createMatchLog(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: CreateMatchLogDto,
+  ) {
+    return this.scoutingService.createMatchLog(workspaceId, userId, dto);
+  }
+
+  @Delete('match-logs/:id')
+  deleteMatchLog(
+    @CurrentWorkspace() workspaceMember: WorkspaceMemberContext,
+    @Param('id') matchLogId: string,
+  ) {
+    return this.scoutingService.deleteMatchLog(workspaceMember, matchLogId);
   }
 
   // -------------------------------------------------------------------------

@@ -18,10 +18,12 @@ import { SubscriptionEnforcementService } from '../billing/subscription-enforcem
 import { ActivityService } from '../workspaces/activity.service.js';
 import type { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
 import type { CreateAssignmentDto } from './dto/create-assignment.dto.js';
+import type { CreateMatchLogDto } from './dto/create-match-log.dto.js';
 import type { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import type { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
 import type { CreateShortlistDto } from './dto/create-shortlist.dto.js';
 import type { QueryAssignmentsDto } from './dto/query-assignments.dto.js';
+import type { QueryMatchLogsDto } from './dto/query-match-logs.dto.js';
 import type { QueryReportsDto } from './dto/query-reports.dto.js';
 import type { UpdateAssignmentStatusDto } from './dto/update-assignment-status.dto.js';
 import type { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js';
@@ -698,5 +700,201 @@ export class ScoutingService {
         overallAssessment: report.summary,
       })),
     };
+  }
+
+  // -------------------------------------------------------------------------
+  // Match Scouting Logs
+  // -------------------------------------------------------------------------
+
+  private formatMatchLogRow(row: {
+    id: string;
+    workspaceId: string;
+    playerId: string;
+    scoutUserId: string;
+    opponent: string;
+    competition: string;
+    matchDate: Date;
+    venue: string;
+    scoutingMode: string;
+    minutesPlayed: number;
+    startedMatch: boolean;
+    matchRating: number;
+    tacticalNotes: string;
+    createdAt: Date;
+    updatedAt: Date;
+    player: {
+      id: string;
+      fullName: string;
+      primaryPosition: string;
+      isSynthetic: boolean;
+      currentClub: { name: string } | null;
+    };
+    scout: {
+      id: string;
+      fullName: string;
+    };
+  }) {
+    return {
+      id: row.id,
+      workspaceId: row.workspaceId,
+      playerId: row.playerId,
+      scoutUserId: row.scoutUserId,
+      opponent: row.opponent,
+      competition: row.competition,
+      matchDate: row.matchDate,
+      venue: row.venue,
+      scoutingMode: row.scoutingMode,
+      minutesPlayed: row.minutesPlayed,
+      startedMatch: row.startedMatch,
+      matchRating: row.matchRating,
+      tacticalNotes: row.tacticalNotes,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      player: {
+        id: row.player.id,
+        fullName: row.player.fullName,
+        primaryPosition: row.player.primaryPosition,
+        clubName: row.player.currentClub?.name ?? null,
+        isSynthetic: row.player.isSynthetic,
+      },
+      scout: {
+        id: row.scout.id,
+        fullName: row.scout.fullName,
+      },
+    };
+  }
+
+  async listMatchLogs(workspaceId: string, query: QueryMatchLogsDto) {
+    const rows = await this.prisma.matchScoutingLog.findMany({
+      where: {
+        workspaceId,
+        ...(query.playerId ? { playerId: query.playerId } : {}),
+      },
+      include: {
+        player: {
+          select: {
+            id: true,
+            fullName: true,
+            primaryPosition: true,
+            isSynthetic: true,
+            currentClub: {
+              select: { name: true },
+            },
+          },
+        },
+        scout: {
+          select: {
+            id: true,
+            fullName: true,
+          },
+        },
+      },
+      orderBy: [{ matchDate: 'desc' }, { createdAt: 'desc' }],
+    });
+
+    return rows.map((row) => this.formatMatchLogRow(row));
+  }
+
+  async createMatchLog(
+    workspaceId: string,
+    scoutUserId: string,
+    dto: CreateMatchLogDto,
+  ) {
+    const player = await this.prisma.player.findUnique({
+      where: { id: dto.playerId },
+      select: { id: true },
+    });
+
+    if (!player) {
+      throw new NotFoundException(`Player "${dto.playerId}" not found.`);
+    }
+
+    const created = await this.prisma.matchScoutingLog.create({
+      data: {
+        workspaceId,
+        playerId: dto.playerId,
+        scoutUserId,
+        opponent: dto.opponent.trim(),
+        competition: dto.competition.trim(),
+        matchDate: new Date(dto.matchDate),
+        venue: dto.venue,
+        scoutingMode: dto.scoutingMode,
+        minutesPlayed: dto.minutesPlayed,
+        startedMatch: dto.startedMatch,
+        matchRating: dto.matchRating,
+        tacticalNotes: dto.tacticalNotes.trim(),
+      },
+      include: {
+        player: {
+          select: {
+            id: true,
+            fullName: true,
+            primaryPosition: true,
+            isSynthetic: true,
+            currentClub: {
+              select: { name: true },
+            },
+          },
+        },
+        scout: {
+          select: {
+            id: true,
+            fullName: true,
+          },
+        },
+      },
+    });
+
+    await this.activityService?.record({
+      workspaceId,
+      actorUserId: scoutUserId,
+      actionType: 'MATCH_LOG_CREATED',
+      entityTitle: `${created.player.fullName} vs ${created.opponent}`,
+      entityLink: `/players/${created.playerId}`,
+      metadata: {
+        matchLogId: created.id,
+        playerId: created.playerId,
+        opponent: created.opponent,
+        scoutingMode: created.scoutingMode,
+        matchRating: created.matchRating,
+      },
+    });
+
+    return this.formatMatchLogRow(created);
+  }
+
+  async deleteMatchLog(
+    workspaceMember: WorkspaceMemberContext,
+    matchLogId: string,
+  ) {
+    const { workspaceId, userId, role } = workspaceMember;
+
+    const existing = await this.prisma.matchScoutingLog.findFirst({
+      where: { id: matchLogId, workspaceId },
+      select: { id: true, scoutUserId: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException(
+        `Match scouting log "${matchLogId}" not found in this workspace.`,
+      );
+    }
+
+    const canManageAny =
+      role === WorkspaceRole.CLUB_ADMIN ||
+      role === WorkspaceRole.SPORTING_DIRECTOR ||
+      role === WorkspaceRole.HEAD_SCOUT;
+
+    if (!canManageAny && existing.scoutUserId !== userId) {
+      throw new ForbiddenException(
+        'Only the log author or scouting leadership can delete this match scouting log.',
+      );
+    }
+
+    await this.prisma.matchScoutingLog.deleteMany({
+      where: { id: matchLogId, workspaceId },
+    });
+
+    return { deleted: true, id: matchLogId };
   }
 }
