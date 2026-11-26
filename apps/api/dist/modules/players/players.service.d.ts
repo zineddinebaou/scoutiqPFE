@@ -1,6 +1,30 @@
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { QueryPlayersDto } from './dto/query-players.dto.js';
+export interface DiscoveryHighlightMetric {
+    key: 'scoutIqRating' | 'progressivePassesPer90' | 'xgPlusXaPer90' | 'tacklesPlusInterceptionsPer90';
+    value: number;
+    per90: number | null;
+}
+export interface DiscoveryPlayerItem {
+    id: string;
+    fullName: string;
+    age: number | null;
+    nationality: string;
+    primaryPosition: string;
+    clubName: string | null;
+    minutesPlayed: number;
+    scoutIqRating: number | null;
+    isSynthetic: boolean;
+    highlightMetric: DiscoveryHighlightMetric;
+}
+export interface DiscoveryCohortsResponse {
+    minMinutesThreshold: number;
+    u21Talents: DiscoveryPlayerItem[];
+    progressivePassers: DiscoveryPlayerItem[];
+    clinicalAttackers: DiscoveryPlayerItem[];
+    ballWinners: DiscoveryPlayerItem[];
+}
 export declare class PlayersService {
     private readonly prisma;
     constructor(prisma: PrismaService);
@@ -248,6 +272,7 @@ export declare class PlayersService {
             positionsRepresented: string[];
         };
     }>;
+    getDiscoveryCohorts(): Promise<DiscoveryCohortsResponse>;
     private buildWhereClause;
     private buildSqlOrderBy;
     private serializeListItem;

@@ -12,6 +12,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import { ComparePlayersDto } from './dto/compare-players.dto.js';
 import { QueryPlayersDto } from './dto/query-players.dto.js';
 import { PlayersService } from './players.service.js';
@@ -22,6 +23,9 @@ let PlayersController = class PlayersController {
     }
     findAll(query) {
         return this.playersService.findAll(query);
+    }
+    discovery() {
+        return this.playersService.getDiscoveryCohorts();
     }
     compare(query) {
         return this.playersService.comparePlayers(query.ids);
@@ -37,6 +41,13 @@ __decorate([
     __metadata("design:paramtypes", [QueryPlayersDto]),
     __metadata("design:returntype", void 0)
 ], PlayersController.prototype, "findAll", null);
+__decorate([
+    Get('discovery'),
+    UseGuards(WorkspaceGuard),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], PlayersController.prototype, "discovery", null);
 __decorate([
     Get('compare'),
     __param(0, Query()),

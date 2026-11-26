@@ -4,6 +4,43 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import type { QueryPlayersDto } from './dto/query-players.dto.js';
 
 const LOW_SAMPLE_MINUTES_THRESHOLD = 900;
+const DISCOVERY_MIN_MINUTES = 270;
+const DISCOVERY_COHORT_LIMIT = 4;
+
+export interface DiscoveryHighlightMetric {
+  key:
+    | 'scoutIqRating'
+    | 'progressivePassesPer90'
+    | 'xgPlusXaPer90'
+    | 'tacklesPlusInterceptionsPer90';
+  value: number;
+  per90: number | null;
+}
+
+export interface DiscoveryPlayerItem {
+  id: string;
+  fullName: string;
+  age: number | null;
+  nationality: string;
+  primaryPosition: string;
+  clubName: string | null;
+  minutesPlayed: number;
+  scoutIqRating: number | null;
+  isSynthetic: boolean;
+  highlightMetric: DiscoveryHighlightMetric;
+}
+
+export interface DiscoveryCohortsResponse {
+  minMinutesThreshold: number;
+  u21Talents: DiscoveryPlayerItem[];
+  progressivePassers: DiscoveryPlayerItem[];
+  clinicalAttackers: DiscoveryPlayerItem[];
+  ballWinners: DiscoveryPlayerItem[];
+}
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
 
 function computeAge(dateOfBirth: Date | null): number | null {
   if (!dateOfBirth) {
@@ -159,6 +196,148 @@ export class PlayersService {
           ...new Set(ordered.map((p) => p.primaryPosition)),
         ],
       },
+    };
+  }
+
+  async getDiscoveryCohorts(): Promise<DiscoveryCohortsResponse> {
+    const players = await this.prisma.player.findMany({
+      where: {
+        seasonStats: {
+          some: { minutesPlayed: { gte: DISCOVERY_MIN_MINUTES } },
+        },
+      },
+      include: PLAYER_INCLUDE,
+    });
+
+    const eligible = players
+      .map((player) => {
+        const latestStat = player.seasonStats[0];
+        const minutesPlayed = latestStat?.minutesPlayed ?? null;
+        if (
+          !latestStat ||
+          minutesPlayed === null ||
+          minutesPlayed < DISCOVERY_MIN_MINUTES
+        ) {
+          return null;
+        }
+        return {
+          player,
+          latestStat,
+          minutesPlayed,
+          age: computeAge(player.dateOfBirth),
+        };
+      })
+      .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
+    type EligibleEntry = (typeof eligible)[number];
+
+    const toDiscoveryItem = (
+      entry: EligibleEntry,
+      highlightMetric: DiscoveryHighlightMetric,
+    ): DiscoveryPlayerItem => ({
+      id: entry.player.id,
+      fullName: entry.player.fullName,
+      age: entry.age,
+      nationality: entry.player.nationality,
+      primaryPosition: entry.player.primaryPosition,
+      clubName: entry.player.currentClub?.name ?? null,
+      minutesPlayed: entry.minutesPlayed,
+      scoutIqRating: entry.latestStat.scoutIqRating,
+      isSynthetic: entry.player.isSynthetic,
+      highlightMetric,
+    });
+
+    const buildTopCohort = (
+      scorer: (
+        entry: EligibleEntry,
+      ) => { sortScore: number; metric: DiscoveryHighlightMetric } | null,
+    ): DiscoveryPlayerItem[] => {
+      const scored = eligible
+        .map((entry) => {
+          const result = scorer(entry);
+          return result ? { entry, ...result } : null;
+        })
+        .filter((item): item is NonNullable<typeof item> => item !== null)
+        .sort((a, b) => {
+          const diff = b.sortScore - a.sortScore;
+          if (diff !== 0) return diff;
+          const minDiff = b.entry.minutesPlayed - a.entry.minutesPlayed;
+          if (minDiff !== 0) return minDiff;
+          return a.entry.player.fullName.localeCompare(b.entry.player.fullName);
+        })
+        .slice(0, DISCOVERY_COHORT_LIMIT);
+
+      return scored.map((item) => toDiscoveryItem(item.entry, item.metric));
+    };
+
+    const u21Talents = buildTopCohort((entry) => {
+      const rating = entry.latestStat.scoutIqRating;
+      if (entry.age === null || entry.age > 21 || rating === null) {
+        return null;
+      }
+      return {
+        sortScore: rating,
+        metric: {
+          key: 'scoutIqRating',
+          value: round2(rating),
+          per90: null,
+        },
+      };
+    });
+
+    const progressivePassers = buildTopCohort((entry) => {
+      const rawProg = entry.latestStat.progressivePasses;
+      if (rawProg === null) return null;
+      const nineties = entry.minutesPlayed / 90;
+      const ratePer90 = round2(rawProg / nineties);
+      return {
+        sortScore: ratePer90,
+        metric: {
+          key: 'progressivePassesPer90',
+          value: rawProg,
+          per90: ratePer90,
+        },
+      };
+    });
+
+    const clinicalAttackers = buildTopCohort((entry) => {
+      const { expectedGoals, expectedAssists } = entry.latestStat;
+      if (expectedGoals === null || expectedAssists === null) return null;
+      const rawTotal = round2(expectedGoals + expectedAssists);
+      const nineties = entry.minutesPlayed / 90;
+      const ratePer90 = round2(rawTotal / nineties);
+      return {
+        sortScore: ratePer90,
+        metric: {
+          key: 'xgPlusXaPer90',
+          value: rawTotal,
+          per90: ratePer90,
+        },
+      };
+    });
+
+    const ballWinners = buildTopCohort((entry) => {
+      const { tacklesWon, interceptions } = entry.latestStat;
+      if (tacklesWon === null || interceptions === null) return null;
+      const rawTotal = tacklesWon + interceptions;
+      const nineties = entry.minutesPlayed / 90;
+      const ratePer90 = round2(rawTotal / nineties);
+      return {
+        sortScore: ratePer90,
+        metric: {
+          key: 'tacklesPlusInterceptionsPer90',
+          value: rawTotal,
+          per90: ratePer90,
+        },
+      };
+    });
+
+    return {
+      minMinutesThreshold: DISCOVERY_MIN_MINUTES,
+      u21Talents,
+      progressivePassers,
+      clinicalAttackers,
+      ballWinners,
     };
   }
 

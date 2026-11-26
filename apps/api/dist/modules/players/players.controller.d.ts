@@ -58,6 +58,7 @@ export declare class PlayersController {
             totalPages: number;
         };
     }>;
+    discovery(): Promise<import("./players.service.js").DiscoveryCohortsResponse>;
     compare(query: ComparePlayersDto): Promise<{
         players: {
             imageUrl: string | null;

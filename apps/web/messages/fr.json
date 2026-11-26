@@ -1085,5 +1085,53 @@
       "confirmRemoveCancel": "Annuler",
       "confirmRemoveAction": "Retirer le membre"
     }
+  },
+  "Discovery": {
+    "title": "Découverte intelligente de joueurs",
+    "subtitle": "Cohortes analytiques mettant en avant les profils U21, les passeurs progressifs, les finisseurs décisifs et les récupérateurs",
+    "sampleFilterNotice": "Seuil d'échantillon minimum : {minutes}+ minutes jouées",
+    "loading": "Analyse des cohortes statistiques...",
+    "errorTitle": "Impossible de charger les cohortes de découverte",
+    "retry": "Réessayer",
+    "emptyCohort": "Aucun joueur ne remplit encore le seuil de temps de jeu pour cette cohorte.",
+    "compareCohort": "Comparer le Top {count}",
+    "cohorts": {
+      "u21Talents": {
+        "title": "Jeunes talents U21 à fort potentiel",
+        "subtitle": "Joueurs de 21 ans ou moins classés selon l'indice composite explicable ScoutIQ",
+        "badge": "COHORTE U21"
+      },
+      "progressivePassers": {
+        "title": "Passeurs progressifs",
+        "subtitle": "Relanceurs et organisateurs classés par passes progressives réussies par 90 min",
+        "badge": "PROGRESSION"
+      },
+      "clinicalAttackers": {
+        "title": "Attaquants décisifs & créateurs",
+        "subtitle": "Volume offensif classé par buts et passes décisives attendus combinés (xG + xA) / 90",
+        "badge": "DERNIER TIERS"
+      },
+      "ballWinners": {
+        "title": "Récupérateurs à fort volume",
+        "subtitle": "Défenseurs et milieux classés par tacles réussis + interceptions par 90 minutes",
+        "badge": "RÉCUPÉRATION"
+      }
+    },
+    "metrics": {
+      "scoutIqRating": "Note ScoutIQ",
+      "progressivePassesPer90": "Passes prog. / 90",
+      "xgPlusXaPer90": "xG + xA / 90",
+      "tacklesPlusInterceptionsPer90": "Tacles + Int. / 90"
+    },
+    "card": {
+      "ageUnit": "{age} ans",
+      "minutesBadge": "{minutes} min",
+      "rawTotal": "Total saison : {value}",
+      "ratingLabel": "ScoutIQ",
+      "syntheticBadge": "SYNTHETIC",
+      "viewProfile": "Voir le profil",
+      "compare": "Comparer",
+      "unknownClub": "Club non renseigné"
+    }
   }
 }

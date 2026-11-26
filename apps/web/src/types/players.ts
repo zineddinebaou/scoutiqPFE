@@ -207,3 +207,34 @@ export interface CreateScoutingReportPayload {
   overallAssessment?: string;
   recommendation: ScoutingRecommendation;
 }
+
+export type DiscoveryMetricKey =
+  | "scoutIqRating"
+  | "progressivePassesPer90"
+  | "xgPlusXaPer90"
+  | "tacklesPlusInterceptionsPer90";
+
+export interface DiscoveryPlayerItem {
+  id: string;
+  fullName: string;
+  age: number | null;
+  nationality: string;
+  primaryPosition: string;
+  clubName: string | null;
+  minutesPlayed: number;
+  scoutIqRating: number | null;
+  isSynthetic: boolean;
+  highlightMetric: {
+    key: DiscoveryMetricKey;
+    value: number;
+    per90: number | null;
+  };
+}
+
+export interface DiscoveryCohortsResponse {
+  minMinutesThreshold: number;
+  u21Talents: DiscoveryPlayerItem[];
+  progressivePassers: DiscoveryPlayerItem[];
+  clinicalAttackers: DiscoveryPlayerItem[];
+  ballWinners: DiscoveryPlayerItem[];
+}

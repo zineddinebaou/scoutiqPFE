@@ -196,5 +196,132 @@ describe('PlayersModule DTOs & PlayersService', () => {
         NotFoundException,
       );
     });
+
+    it('builds 4 discovery cohorts excluding sub-270-minute samples and capping at 4 per cohort', async () => {
+      const makeCandidate = (
+        id: string,
+        birthYear: number,
+        minutesPlayed: number,
+        overrides: {
+          scoutIqRating?: number;
+          progressivePasses?: number;
+          expectedGoals?: number;
+          expectedAssists?: number;
+          tacklesWon?: number;
+          interceptions?: number;
+        } = {},
+      ) => ({
+        id,
+        fullName: `Player ${id}`,
+        dateOfBirth: new Date(`${birthYear}-05-01T00:00:00Z`),
+        nationality: 'Algeria',
+        primaryPosition: 'CM',
+        secondaryPositions: [],
+        heightCm: 180,
+        preferredFoot: PreferredFoot.RIGHT,
+        currentClubId: 'club-1',
+        marketValueEur: 800000,
+        contractExpiresAt: null,
+        imageUrl: null,
+        dataSource: 'SYNTHETIC_DEMO_SEED',
+        sourceUrl: null,
+        isSynthetic: true,
+        dataConfidence: 0.9,
+        dataUpdatedAt: new Date('2026-11-25T12:00:00Z'),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        currentClub: {
+          id: 'club-1',
+          name: 'Paradou AC',
+          shortName: 'PAC',
+          country: 'Algeria',
+          competitionId: 'comp-1',
+          competition: {
+            id: 'comp-1',
+            name: 'Algerian Ligue Professionnelle 1',
+            shortName: 'Ligue Pro 1',
+          },
+        },
+        seasonStats: [
+          {
+            id: `stat-${id}`,
+            appearances: 15,
+            starts: 14,
+            minutesPlayed,
+            goals: 3,
+            assists: 2,
+            expectedGoals: overrides.expectedGoals ?? 2.0,
+            expectedAssists: overrides.expectedAssists ?? 1.5,
+            progressivePasses: overrides.progressivePasses ?? 60,
+            progressiveCarries: 30,
+            pressures: 150,
+            interceptions: overrides.interceptions ?? 15,
+            tacklesWon: overrides.tacklesWon ?? 18,
+            aerialDuelsWon: 14,
+            aerialDuelsTotal: 24,
+            per90Metrics: null,
+            percentiles: null,
+            scoutIqRating: overrides.scoutIqRating ?? 80,
+            sampleSizeSufficient: minutesPlayed >= 900,
+            dataSource: 'SYNTHETIC_DEMO_SEED',
+            isSynthetic: true,
+            dataConfidence: 0.9,
+            updatedAt: new Date('2026-11-25T12:00:00Z'),
+            season: { id: 's1', label: '2025/2026', isCurrent: true },
+            club: { id: 'club-1', name: 'Paradou AC', shortName: 'PAC' },
+            competition: {
+              id: 'comp-1',
+              name: 'Algerian Ligue Professionnelle 1',
+              shortName: 'Ligue Pro 1',
+            },
+          },
+        ],
+      });
+
+      findManyMock.mockResolvedValue([
+        // Excluded due to minutesPlayed < 270 despite huge per-90 noise
+        makeCandidate('noisy-u21', 2007, 90, {
+          scoutIqRating: 99,
+          progressivePasses: 50,
+        }),
+        makeCandidate('u21-top', 2006, 1800, {
+          scoutIqRating: 89.4,
+          progressivePasses: 140,
+        }),
+        makeCandidate('pass-king', 2000, 900, {
+          scoutIqRating: 85.0,
+          progressivePasses: 100, // 10.0/90
+        }),
+        makeCandidate('clinical-9', 2001, 900, {
+          expectedGoals: 6.0,
+          expectedAssists: 3.0, // 0.90/90
+        }),
+        makeCandidate('ball-winner', 2002, 900, {
+          tacklesWon: 40,
+          interceptions: 35, // 7.50/90
+        }),
+        makeCandidate('extra-1', 2006, 1200, { scoutIqRating: 82 }),
+        makeCandidate('extra-2', 2006, 1200, { scoutIqRating: 81 }),
+        makeCandidate('extra-3', 2006, 1200, { scoutIqRating: 79 }),
+        makeCandidate('extra-4', 2006, 1200, { scoutIqRating: 77 }),
+      ]);
+
+      const discovery = await service.getDiscoveryCohorts();
+
+      expect(discovery.minMinutesThreshold).toBe(270);
+      expect(discovery.u21Talents).toHaveLength(4);
+      expect(discovery.u21Talents[0].id).toBe('u21-top');
+      expect(
+        discovery.u21Talents.some((p) => p.id === 'noisy-u21'),
+      ).toBe(false);
+      expect(discovery.progressivePassers[0].id).toBe('pass-king');
+      expect(discovery.progressivePassers[0].highlightMetric).toEqual({
+        key: 'progressivePassesPer90',
+        value: 100,
+        per90: 10,
+      });
+      expect(discovery.clinicalAttackers[0].id).toBe('clinical-9');
+      expect(discovery.ballWinners[0].id).toBe('ball-winner');
+    });
   });
 });

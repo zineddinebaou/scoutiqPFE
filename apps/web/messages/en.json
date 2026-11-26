@@ -1085,5 +1085,53 @@
       "confirmRemoveCancel": "Cancel",
       "confirmRemoveAction": "Remove Member"
     }
+  },
+  "Discovery": {
+    "title": "Smart Player Discovery",
+    "subtitle": "Data-backed scouting cohorts surfacing U21 prospects, elite ball progressors, clinical forwards, and defensive ball-winners",
+    "sampleFilterNotice": "Minimum sample threshold: {minutes}+ minutes played",
+    "loading": "Scanning player telemetry cohorts...",
+    "errorTitle": "Unable to load discovery cohorts",
+    "retry": "Retry",
+    "emptyCohort": "No players meet the minimum playing-time threshold for this cohort yet.",
+    "compareCohort": "Compare Top {count}",
+    "cohorts": {
+      "u21Talents": {
+        "title": "U21 High-Ceiling Prospects",
+        "subtitle": "Players aged 21 or younger ranked by explainable ScoutIQ composite rating",
+        "badge": "U21 COHORT"
+      },
+      "progressivePassers": {
+        "title": "Progressive Passers",
+        "subtitle": "Line-breaking distributors ranked by progressive passes completed per 90 minutes",
+        "badge": "PROGRESSION"
+      },
+      "clinicalAttackers": {
+        "title": "Clinical Chance Creators & Finishers",
+        "subtitle": "Attacking threat ranked by combined expected goals and assists (xG + xA) per 90",
+        "badge": "FINAL THIRD"
+      },
+      "ballWinners": {
+        "title": "High-Volume Ball Winners",
+        "subtitle": "Defensive disruptors ranked by tackles won plus interceptions per 90 minutes",
+        "badge": "BALL RECOVERY"
+      }
+    },
+    "metrics": {
+      "scoutIqRating": "ScoutIQ Rating",
+      "progressivePassesPer90": "Prog. Passes / 90",
+      "xgPlusXaPer90": "xG + xA / 90",
+      "tacklesPlusInterceptionsPer90": "Tackles + Int / 90"
+    },
+    "card": {
+      "ageUnit": "{age} yrs",
+      "minutesBadge": "{minutes} min",
+      "rawTotal": "Season total: {value}",
+      "ratingLabel": "ScoutIQ",
+      "syntheticBadge": "SYNTHETIC",
+      "viewProfile": "View Profile",
+      "compare": "Compare",
+      "unknownClub": "Club unlisted"
+    }
   }
 }
