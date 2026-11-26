@@ -1,9 +1,11 @@
+import { ActivityService } from './activity.service.js';
 import { AddWorkspaceMemberDto } from './dto/add-workspace-member.dto.js';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
 import { WorkspacesService } from './workspaces.service.js';
 export declare class WorkspacesController {
     private readonly workspacesService;
-    constructor(workspacesService: WorkspacesService);
+    private readonly activityService;
+    constructor(workspacesService: WorkspacesService, activityService: ActivityService);
     listMembers(workspaceId: string): Promise<{
         members: {
             id: string;
@@ -17,7 +19,7 @@ export declare class WorkspacesController {
         currentMembers: number;
         maxMembers: number | null;
     }>;
-    addMember(workspaceId: string, dto: AddWorkspaceMemberDto): Promise<{
+    addMember(workspaceId: string, actorUserId: string, dto: AddWorkspaceMemberDto): Promise<{
         id: string;
         userId: string;
         fullName: string;
@@ -39,5 +41,27 @@ export declare class WorkspacesController {
     removeMember(workspaceId: string, memberId: string): Promise<{
         deleted: boolean;
         memberId: string;
+    }>;
+    listActivity(workspaceId: string, userId: string): Promise<{
+        items: {
+            id: string;
+            workspaceId: string;
+            actionType: string;
+            entityTitle: string;
+            entityLink: string | null;
+            metadata: import("@prisma/client/runtime/client").JsonValue;
+            createdAt: Date;
+            isRead: boolean;
+            actor: {
+                id: string;
+                email: string;
+                fullName: string;
+            } | null;
+        }[];
+        unreadCount: number;
+    }>;
+    markAllActivityRead(workspaceId: string, userId: string): Promise<{
+        markedCount: number;
+        unreadCount: number;
     }>;
 }

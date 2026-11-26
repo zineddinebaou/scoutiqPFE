@@ -1,16 +1,19 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { ActivityService } from './activity.service.js';
 import { WorkspacesController } from './workspaces.controller.js';
 import { WorkspacesService } from './workspaces.service.js';
 
 /**
- * Workspaces module boundary (Phase 2): club tenants, memberships, and role guards.
+ * Workspaces module boundary (Phase 2+): club tenants, memberships, activity feed, and role guards.
+ * Exported globally so domain modules record workspace-scoped activity without circular dependencies.
  */
+@Global()
 @Module({
   imports: [AuthModule],
   controllers: [WorkspacesController],
-  providers: [WorkspacesService, RolesGuard],
-  exports: [WorkspacesService],
+  providers: [WorkspacesService, ActivityService, RolesGuard],
+  exports: [WorkspacesService, ActivityService],
 })
 export class WorkspacesModule {}

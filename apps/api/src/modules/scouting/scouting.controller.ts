@@ -118,10 +118,16 @@ export class ScoutingController {
   @Patch('pipeline/:id/stage')
   updatePipelineStage(
     @CurrentWorkspace('workspaceId') workspaceId: string,
+    @CurrentUser('id') userId: string,
     @Param('id') entryId: string,
     @Body() dto: UpdatePipelineStageDto,
   ) {
-    return this.scoutingService.updatePipelineStage(workspaceId, entryId, dto);
+    return this.scoutingService.updatePipelineStage(
+      workspaceId,
+      entryId,
+      dto,
+      userId,
+    );
   }
 
   // -------------------------------------------------------------------------

@@ -69,7 +69,7 @@ export declare class BillingController {
             };
         };
     }>;
-    subscribe(workspaceId: string, dto: SubscribePlanDto): Promise<{
+    subscribe(workspaceId: string, actorUserId: string, dto: SubscribePlanDto): Promise<{
         subscription: {
             id: string;
             workspaceId: string;

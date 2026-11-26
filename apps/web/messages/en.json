@@ -746,20 +746,21 @@
     "hero": {
       "badge": "B2B FOOTBALL RECRUITMENT ENGINE",
       "headline": "Precision Football Intelligence. Built for Club Recruitment.",
-      "subheadline": "Standardized per-90 analytics, peer-group percentiles, and isolated club scouting pipelines in one analytical workspace.",
+      "subheadline": "Standardized per-90 analytics, position-peer percentiles, and isolated club scouting pipelines in one analytical workspace.",
       "primaryCta": "Create Club Workspace",
       "secondaryCta": "Sign In",
+      "pricingCta": "Annual plans from €99/yr",
       "trust": {
         "isolated": "Multi-Tenant Isolated",
         "metrics": "Per-90 & Percentiles",
-        "locales": "EN · FR · AR"
+        "plans": "Annual Club Plans"
       }
     },
     "workbench": {
       "title": "scoutiq / workspace-preview",
       "syntheticBadge": "SYNTHETIC SAMPLE",
       "tabs": {
-        "table": "Player Scouting Table",
+        "table": "Scouting Database",
         "radar": "Radar Percentiles",
         "pipeline": "Recruitment Pipeline"
       },
@@ -770,7 +771,8 @@
         "progPer90": "Prog/90",
         "rating": "Rating",
         "percentile": "Peer Pct",
-        "footer": "Cohort: DM_CM · Sample >= 900 min verified"
+        "footer": "Cohort: DM_CM · Sample >= 900 min verified",
+        "selectedLabel": "Active focus"
       },
       "radar": {
         "title": "Positional Percentile Overlay (0–100)",
@@ -793,7 +795,8 @@
         },
         "priorityHigh": "High",
         "priorityMed": "Medium",
-        "scoutNote": "Live match + video cleared"
+        "scoutNote": "Live match + video cleared",
+        "interactiveHint": "Click a dossier card to inspect active club decision status"
       }
     },
     "showcase": {
@@ -837,6 +840,24 @@
           "zeroHallucination": "Zero fabricated stats"
         }
       }
+    },
+    "pricingBanner": {
+      "eyebrow": "ANNUAL SUBSCRIPTIONS ONLY · NO FREE TIER",
+      "title": "Transparent Annual Club Plans Starting at €99/yr",
+      "description": "Every ScoutIQ workspace operates on an annual EUR subscription with backend-enforced seat capacities, shortlist caps, and AI quotas—built for serious recruitment departments.",
+      "tiers": {
+        "scoutLabel": "Scout",
+        "scoutPrice": "€99/yr",
+        "agentLabel": "Agent",
+        "agentPrice": "€249/yr",
+        "starterLabel": "Club Starter",
+        "starterPrice": "€499/yr",
+        "proLabel": "Club Pro",
+        "proPrice": "€999/yr"
+      },
+      "ctaPrimary": "Explore Annual Plans",
+      "ctaSecondary": "Create Club Workspace",
+      "footnote": "Annual EUR billing · Strict multi-tenant isolation · Instant plan upgrades"
     },
     "footer": {
       "tagline": "Multi-Tenant Football Recruitment Intelligence",
@@ -1132,6 +1153,45 @@
       "viewProfile": "View Profile",
       "compare": "Compare",
       "unknownClub": "Club unlisted"
+    }
+  },
+  "Activity": {
+    "bellAria": "Workspace notifications",
+    "title": "Workspace Activity",
+    "pageTitle": "Notifications & Workspace Activity",
+    "pageSubtitle": "Chronological club audit stream across scouting assignments, reports, pipeline changes, team seats, and billing",
+    "viewAllNotifications": "View all notifications",
+    "unreadCount": "{count} unread",
+    "allCaughtUp": "All caught up",
+    "markAllRead": "Mark all as read",
+    "markingRead": "Updating...",
+    "loading": "Loading club activity...",
+    "error": "Unable to load workspace activity",
+    "retry": "Retry",
+    "empty": "No club workspace activity recorded yet.",
+    "emptyFiltered": "No notifications match the selected category or unread filter.",
+    "showingCount": "Showing {shown} of {total}",
+    "unreadOnlyLabel": "Unread only",
+    "openItem": "Open",
+    "dashboardTitle": "Recent Club Activity",
+    "dashboardSubtitle": "Live audit feed of assignments, reports, pipeline moves, and team updates",
+    "viewAllTeam": "Team & Roles",
+    "byActor": "by {name}",
+    "systemActor": "Club System",
+    "categories": {
+      "ALL": "All",
+      "ASSIGNMENTS": "Assignments",
+      "SCOUTING_PIPELINE": "Scouting & Pipeline",
+      "TEAM_BILLING": "Team & Billing"
+    },
+    "actions": {
+      "ASSIGNMENT_CREATED": "Assignment Created",
+      "ASSIGNMENT_COMPLETED": "Assignment Completed",
+      "REPORT_CREATED": "Scouting Report Logged",
+      "PIPELINE_MOVED": "Pipeline Stage Moved",
+      "MEMBER_ADDED": "Team Member Added",
+      "SUBSCRIPTION_UPDATED": "Subscription Updated",
+      "DEFAULT": "Workspace Event"
     }
   }
 }

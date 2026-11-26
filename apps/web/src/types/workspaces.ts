@@ -26,3 +26,33 @@ export interface AddWorkspaceMemberPayload {
 export interface AddedWorkspaceMemberResponse extends WorkspaceMemberDto {
   createdNewAccount: boolean;
 }
+
+export type WorkspaceActivityAction =
+  | "ASSIGNMENT_CREATED"
+  | "ASSIGNMENT_COMPLETED"
+  | "REPORT_CREATED"
+  | "PIPELINE_MOVED"
+  | "MEMBER_ADDED"
+  | "SUBSCRIPTION_UPDATED"
+  | string;
+
+export interface WorkspaceActivityItem {
+  id: string;
+  workspaceId: string;
+  actionType: WorkspaceActivityAction;
+  entityTitle: string;
+  entityLink: string | null;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+  isRead: boolean;
+  actor: {
+    id: string;
+    fullName: string;
+    email: string;
+  } | null;
+}
+
+export interface WorkspaceActivityResponse {
+  items: WorkspaceActivityItem[];
+  unreadCount: number;
+}

@@ -1,9 +1,11 @@
 "use client";
 
+import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Bell,
   CalendarRange,
+  CheckCheck,
   ChevronRight,
   Globe,
   LogOut,
@@ -26,14 +28,21 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useAuth } from "@/context/AuthContext";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
+import {
+  formatRelativeActivityTime,
+  getActivityBadgeStyle,
+  resolveActivityActionKey,
+} from "@/lib/activity-format";
+import {
+  markAllWorkspaceActivityRead,
+  refreshWorkspaceActivity,
+  resetWorkspaceActivityStore,
+  useWorkspaceActivityStore,
+} from "@/lib/activity-store";
+import { cn } from "@/lib/utils";
 
 interface TopbarProps {
   onOpenMobileMenu: () => void;
@@ -52,7 +61,43 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
   const pathname = usePathname();
   const tCommon = useTranslations("Common");
   const tNav = useTranslations("Navigation");
-  const { user, activeWorkspace, logout } = useAuth();
+  const tActivity = useTranslations("Activity");
+  const { user, activeWorkspace, activeWorkspaceId, isHydrated, isAuthenticated, logout } =
+    useAuth();
+
+  const activityStore = useWorkspaceActivityStore();
+  const activityData = activityStore.data;
+  const [markingRead, setMarkingRead] = React.useState(false);
+  const [bellOpen, setBellOpen] = React.useState(false);
+
+  const loadActivity = React.useCallback(async () => {
+    if (!isHydrated) {
+      return;
+    }
+    if (!isAuthenticated || !activeWorkspaceId) {
+      resetWorkspaceActivityStore();
+      return;
+    }
+    await refreshWorkspaceActivity(activeWorkspaceId);
+  }, [isHydrated, isAuthenticated, activeWorkspaceId]);
+
+  React.useEffect(() => {
+    void loadActivity();
+  }, [loadActivity]);
+
+  const handleMarkAllRead = async () => {
+    if (markingRead || !activityData || activityData.unreadCount === 0) {
+      return;
+    }
+    setMarkingRead(true);
+    try {
+      await markAllWorkspaceActivityRead();
+    } finally {
+      setMarkingRead(false);
+    }
+  };
+
+  const unreadCount = activityData?.unreadCount ?? 0;
 
   const handleLocaleChange = (nextLocale: string) => {
     if (nextLocale !== locale) {
@@ -128,27 +173,140 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
           <span>{tCommon("newReport")}</span>
         </Button>
 
-        {/* Notifications */}
-        <Tooltip>
-          <TooltipTrigger
+        {/* Notifications Popover */}
+        <DropdownMenu
+          open={bellOpen}
+          onOpenChange={(open) => {
+            setBellOpen(open);
+            if (open) {
+              void loadActivity();
+            }
+          }}
+        >
+          <DropdownMenuTrigger
             render={
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={tCommon("notifications")}
+                aria-label={tActivity("bellAria")}
                 className="relative text-muted-foreground hover:bg-accent hover:text-foreground"
               />
             }
           >
             <Bell className="size-4" />
-            <span className="absolute top-1.5 end-1.5 size-1.5 rounded-full bg-signal-amber" />
-            <span className="sr-only">{tCommon("notifications")}</span>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">
-            {tCommon("notifications")}
-          </TooltipContent>
-        </Tooltip>
+            {unreadCount > 0 && (
+              <span className="absolute -top-0.5 -end-0.5 inline-flex min-w-4 items-center justify-center rounded-full bg-signal-amber px-1 font-mono text-[9px] leading-4 font-bold text-slate-950 tabular-nums">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
+            <span className="sr-only">{tActivity("bellAria")}</span>
+          </DropdownMenuTrigger>
+
+          <DropdownMenuContent
+            align="end"
+            className="w-80 border border-border-elevated bg-popover p-0 text-popover-foreground sm:w-96"
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-foreground">
+                  {tActivity("title")}
+                </p>
+                <p className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                  {unreadCount > 0
+                    ? tActivity("unreadCount", { count: unreadCount })
+                    : tActivity("allCaughtUp")}
+                </p>
+              </div>
+              {unreadCount > 0 && (
+                <button
+                  type="button"
+                  disabled={markingRead}
+                  onClick={() => void handleMarkAllRead()}
+                  className="inline-flex items-center gap-1 rounded border border-border bg-secondary px-2 py-1 text-[11px] font-medium text-primary transition-colors hover:border-border-elevated hover:bg-accent disabled:opacity-50"
+                >
+                  <CheckCheck className="size-3" />
+                  <span>
+                    {markingRead
+                      ? tActivity("markingRead")
+                      : tActivity("markAllRead")}
+                  </span>
+                </button>
+              )}
+            </div>
+
+            <div className="max-h-80 divide-y divide-border overflow-y-auto">
+              {!activityData || activityData.items.length === 0 ? (
+                <div className="px-4 py-8 text-center text-xs text-muted-foreground">
+                  {tActivity("empty")}
+                </div>
+              ) : (
+                activityData.items.slice(0, 10).map((item) => {
+                  const style = getActivityBadgeStyle(item.actionType);
+                  const Icon = style.icon;
+                  const actionKey = resolveActivityActionKey(item.actionType);
+                  const href = item.entityLink || "/";
+
+                  return (
+                    <Link
+                      key={item.id}
+                      href={href}
+                      onClick={() => setBellOpen(false)}
+                      className={cn(
+                        "flex items-start gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-accent/60",
+                        !item.isRead && "bg-secondary/45"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded border",
+                          style.colorClass
+                        )}
+                      >
+                        <Icon className="size-3.5" />
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate font-mono text-[10px] font-semibold text-primary uppercase">
+                            {tActivity(`actions.${actionKey}`)}
+                          </span>
+                          {!item.isRead && (
+                            <span className="size-1.5 shrink-0 rounded-full bg-signal-amber" />
+                          )}
+                        </div>
+                        <p className="truncate text-xs font-medium text-foreground">
+                          {item.entityTitle}
+                        </p>
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                          <span className="truncate">
+                            {tActivity("byActor", {
+                              name:
+                                item.actor?.fullName ??
+                                tActivity("systemActor"),
+                            })}
+                          </span>
+                          <span className="shrink-0 font-mono text-[10px] tabular-nums">
+                            {formatRelativeActivityTime(item.createdAt, locale)}
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="border-t border-border bg-secondary/40 px-3.5 py-2">
+              <Link
+                href="/notifications"
+                onClick={() => setBellOpen(false)}
+                className="flex w-full items-center justify-center rounded py-1 text-xs font-semibold text-primary transition-colors hover:bg-accent/50 hover:underline"
+              >
+                {tActivity("viewAllNotifications")}
+              </Link>
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         {/* Multilingual Switcher (English | Français | العربية) */}
         <DropdownMenu>

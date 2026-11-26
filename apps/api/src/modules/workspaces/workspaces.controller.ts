@@ -9,11 +9,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { WorkspaceRole } from '@prisma/client';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { CurrentWorkspace } from '../../common/decorators/current-workspace.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
+import { ActivityService } from './activity.service.js';
 import { AddWorkspaceMemberDto } from './dto/add-workspace-member.dto.js';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
 import { WorkspacesService } from './workspaces.service.js';
@@ -21,7 +23,10 @@ import { WorkspacesService } from './workspaces.service.js';
 @Controller('workspaces')
 @UseGuards(JwtAuthGuard, WorkspaceGuard, RolesGuard)
 export class WorkspacesController {
-  constructor(private readonly workspacesService: WorkspacesService) {}
+  constructor(
+    private readonly workspacesService: WorkspacesService,
+    private readonly activityService: ActivityService,
+  ) {}
 
   @Get('members')
   listMembers(@CurrentWorkspace('workspaceId') workspaceId: string) {
@@ -32,9 +37,10 @@ export class WorkspacesController {
   @Roles(WorkspaceRole.CLUB_ADMIN, WorkspaceRole.SPORTING_DIRECTOR)
   addMember(
     @CurrentWorkspace('workspaceId') workspaceId: string,
+    @CurrentUser('id') actorUserId: string,
     @Body() dto: AddWorkspaceMemberDto,
   ) {
-    return this.workspacesService.addMember(workspaceId, dto);
+    return this.workspacesService.addMember(workspaceId, dto, actorUserId);
   }
 
   @Patch('members/:memberId/role')
@@ -54,5 +60,21 @@ export class WorkspacesController {
     @Param('memberId') memberId: string,
   ) {
     return this.workspacesService.removeMember(workspaceId, memberId);
+  }
+
+  @Get('activity')
+  listActivity(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.activityService.listRecent(workspaceId, userId);
+  }
+
+  @Patch('activity/read-all')
+  markAllActivityRead(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.activityService.markAllRead(workspaceId, userId);
   }
 }

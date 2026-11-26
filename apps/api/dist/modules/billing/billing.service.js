@@ -7,14 +7,20 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { Injectable, NotFoundException } from '@nestjs/common';
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { SubscriptionStatus, UsageMetricType } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { ActivityService } from '../workspaces/activity.service.js';
 import { getAnnualPeriodKey, getMonthlyPeriodKey, resolvePlanLimits, } from './subscription-enforcement.service.js';
 let BillingService = class BillingService {
     prisma;
-    constructor(prisma) {
+    activityService;
+    constructor(prisma, activityService) {
         this.prisma = prisma;
+        this.activityService = activityService;
     }
     async listPlans() {
         return this.prisma.subscriptionPlan.findMany({
@@ -96,7 +102,7 @@ let BillingService = class BillingService {
             },
         };
     }
-    async subscribeWorkspace(workspaceId, dto) {
+    async subscribeWorkspace(workspaceId, dto, actorUserId) {
         const plan = await this.prisma.subscriptionPlan.findUnique({
             where: { code: dto.planCode },
         });
@@ -128,12 +134,25 @@ let BillingService = class BillingService {
                 externalRef: `ANNUAL-${workspaceId}-${now.getTime()}`,
             },
         });
+        await this.activityService?.record({
+            workspaceId,
+            actorUserId,
+            actionType: 'SUBSCRIPTION_UPDATED',
+            entityTitle: plan.name,
+            entityLink: '/billing',
+            metadata: {
+                planCode: plan.code,
+                planName: plan.name,
+            },
+        });
         return this.getWorkspaceBilling(workspaceId);
     }
 };
 BillingService = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [PrismaService])
+    __param(1, Optional()),
+    __metadata("design:paramtypes", [PrismaService,
+        ActivityService])
 ], BillingService);
 export { BillingService };
 //# sourceMappingURL=billing.service.js.map

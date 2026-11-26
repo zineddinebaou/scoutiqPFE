@@ -12,6 +12,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { WorkspaceRole } from '@prisma/client';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { CurrentWorkspace } from '../../common/decorators/current-workspace.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
@@ -30,8 +31,8 @@ let BillingController = class BillingController {
     getWorkspaceBilling(workspaceId) {
         return this.billingService.getWorkspaceBilling(workspaceId);
     }
-    subscribe(workspaceId, dto) {
-        return this.billingService.subscribeWorkspace(workspaceId, dto);
+    subscribe(workspaceId, actorUserId, dto) {
+        return this.billingService.subscribeWorkspace(workspaceId, dto, actorUserId);
     }
 };
 __decorate([
@@ -53,9 +54,10 @@ __decorate([
     UseGuards(JwtAuthGuard, WorkspaceGuard, RolesGuard),
     Roles(WorkspaceRole.CLUB_ADMIN),
     __param(0, CurrentWorkspace('workspaceId')),
-    __param(1, Body()),
+    __param(1, CurrentUser('id')),
+    __param(2, Body()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, SubscribePlanDto]),
+    __metadata("design:paramtypes", [String, String, SubscribePlanDto]),
     __metadata("design:returntype", void 0)
 ], BillingController.prototype, "subscribe", null);
 BillingController = __decorate([

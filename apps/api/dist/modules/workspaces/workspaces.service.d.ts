@@ -1,11 +1,13 @@
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
+import { ActivityService } from './activity.service.js';
 import type { AddWorkspaceMemberDto } from './dto/add-workspace-member.dto.js';
 import type { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
 export declare class WorkspacesService {
     private readonly prisma;
     private readonly subscriptionEnforcement;
-    constructor(prisma: PrismaService, subscriptionEnforcement: SubscriptionEnforcementService);
+    private readonly activityService?;
+    constructor(prisma: PrismaService, subscriptionEnforcement: SubscriptionEnforcementService, activityService?: ActivityService | undefined);
     listMembers(workspaceId: string): Promise<{
         members: {
             id: string;
@@ -19,7 +21,7 @@ export declare class WorkspacesService {
         currentMembers: number;
         maxMembers: number | null;
     }>;
-    addMember(workspaceId: string, dto: AddWorkspaceMemberDto): Promise<{
+    addMember(workspaceId: string, dto: AddWorkspaceMemberDto, actorUserId?: string): Promise<{
         id: string;
         userId: string;
         fullName: string;

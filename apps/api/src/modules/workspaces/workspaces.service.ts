@@ -4,6 +4,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { WorkspaceRole } from '@prisma/client';
 import bcrypt from 'bcrypt';
@@ -12,6 +13,7 @@ import {
   resolvePlanLimits,
   SubscriptionEnforcementService,
 } from '../billing/subscription-enforcement.service.js';
+import { ActivityService } from './activity.service.js';
 import type { AddWorkspaceMemberDto } from './dto/add-workspace-member.dto.js';
 import type { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
 
@@ -22,6 +24,8 @@ export class WorkspacesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly subscriptionEnforcement: SubscriptionEnforcementService,
+    @Optional()
+    private readonly activityService?: ActivityService,
   ) {}
 
   async listMembers(workspaceId: string) {
@@ -69,7 +73,11 @@ export class WorkspacesService {
     };
   }
 
-  async addMember(workspaceId: string, dto: AddWorkspaceMemberDto) {
+  async addMember(
+    workspaceId: string,
+    dto: AddWorkspaceMemberDto,
+    actorUserId?: string,
+  ) {
     // Enforce commercial seat cap independently from RBAC before adding/creating any user
     await this.subscriptionEnforcement.assertMemberCapacity(workspaceId);
 
@@ -119,7 +127,7 @@ export class WorkspacesService {
         },
       });
 
-      return {
+      const result = {
         id: member.id,
         userId: member.user.id,
         fullName: member.user.fullName,
@@ -129,6 +137,20 @@ export class WorkspacesService {
         joinedAt: member.createdAt,
         createdNewAccount: false,
       };
+
+      await this.activityService?.record({
+        workspaceId,
+        actorUserId,
+        actionType: 'MEMBER_ADDED',
+        entityTitle: result.fullName,
+        entityLink: '/team',
+        metadata: {
+          memberId: result.id,
+          role: result.role,
+        },
+      });
+
+      return result;
     }
 
     const rawPassword =
@@ -170,6 +192,18 @@ export class WorkspacesService {
         joinedAt: membership.createdAt,
         createdNewAccount: true,
       };
+    });
+
+    await this.activityService?.record({
+      workspaceId,
+      actorUserId,
+      actionType: 'MEMBER_ADDED',
+      entityTitle: createdMember.fullName,
+      entityLink: '/team',
+      metadata: {
+        memberId: createdMember.id,
+        role: createdMember.role,
+      },
     });
 
     return createdMember;

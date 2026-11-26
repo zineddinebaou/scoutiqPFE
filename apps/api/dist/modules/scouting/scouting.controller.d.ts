@@ -287,7 +287,7 @@ export declare class ScoutingController {
         notes: string | null;
         stageUpdatedAt: Date;
     })[]>;
-    updatePipelineStage(workspaceId: string, entryId: string, dto: UpdatePipelineStageDto): Promise<({
+    updatePipelineStage(workspaceId: string, userId: string, entryId: string, dto: UpdatePipelineStageDto): Promise<({
         player: {
             id: string;
             isSynthetic: boolean;

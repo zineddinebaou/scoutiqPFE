@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { WorkspaceRole } from '@prisma/client';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { CurrentWorkspace } from '../../common/decorators/current-workspace.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
@@ -30,8 +31,13 @@ export class BillingController {
   @Roles(WorkspaceRole.CLUB_ADMIN)
   subscribe(
     @CurrentWorkspace('workspaceId') workspaceId: string,
+    @CurrentUser('id') actorUserId: string,
     @Body() dto: SubscribePlanDto,
   ) {
-    return this.billingService.subscribeWorkspace(workspaceId, dto);
+    return this.billingService.subscribeWorkspace(
+      workspaceId,
+      dto,
+      actorUserId,
+    );
   }
 }

@@ -28,6 +28,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { Link, usePathname } from "@/i18n/navigation";
 import { isRtlLocale } from "@/i18n/routing";
+import { useWorkspaceActivityStore } from "@/lib/activity-store";
 import { cn } from "@/lib/utils";
 import { NAV_SECTIONS } from "./navigation";
 
@@ -50,6 +51,8 @@ export function Sidebar({
   const tCommon = useTranslations("Common");
   const tNav = useTranslations("Navigation");
   const { activeWorkspace, workspaces, setActiveWorkspaceId } = useAuth();
+  const activityStore = useWorkspaceActivityStore();
+  const unreadCount = activityStore.data?.unreadCount ?? 0;
 
   const isRouteActive = (href: string) => {
     if (href === "/") {
@@ -247,9 +250,17 @@ export function Sidebar({
                   const Icon = item.icon;
                   const active = isRouteActive(item.href);
                   const label = tNav(`items.${item.key}`);
-                  const badgeText = item.badgeKey
-                    ? tNav(`badges.${item.badgeKey}`)
-                    : null;
+                  let badgeText: string | null = null;
+                  if (item.badgeKey === "notificationsCount") {
+                    badgeText =
+                      unreadCount > 0
+                        ? unreadCount > 99
+                          ? "99+"
+                          : String(unreadCount)
+                        : null;
+                  } else if (item.badgeKey) {
+                    badgeText = tNav(`badges.${item.badgeKey}`);
+                  }
 
                   const linkEl = (
                     <Link

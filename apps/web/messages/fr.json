@@ -749,17 +749,18 @@
       "subheadline": "Ratios par 90 min normalisés, percentiles par groupe de pairs et pipeline de recrutement privé dans un espace analytique unifié.",
       "primaryCta": "Créer un espace club",
       "secondaryCta": "Se connecter",
+      "pricingCta": "Forfaits annuels dès 99 €/an",
       "trust": {
         "isolated": "Isolation multi-tenant",
         "metrics": "Par 90 min & Percentiles",
-        "locales": "EN · FR · AR"
+        "plans": "Forfaits annuels clubs"
       }
     },
     "workbench": {
       "title": "scoutiq / aperçu-espace",
       "syntheticBadge": "ÉCHANTILLON SYNTHÉTIQUE",
       "tabs": {
-        "table": "Base joueurs",
+        "table": "Base de scouting",
         "radar": "Percentiles radar",
         "pipeline": "Pipeline recrutement"
       },
@@ -770,7 +771,8 @@
         "progPer90": "Prog/90",
         "rating": "Note",
         "percentile": "Pct pairs",
-        "footer": "Cohorte : DM_CM · Échantillon >= 900 min vérifié"
+        "footer": "Cohorte : DM_CM · Échantillon >= 900 min vérifié",
+        "selectedLabel": "Cible sélectionnée"
       },
       "radar": {
         "title": "Superposition des percentiles par poste (0–100)",
@@ -793,7 +795,8 @@
         },
         "priorityHigh": "Haute",
         "priorityMed": "Moyenne",
-        "scoutNote": "Match live + vidéo validés"
+        "scoutNote": "Match live + vidéo validés",
+        "interactiveHint": "Cliquez sur un dossier pour inspecter l'avancement du recrutement"
       }
     },
     "showcase": {
@@ -837,6 +840,24 @@
           "zeroHallucination": "Zéro donnée fabriquée"
         }
       }
+    },
+    "pricingBanner": {
+      "eyebrow": "ABONNEMENTS ANNUELS UNIQUEMENT · SANS OFFRE GRATUITE",
+      "title": "Des forfaits annuels clairs pour les clubs dès 99 €/an",
+      "description": "Chaque espace ScoutIQ fonctionne sur abonnement annuel en EUR avec des quotas de membres, shortlists et requêtes IA garantis côté serveur—sans offre gratuite.",
+      "tiers": {
+        "scoutLabel": "Scout",
+        "scoutPrice": "99 €/an",
+        "agentLabel": "Agent",
+        "agentPrice": "249 €/an",
+        "starterLabel": "Club Starter",
+        "starterPrice": "499 €/an",
+        "proLabel": "Club Pro",
+        "proPrice": "999 €/an"
+      },
+      "ctaPrimary": "Comparer les forfaits",
+      "ctaSecondary": "Créer un espace club",
+      "footnote": "Facturation annuelle EUR · Isolation stricte par club · Évolution immédiate"
     },
     "footer": {
       "tagline": "Plateforme SaaS d'intelligence de recrutement football",
@@ -1132,6 +1153,45 @@
       "viewProfile": "Voir le profil",
       "compare": "Comparer",
       "unknownClub": "Club non renseigné"
+    }
+  },
+  "Activity": {
+    "bellAria": "Notifications de l'espace",
+    "title": "Activité de l'espace",
+    "pageTitle": "Notifications & Activité du club",
+    "pageSubtitle": "Journal chronologique des missions de scouting, rapports, mouvements pipeline, membres d'équipe et facturation",
+    "viewAllNotifications": "Voir toutes les notifications",
+    "unreadCount": "{count} non lu(s)",
+    "allCaughtUp": "Tout est lu",
+    "markAllRead": "Tout marquer comme lu",
+    "markingRead": "Mise à jour...",
+    "loading": "Chargement de l'activité...",
+    "error": "Impossible de charger l'activité",
+    "retry": "Réessayer",
+    "empty": "Aucune activité enregistrée dans cet espace club.",
+    "emptyFiltered": "Aucune notification ne correspond à cette catégorie ou au filtre non lu.",
+    "showingCount": "Affichage : {shown} sur {total}",
+    "unreadOnlyLabel": "Non lus uniquement",
+    "openItem": "Ouvrir",
+    "dashboardTitle": "Activité récente du club",
+    "dashboardSubtitle": "Flux en direct des missions, rapports, mouvements pipeline et ajouts d'équipe",
+    "viewAllTeam": "Équipe & Rôles",
+    "byActor": "par {name}",
+    "systemActor": "Système du club",
+    "categories": {
+      "ALL": "Toutes",
+      "ASSIGNMENTS": "Missions",
+      "SCOUTING_PIPELINE": "Scouting & Pipeline",
+      "TEAM_BILLING": "Équipe & Facturation"
+    },
+    "actions": {
+      "ASSIGNMENT_CREATED": "Mission assignée",
+      "ASSIGNMENT_COMPLETED": "Mission terminée",
+      "REPORT_CREATED": "Rapport enregistré",
+      "PIPELINE_MOVED": "Étape pipeline modifiée",
+      "MEMBER_ADDED": "Membre ajouté",
+      "SUBSCRIPTION_UPDATED": "Abonnement mis à jour",
+      "DEFAULT": "Événement espace"
     }
   }
 }

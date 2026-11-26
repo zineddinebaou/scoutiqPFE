@@ -1,6 +1,7 @@
 import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
+import { ActivityService } from '../workspaces/activity.service.js';
 import type { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
 import type { CreateAssignmentDto } from './dto/create-assignment.dto.js';
 import type { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
@@ -13,7 +14,8 @@ import type { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js'
 export declare class ScoutingService {
     private readonly prisma;
     private readonly subscriptionEnforcement?;
-    constructor(prisma: PrismaService, subscriptionEnforcement?: SubscriptionEnforcementService | undefined);
+    private readonly activityService?;
+    constructor(prisma: PrismaService, subscriptionEnforcement?: SubscriptionEnforcementService | undefined, activityService?: ActivityService | undefined);
     createShortlist(workspaceId: string, userId: string, dto: CreateShortlistDto): Promise<{
         _count: {
             players: number;
@@ -289,7 +291,7 @@ export declare class ScoutingService {
         notes: string | null;
         stageUpdatedAt: Date;
     })[]>;
-    updatePipelineStage(workspaceId: string, entryId: string, dto: UpdatePipelineStageDto): Promise<({
+    updatePipelineStage(workspaceId: string, entryId: string, dto: UpdatePipelineStageDto, actorUserId?: string): Promise<({
         player: {
             id: string;
             isSynthetic: boolean;

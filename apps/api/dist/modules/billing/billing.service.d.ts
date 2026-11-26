@@ -1,8 +1,10 @@
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { ActivityService } from '../workspaces/activity.service.js';
 import type { SubscribePlanDto } from './dto/subscribe-plan.dto.js';
 export declare class BillingService {
     private readonly prisma;
-    constructor(prisma: PrismaService);
+    private readonly activityService?;
+    constructor(prisma: PrismaService, activityService?: ActivityService | undefined);
     listPlans(): Promise<{
         id: string;
         createdAt: Date;
@@ -69,7 +71,7 @@ export declare class BillingService {
             };
         };
     }>;
-    subscribeWorkspace(workspaceId: string, dto: SubscribePlanDto): Promise<{
+    subscribeWorkspace(workspaceId: string, dto: SubscribePlanDto, actorUserId?: string): Promise<{
         subscription: {
             id: string;
             workspaceId: string;

@@ -7,19 +7,25 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 import { randomBytes } from 'node:crypto';
-import { BadRequestException, ConflictException, Injectable, NotFoundException, } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional, } from '@nestjs/common';
 import { WorkspaceRole } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { resolvePlanLimits, SubscriptionEnforcementService, } from '../billing/subscription-enforcement.service.js';
+import { ActivityService } from './activity.service.js';
 const BCRYPT_SALT_ROUNDS = 12;
 let WorkspacesService = class WorkspacesService {
     prisma;
     subscriptionEnforcement;
-    constructor(prisma, subscriptionEnforcement) {
+    activityService;
+    constructor(prisma, subscriptionEnforcement, activityService) {
         this.prisma = prisma;
         this.subscriptionEnforcement = subscriptionEnforcement;
+        this.activityService = activityService;
     }
     async listMembers(workspaceId) {
         const [members, subscription] = await Promise.all([
@@ -63,7 +69,7 @@ let WorkspacesService = class WorkspacesService {
             maxMembers,
         };
     }
-    async addMember(workspaceId, dto) {
+    async addMember(workspaceId, dto, actorUserId) {
         await this.subscriptionEnforcement.assertMemberCapacity(workspaceId);
         const normalizedEmail = dto.email.trim().toLowerCase();
         const existingUser = await this.prisma.user.findUnique({
@@ -105,7 +111,7 @@ let WorkspacesService = class WorkspacesService {
                     },
                 },
             });
-            return {
+            const result = {
                 id: member.id,
                 userId: member.user.id,
                 fullName: member.user.fullName,
@@ -115,6 +121,18 @@ let WorkspacesService = class WorkspacesService {
                 joinedAt: member.createdAt,
                 createdNewAccount: false,
             };
+            await this.activityService?.record({
+                workspaceId,
+                actorUserId,
+                actionType: 'MEMBER_ADDED',
+                entityTitle: result.fullName,
+                entityLink: '/team',
+                metadata: {
+                    memberId: result.id,
+                    role: result.role,
+                },
+            });
+            return result;
         }
         const rawPassword = dto.temporaryPassword ?? randomBytes(16).toString('hex');
         const passwordHash = await bcrypt.hash(rawPassword, BCRYPT_SALT_ROUNDS);
@@ -151,6 +169,17 @@ let WorkspacesService = class WorkspacesService {
                 joinedAt: membership.createdAt,
                 createdNewAccount: true,
             };
+        });
+        await this.activityService?.record({
+            workspaceId,
+            actorUserId,
+            actionType: 'MEMBER_ADDED',
+            entityTitle: createdMember.fullName,
+            entityLink: '/team',
+            metadata: {
+                memberId: createdMember.id,
+                role: createdMember.role,
+            },
         });
         return createdMember;
     }
@@ -225,8 +254,10 @@ let WorkspacesService = class WorkspacesService {
 };
 WorkspacesService = __decorate([
     Injectable(),
+    __param(2, Optional()),
     __metadata("design:paramtypes", [PrismaService,
-        SubscriptionEnforcementService])
+        SubscriptionEnforcementService,
+        ActivityService])
 ], WorkspacesService);
 export { WorkspacesService };
 //# sourceMappingURL=workspaces.service.js.map

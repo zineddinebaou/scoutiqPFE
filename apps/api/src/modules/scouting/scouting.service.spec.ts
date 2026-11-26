@@ -197,7 +197,7 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
 
     expect(pipelineFindFirst).toHaveBeenCalledWith({
       where: { id: 'pipe-from-ws-a', workspaceId: 'ws-b' },
-      select: { id: true },
+      select: { id: true, stage: true },
     });
     expect(pipelineUpdateMany).not.toHaveBeenCalled();
   });

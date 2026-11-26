@@ -14,6 +14,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { AssignmentStatus, PipelineStage, WorkspaceRole, } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
+import { ActivityService } from '../workspaces/activity.service.js';
 const PRIORITY_RANK = {
     HIGH: 0,
     MEDIUM: 1,
@@ -49,9 +50,11 @@ const PLAYER_SUMMARY_SELECT = {
 let ScoutingService = class ScoutingService {
     prisma;
     subscriptionEnforcement;
-    constructor(prisma, subscriptionEnforcement) {
+    activityService;
+    constructor(prisma, subscriptionEnforcement, activityService) {
         this.prisma = prisma;
         this.subscriptionEnforcement = subscriptionEnforcement;
+        this.activityService = activityService;
     }
     async createShortlist(workspaceId, userId, dto) {
         await this.subscriptionEnforcement?.assertShortlistCapacity(workspaceId);
@@ -205,6 +208,19 @@ let ScoutingService = class ScoutingService {
                 author: { select: { id: true, fullName: true, email: true } },
             },
         });
+        await this.activityService?.record({
+            workspaceId,
+            actorUserId: authorId,
+            actionType: 'REPORT_CREATED',
+            entityTitle: report.player.fullName,
+            entityLink: `/players/${report.playerId}?tab=reports`,
+            metadata: {
+                reportId: report.id,
+                playerId: report.playerId,
+                recommendation: report.recommendation,
+                overallRating: report.overallRating,
+            },
+        });
         return {
             ...report,
             overallAssessment: report.summary,
@@ -281,10 +297,10 @@ let ScoutingService = class ScoutingService {
             orderBy: { stageUpdatedAt: 'desc' },
         });
     }
-    async updatePipelineStage(workspaceId, entryId, dto) {
+    async updatePipelineStage(workspaceId, entryId, dto, actorUserId) {
         const existing = await this.prisma.pipelineEntry.findFirst({
             where: { id: entryId, workspaceId },
-            select: { id: true },
+            select: { id: true, stage: true },
         });
         if (!existing) {
             throw new NotFoundException(`Pipeline entry "${entryId}" not found in this workspace.`);
@@ -298,13 +314,29 @@ let ScoutingService = class ScoutingService {
                 ...(dto.notes !== undefined ? { notes: dto.notes.trim() } : {}),
             },
         });
-        return this.prisma.pipelineEntry.findFirst({
+        const updated = await this.prisma.pipelineEntry.findFirst({
             where: { id: entryId, workspaceId },
             include: {
                 player: { select: PLAYER_SUMMARY_SELECT },
                 assignedScout: { select: { id: true, fullName: true, email: true } },
             },
         });
+        if (updated && existing.stage !== updated.stage) {
+            await this.activityService?.record({
+                workspaceId,
+                actorUserId,
+                actionType: 'PIPELINE_MOVED',
+                entityTitle: `${updated.player.fullName} · ${updated.stage}`,
+                entityLink: '/pipeline',
+                metadata: {
+                    entryId: updated.id,
+                    playerId: updated.playerId,
+                    fromStage: existing.stage,
+                    toStage: updated.stage,
+                },
+            });
+        }
+        return updated;
     }
     async listAssignments(workspaceId, query) {
         return this.prisma.scoutingAssignment.findMany({
@@ -345,7 +377,7 @@ let ScoutingService = class ScoutingService {
         if (!assigneeMembership || !assigneeMembership.user.isActive) {
             throw new BadRequestException(`Assigned user "${dto.assignedToUserId}" must be an active member of this workspace.`);
         }
-        return this.prisma.scoutingAssignment.create({
+        const created = await this.prisma.scoutingAssignment.create({
             data: {
                 workspaceId,
                 playerId: dto.playerId,
@@ -363,12 +395,25 @@ let ScoutingService = class ScoutingService {
                 assignedBy: { select: { id: true, fullName: true, email: true } },
             },
         });
+        await this.activityService?.record({
+            workspaceId,
+            actorUserId: assignedByUserId,
+            actionType: 'ASSIGNMENT_CREATED',
+            entityTitle: `${created.player.fullName} — ${created.title}`,
+            entityLink: '/assignments',
+            metadata: {
+                assignmentId: created.id,
+                playerId: created.playerId,
+                assignedToUserId: created.assignedToUserId,
+            },
+        });
+        return created;
     }
     async updateAssignmentStatus(workspaceMember, assignmentId, dto) {
         const { workspaceId, userId, role } = workspaceMember;
         const existing = await this.prisma.scoutingAssignment.findFirst({
             where: { id: assignmentId, workspaceId },
-            select: { id: true, assignedToUserId: true },
+            select: { id: true, assignedToUserId: true, status: true },
         });
         if (!existing) {
             throw new NotFoundException(`Scouting assignment "${assignmentId}" not found in this workspace.`);
@@ -383,7 +428,7 @@ let ScoutingService = class ScoutingService {
             where: { id: assignmentId, workspaceId },
             data: { status: dto.status },
         });
-        return this.prisma.scoutingAssignment.findFirst({
+        const updated = await this.prisma.scoutingAssignment.findFirst({
             where: { id: assignmentId, workspaceId },
             include: {
                 player: { select: PLAYER_SUMMARY_SELECT },
@@ -391,6 +436,22 @@ let ScoutingService = class ScoutingService {
                 assignedBy: { select: { id: true, fullName: true, email: true } },
             },
         });
+        if (updated &&
+            dto.status === AssignmentStatus.COMPLETED &&
+            existing.status !== AssignmentStatus.COMPLETED) {
+            await this.activityService?.record({
+                workspaceId,
+                actorUserId: userId,
+                actionType: 'ASSIGNMENT_COMPLETED',
+                entityTitle: `${updated.player.fullName} — ${updated.title}`,
+                entityLink: '/assignments',
+                metadata: {
+                    assignmentId: updated.id,
+                    playerId: updated.playerId,
+                },
+            });
+        }
+        return updated;
     }
     async getDashboardSummary(workspaceId) {
         const [totalGlobalPlayersTracked, shortlistedCount, shortlistListsCount, reportsCount, pendingReviewReportsCount, activeAssignmentsCount, pipelineStageGroups, shortlistRows, recentReports,] = await Promise.all([
@@ -478,8 +539,10 @@ let ScoutingService = class ScoutingService {
 ScoutingService = __decorate([
     Injectable(),
     __param(1, Optional()),
+    __param(2, Optional()),
     __metadata("design:paramtypes", [PrismaService,
-        SubscriptionEnforcementService])
+        SubscriptionEnforcementService,
+        ActivityService])
 ], ScoutingService);
 export { ScoutingService };
 //# sourceMappingURL=scouting.service.js.map

@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { SubscriptionStatus, UsageMetricType } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { ActivityService } from '../workspaces/activity.service.js';
 import type { SubscribePlanDto } from './dto/subscribe-plan.dto.js';
 import {
   getAnnualPeriodKey,
@@ -10,7 +11,11 @@ import {
 
 @Injectable()
 export class BillingService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional()
+    private readonly activityService?: ActivityService,
+  ) {}
 
   async listPlans() {
     return this.prisma.subscriptionPlan.findMany({
@@ -106,7 +111,11 @@ export class BillingService {
     };
   }
 
-  async subscribeWorkspace(workspaceId: string, dto: SubscribePlanDto) {
+  async subscribeWorkspace(
+    workspaceId: string,
+    dto: SubscribePlanDto,
+    actorUserId?: string,
+  ) {
     const plan = await this.prisma.subscriptionPlan.findUnique({
       where: { code: dto.planCode },
     });
@@ -141,6 +150,18 @@ export class BillingService {
         expiresAt: oneYearLater,
         paymentStatus: 'PAID',
         externalRef: `ANNUAL-${workspaceId}-${now.getTime()}`,
+      },
+    });
+
+    await this.activityService?.record({
+      workspaceId,
+      actorUserId,
+      actionType: 'SUBSCRIPTION_UPDATED',
+      entityTitle: plan.name,
+      entityLink: '/billing',
+      metadata: {
+        planCode: plan.code,
+        planName: plan.name,
       },
     });
 

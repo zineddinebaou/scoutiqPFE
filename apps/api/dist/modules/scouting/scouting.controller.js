@@ -57,8 +57,8 @@ let ScoutingController = class ScoutingController {
     listPipeline(workspaceId) {
         return this.scoutingService.listPipeline(workspaceId);
     }
-    updatePipelineStage(workspaceId, entryId, dto) {
-        return this.scoutingService.updatePipelineStage(workspaceId, entryId, dto);
+    updatePipelineStage(workspaceId, userId, entryId, dto) {
+        return this.scoutingService.updatePipelineStage(workspaceId, entryId, dto, userId);
     }
     listAssignments(workspaceId, query) {
         return this.scoutingService.listAssignments(workspaceId, query);
@@ -142,10 +142,11 @@ __decorate([
 __decorate([
     Patch('pipeline/:id/stage'),
     __param(0, CurrentWorkspace('workspaceId')),
-    __param(1, Param('id')),
-    __param(2, Body()),
+    __param(1, CurrentUser('id')),
+    __param(2, Param('id')),
+    __param(3, Body()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, UpdatePipelineStageDto]),
+    __metadata("design:paramtypes", [String, String, String, UpdatePipelineStageDto]),
     __metadata("design:returntype", void 0)
 ], ScoutingController.prototype, "updatePipelineStage", null);
 __decorate([

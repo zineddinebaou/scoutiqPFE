@@ -13,6 +13,7 @@ import {
 import { KpiGrid } from "@/components/dashboard/KpiGrid";
 import { PipelineOverview } from "@/components/dashboard/PipelineOverview";
 import { PriorityTargetsCard } from "@/components/dashboard/PriorityTargetsCard";
+import { RecentActivityCard } from "@/components/dashboard/RecentActivityCard";
 import { RecentReportsTable } from "@/components/dashboard/RecentReportsTable";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/badge";
@@ -190,8 +191,9 @@ export function DashboardView() {
                 <RecentReportsTable reports={snapshot.recentReports} />
               </div>
 
-              <div className="lg:col-span-4">
+              <div className="flex flex-col gap-5 lg:col-span-4">
                 <PriorityTargetsCard targets={snapshot.topPriorityPlayers} />
+                <RecentActivityCard workspaceId={activeWorkspaceId} />
               </div>
             </div>
           </>

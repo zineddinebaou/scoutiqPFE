@@ -104,6 +104,7 @@ model User {
   assignedScoutingTasks ScoutingAssignment[] @relation("ScoutingAssignmentAssignee")
   createdScoutingTasks  ScoutingAssignment[] @relation("ScoutingAssignmentAssigner")
   assignedPipelineRows  PipelineEntry[]      @relation("PipelineScout")
+  workspaceActivities   WorkspaceActivity[]  @relation("ActivityActor")
 }
 
 model Workspace {
@@ -123,6 +124,7 @@ model Workspace {
   scoutAssignments    ScoutAssignment[]
   scoutingAssignments ScoutingAssignment[]
   pipelineEntries     PipelineEntry[]
+  activities          WorkspaceActivity[]
 }
 
 // ---------------------------------------------------------------------------
@@ -474,4 +476,21 @@ model PipelineEntry {
   @@index([workspaceId])
   @@index([workspaceId, stage])
   @@index([playerId])
+}
+
+model WorkspaceActivity {
+  id            String   @id @default(cuid())
+  workspaceId   String
+  actorUserId   String?
+  actionType    String
+  entityTitle   String
+  entityLink    String?
+  metadata      Json?
+  readByUserIds String[] @default([])
+  createdAt     DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  actor     User?     @relation("ActivityActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
 }
