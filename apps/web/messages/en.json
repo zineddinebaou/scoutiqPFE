@@ -65,6 +65,7 @@
       "compare": "Player Comparison",
       "assignments": "Assignments",
       "reports": "Scouting Reports",
+      "matchLogs": "Match Logs",
       "analytics": "Department Analytics",
       "shortlists": "Shortlists",
       "pipeline": "Pipeline",
@@ -1200,6 +1201,7 @@
       "ASSIGNMENT_CREATED": "Assignment Created",
       "ASSIGNMENT_COMPLETED": "Assignment Completed",
       "REPORT_CREATED": "Scouting Report Logged",
+      "MATCH_LOG_CREATED": "Match Observation Logged",
       "PIPELINE_MOVED": "Pipeline Stage Moved",
       "MEMBER_ADDED": "Team Member Added",
       "SUBSCRIPTION_UPDATED": "Subscription Updated",
@@ -1281,6 +1283,80 @@
         "physical": "Physical",
         "mental": "Mental"
       }
+    }
+  },
+  "MatchLogs": {
+    "title": "Match Scouting Logs",
+    "subtitle": "Time-stamped live stadium and video match observations with tactical notes, minutes, and performance ratings",
+    "loading": "Loading match scouting logs...",
+    "errorTitle": "Unable to load match scouting logs",
+    "retry": "Retry",
+    "logMatchButton": "Log Match Observation",
+    "quickLogButton": "Log Match",
+    "searchPlaceholder": "Search player, opponent, or competition...",
+    "modeFilterLabel": "Mode",
+    "showingCount": "Showing {shown} of {total}",
+    "emptyTitle": "No match observations logged yet",
+    "emptyDescription": "Record a live stadium or video match observation to track player form across fixtures.",
+    "emptyFiltered": "No match observations match the active mode filter or search query.",
+    "modes": {
+      "ALL": "All Modes",
+      "LIVE_STADIUM": "Live Stadium",
+      "VIDEO_ANALYSIS": "Video Analysis"
+    },
+    "venues": {
+      "HOME": "Home",
+      "AWAY": "Away",
+      "NEUTRAL": "Neutral"
+    },
+    "lineup": {
+      "starter": "Starting XI",
+      "substitute": "Substitute"
+    },
+    "card": {
+      "vsOpponent": "vs {opponent}",
+      "minutesPlayed": "{minutes} min",
+      "ratingLabel": "Match Rating",
+      "scoutLabel": "Scout: {name}",
+      "viewPlayer": "Player Profile",
+      "deleteAria": "Delete match log",
+      "deleting": "Deleting...",
+      "deletedSuccess": "Match observation deleted.",
+      "deleteError": "Unable to delete match observation."
+    },
+    "profilePanel": {
+      "title": "Match Observations",
+      "subtitle": "Chronological fixture-by-fixture scouting logs supporting formal reports",
+      "countBadge": "{count} matches",
+      "emptyTitle": "No match observations logged for {name}",
+      "emptyDescription": "Use Log Match to record live stadium or video match impressions, minutes played, and tactical notes."
+    },
+    "dialog": {
+      "title": "Log Match Observation",
+      "description": "Capture a structured live stadium or video match evaluation linked to your club workspace.",
+      "playerSearchLabel": "Filter Players",
+      "playerSearchPlaceholder": "Type player name or club...",
+      "playerLabel": "Player",
+      "playerPlaceholder": "Select a player",
+      "noPlayers": "No matching players found",
+      "opponentLabel": "Opponent",
+      "opponentPlaceholder": "e.g. USM Alger",
+      "competitionLabel": "Competition",
+      "competitionPlaceholder": "e.g. Ligue Pro 1",
+      "matchDateLabel": "Match Date",
+      "venueLabel": "Venue",
+      "scoutingModeLabel": "Scouting Mode",
+      "minutesPlayedLabel": "Minutes Played",
+      "startedMatchLabel": "Started Match (Starting XI)",
+      "startedMatchHint": "Toggle off if the player entered as a substitute",
+      "matchRatingLabel": "Match Rating (1.0–10.0)",
+      "tacticalNotesLabel": "Tactical Notes & Key Moments",
+      "tacticalNotesPlaceholder": "Ball-progression angles, defensive spacing, transition recovery, decision-making under press...",
+      "cancel": "Cancel",
+      "submit": "Save Match Log",
+      "submitting": "Saving...",
+      "success": "Match observation logged successfully.",
+      "error": "Unable to save match observation."
     }
   }
 }

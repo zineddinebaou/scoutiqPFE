@@ -65,6 +65,7 @@
       "compare": "مقارنة اللاعبين",
       "assignments": "مهام الاستكشاف",
       "reports": "تقارير الاستكشاف",
+      "matchLogs": "سجلات المباريات",
       "analytics": "تحليلات الاستكشاف",
       "shortlists": "القوائم المختصرة",
       "pipeline": "مسار التعاقدات",
@@ -1200,6 +1201,7 @@
       "ASSIGNMENT_CREATED": "إنشاء مهمة استكشاف",
       "ASSIGNMENT_COMPLETED": "إتمام مهمة استكشاف",
       "REPORT_CREATED": "تسجيل تقرير كشاف",
+      "MATCH_LOG_CREATED": "تسجيل متابعة مباراة",
       "PIPELINE_MOVED": "تحديث مرحلة التعاقد",
       "MEMBER_ADDED": "إضافة عضو للفريق",
       "SUBSCRIPTION_UPDATED": "تحديث باقة الاشتراك",
@@ -1281,6 +1283,80 @@
         "physical": "البدني",
         "mental": "الذهني"
       }
+    }
+  },
+  "MatchLogs": {
+    "title": "سجلات متابعة المباريات",
+    "subtitle": "سجل زمني لمتابعات الملعب وتحليل الفيديو مع الدقائق الملعوبة والتقييم والملاحظات التكتيكية",
+    "loading": "جارٍ تحميل سجلات المباريات...",
+    "errorTitle": "تعذر تحميل سجلات المباريات",
+    "retry": "إعادة المحاولة",
+    "logMatchButton": "تسجيل متابعة مباراة",
+    "quickLogButton": "تسجيل مباراة",
+    "searchPlaceholder": "ابحث باللاعب أو المنافس أو البطولة...",
+    "modeFilterLabel": "أسلوب المتابعة",
+    "showingCount": "عرض {shown} من أصل {total}",
+    "emptyTitle": "لا توجد سجلات متابعة مباريات بعد",
+    "emptyDescription": "سجّل متابعة ميدانية في الملعب أو مراجعة فيديو لتتبع أداء اللاعب عبر المباريات.",
+    "emptyFiltered": "لا توجد سجلات مطابقة لتصفية أسلوب المتابعة أو نص البحث.",
+    "modes": {
+      "ALL": "جميع الأساليب",
+      "LIVE_STADIUM": "حضور ميداني",
+      "VIDEO_ANALYSIS": "تحليل فيديو"
+    },
+    "venues": {
+      "HOME": "على أرضه",
+      "AWAY": "خارج أرضه",
+      "NEUTRAL": "ملعب محايد"
+    },
+    "lineup": {
+      "starter": "أساسي",
+      "substitute": "بديل"
+    },
+    "card": {
+      "vsOpponent": "ضد {opponent}",
+      "minutesPlayed": "{minutes} د",
+      "ratingLabel": "تقييم المباراة",
+      "scoutLabel": "الكشاف: {name}",
+      "viewPlayer": "ملف اللاعب",
+      "deleteAria": "حذف سجل المباراة",
+      "deleting": "جارٍ الحذف...",
+      "deletedSuccess": "تم حذف سجل متابعة المباراة.",
+      "deleteError": "تعذر حذف سجل متابعة المباراة."
+    },
+    "profilePanel": {
+      "title": "متابعات المباريات",
+      "subtitle": "سجل زمني للمباريات الفردية يدعم تقارير الاستكشاف الشاملة",
+      "countBadge": "{count} مباريات",
+      "emptyTitle": "لا توجد متابعات مباريات مسجلة للاعب {name}",
+      "emptyDescription": "استخدم زر تسجيل مباراة لتوثيق الانطباعات الميدانية أو تحليل الفيديو والملاحظات التكتيكية."
+    },
+    "dialog": {
+      "title": "تسجيل متابعة مباراة",
+      "description": "أضف تقييماً ميدانياً أو تحليلاً بالفيديو لمباراة واحدة ضمن مساحة عمل ناديك.",
+      "playerSearchLabel": "تصفية اللاعبين",
+      "playerSearchPlaceholder": "اكتب اسم اللاعب أو النادي...",
+      "playerLabel": "اللاعب",
+      "playerPlaceholder": "اختر لاعباً",
+      "noPlayers": "لم يتم العثور على لاعبين مطابقين",
+      "opponentLabel": "المنافس",
+      "opponentPlaceholder": "مثال: اتحاد الجزائر",
+      "competitionLabel": "البطولة",
+      "competitionPlaceholder": "مثال: الرابطة المحترفة الأولى",
+      "matchDateLabel": "تاريخ المباراة",
+      "venueLabel": "الملعب",
+      "scoutingModeLabel": "أسلوب المتابعة",
+      "minutesPlayedLabel": "الدقائق الملعوبة",
+      "startedMatchLabel": "شارك أساسياً منذ البداية",
+      "startedMatchHint": "أزل التحديد إذا شارك اللاعب كبديل",
+      "matchRatingLabel": "تقييم المباراة (1.0–10.0)",
+      "tacticalNotesLabel": "الملاحظات التكتيكية واللقطات الحاسمة",
+      "tacticalNotesPlaceholder": "زوايا التمرير التقدمي، التمركز الدفاعي، التحولات، اتخاذ القرار تحت الضغط...",
+      "cancel": "إلغاء",
+      "submit": "حفظ السجل",
+      "submitting": "جارٍ الحفظ...",
+      "success": "تم تسجيل متابعة المباراة بنجاح.",
+      "error": "تعذر حفظ سجل متابعة المباراة."
     }
   }
 }

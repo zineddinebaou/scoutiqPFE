@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
   Bell,
+  Binoculars,
   Bot,
   ClipboardList,
   Compass,
@@ -31,6 +32,7 @@ export type NavItemKey =
   | "compare"
   | "assignments"
   | "reports"
+  | "matchLogs"
   | "analytics"
   | "shortlists"
   | "pipeline"
@@ -110,6 +112,11 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
         key: "reports",
         href: "/reports",
         icon: FileText,
+      },
+      {
+        key: "matchLogs",
+        href: "/match-logs",
+        icon: Binoculars,
       },
       {
         key: "analytics",

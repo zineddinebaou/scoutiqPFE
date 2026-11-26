@@ -221,3 +221,49 @@ export interface CreateAssignmentPayload {
   priority: PriorityLevel;
   dueDate?: string;
 }
+
+export type MatchVenue = "HOME" | "AWAY" | "NEUTRAL";
+
+export type ScoutingMode = "LIVE_STADIUM" | "VIDEO_ANALYSIS";
+
+export interface MatchScoutingLogItem {
+  id: string;
+  workspaceId: string;
+  playerId: string;
+  scoutUserId: string;
+  opponent: string;
+  competition: string;
+  matchDate: string;
+  venue: MatchVenue;
+  scoutingMode: ScoutingMode;
+  minutesPlayed: number;
+  startedMatch: boolean;
+  matchRating: number;
+  tacticalNotes: string;
+  createdAt: string;
+  updatedAt: string;
+  player: {
+    id: string;
+    fullName: string;
+    primaryPosition: string;
+    clubName: string | null;
+    isSynthetic: boolean;
+  };
+  scout: {
+    id: string;
+    fullName: string;
+  };
+}
+
+export interface CreateMatchLogPayload {
+  playerId: string;
+  opponent: string;
+  competition: string;
+  matchDate: string;
+  venue: MatchVenue;
+  scoutingMode: ScoutingMode;
+  minutesPlayed: number;
+  startedMatch: boolean;
+  matchRating: number;
+  tacticalNotes: string;
+}

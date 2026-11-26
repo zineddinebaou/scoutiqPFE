@@ -65,6 +65,7 @@
       "compare": "Comparaison de joueurs",
       "assignments": "Missions",
       "reports": "Rapports de scouting",
+      "matchLogs": "Fiches de match",
       "analytics": "Analytique du département",
       "shortlists": "Shortlists",
       "pipeline": "Pipeline",
@@ -1200,6 +1201,7 @@
       "ASSIGNMENT_CREATED": "Mission assignée",
       "ASSIGNMENT_COMPLETED": "Mission terminée",
       "REPORT_CREATED": "Rapport enregistré",
+      "MATCH_LOG_CREATED": "Observation match enregistrée",
       "PIPELINE_MOVED": "Étape pipeline modifiée",
       "MEMBER_ADDED": "Membre ajouté",
       "SUBSCRIPTION_UPDATED": "Abonnement mis à jour",
@@ -1281,6 +1283,80 @@
         "physical": "Physique",
         "mental": "Mental"
       }
+    }
+  },
+  "MatchLogs": {
+    "title": "Fiches d'observation de match",
+    "subtitle": "Suivi horodaté des supervisions en stade et sur vidéo avec temps de jeu, notes tactiques et note de match",
+    "loading": "Chargement des observations de match...",
+    "errorTitle": "Impossible de charger les observations de match",
+    "retry": "Réessayer",
+    "logMatchButton": "Enregistrer une observation",
+    "quickLogButton": "Saisir un match",
+    "searchPlaceholder": "Rechercher un joueur, adversaire ou compétition...",
+    "modeFilterLabel": "Mode",
+    "showingCount": "Affichage de {shown} sur {total}",
+    "emptyTitle": "Aucune observation de match enregistrée",
+    "emptyDescription": "Enregistrez une supervision en stade ou vidéo pour suivre la régularité des joueurs match après match.",
+    "emptyFiltered": "Aucune observation ne correspond au filtre ou à la recherche.",
+    "modes": {
+      "ALL": "Tous les modes",
+      "LIVE_STADIUM": "En stade",
+      "VIDEO_ANALYSIS": "Analyse vidéo"
+    },
+    "venues": {
+      "HOME": "Domicile",
+      "AWAY": "Extérieur",
+      "NEUTRAL": "Terrain neutre"
+    },
+    "lineup": {
+      "starter": "Titulaire",
+      "substitute": "Remplaçant"
+    },
+    "card": {
+      "vsOpponent": "vs {opponent}",
+      "minutesPlayed": "{minutes} min",
+      "ratingLabel": "Note match",
+      "scoutLabel": "Recruteur : {name}",
+      "viewPlayer": "Fiche joueur",
+      "deleteAria": "Supprimer la fiche de match",
+      "deleting": "Suppression...",
+      "deletedSuccess": "Observation de match supprimée.",
+      "deleteError": "Impossible de supprimer cette observation."
+    },
+    "profilePanel": {
+      "title": "Observations de match",
+      "subtitle": "Journal chronologique match par match en appui des rapports formels",
+      "countBadge": "{count} matchs",
+      "emptyTitle": "Aucune observation de match pour {name}",
+      "emptyDescription": "Cliquez sur Saisir un match pour consigner une supervision terrain ou vidéo et des notes tactiques."
+    },
+    "dialog": {
+      "title": "Enregistrer une observation de match",
+      "description": "Consignez une évaluation match terrain ou vidéo rattachée à votre espace club.",
+      "playerSearchLabel": "Filtrer les joueurs",
+      "playerSearchPlaceholder": "Nom du joueur ou club...",
+      "playerLabel": "Joueur",
+      "playerPlaceholder": "Sélectionner un joueur",
+      "noPlayers": "Aucun joueur correspondant",
+      "opponentLabel": "Adversaire",
+      "opponentPlaceholder": "ex. USM Alger",
+      "competitionLabel": "Compétition",
+      "competitionPlaceholder": "ex. Ligue Pro 1",
+      "matchDateLabel": "Date du match",
+      "venueLabel": "Lieu",
+      "scoutingModeLabel": "Mode d'observation",
+      "minutesPlayedLabel": "Minutes jouées",
+      "startedMatchLabel": "Titulaire au coup d'envoi",
+      "startedMatchHint": "Décochez si le joueur est entré en jeu",
+      "matchRatingLabel": "Note de match (1,0–10,0)",
+      "tacticalNotesLabel": "Notes tactiques & séquences clés",
+      "tacticalNotesPlaceholder": "Lignes de passe, placement défensif, transitions, prise de décision sous pression...",
+      "cancel": "Annuler",
+      "submit": "Enregistrer",
+      "submitting": "Enregistrement...",
+      "success": "Observation de match enregistrée.",
+      "error": "Impossible d'enregistrer l'observation de match."
     }
   }
 }

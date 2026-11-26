@@ -1,4 +1,5 @@
 import {
+  Binoculars,
   CheckCircle2,
   ClipboardList,
   CreditCard,
@@ -13,6 +14,7 @@ const KNOWN_ACTIONS = new Set<string>([
   "ASSIGNMENT_CREATED",
   "ASSIGNMENT_COMPLETED",
   "REPORT_CREATED",
+  "MATCH_LOG_CREATED",
   "PIPELINE_MOVED",
   "MEMBER_ADDED",
   "SUBSCRIPTION_UPDATED",
@@ -46,6 +48,11 @@ export function getActivityBadgeStyle(actionType: WorkspaceActivityAction): {
         icon: FileText,
         colorClass:
           "border-signal-emerald/35 bg-signal-emerald/12 text-signal-emerald",
+      };
+    case "MATCH_LOG_CREATED":
+      return {
+        icon: Binoculars,
+        colorClass: "border-signal-cyan/35 bg-signal-cyan/12 text-signal-cyan",
       };
     case "PIPELINE_MOVED":
       return {

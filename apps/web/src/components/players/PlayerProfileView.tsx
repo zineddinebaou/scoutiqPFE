@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AlertCircle, AlertTriangle, RefreshCw } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { PlayerMatchLogsSection } from "@/components/players/PlayerMatchLogsSection";
 import { PlayerProfileHeader } from "@/components/players/PlayerProfileHeader";
 import { PlayerRadarChart } from "@/components/players/PlayerRadarChart";
 import { PlayerReportsSection } from "@/components/players/PlayerReportsSection";
@@ -29,6 +30,7 @@ import type {
   PlayerScoutingReport,
   WorkspaceShortlistSummary,
 } from "@/types/players";
+import type { MatchScoutingLogItem } from "@/types/scouting";
 
 interface PlayerProfileViewProps {
   playerId: string;
@@ -54,6 +56,7 @@ export function PlayerProfileView({ playerId }: PlayerProfileViewProps) {
   const [resolvedKey, setResolvedKey] = React.useState<string | null>(null);
   const [player, setPlayer] = React.useState<PlayerProfile | null>(null);
   const [reports, setReports] = React.useState<PlayerScoutingReport[]>([]);
+  const [matchLogs, setMatchLogs] = React.useState<MatchScoutingLogItem[]>([]);
   const [shortlists, setShortlists] = React.useState<
     WorkspaceShortlistSummary[]
   >([]);
@@ -71,25 +74,36 @@ export function PlayerProfileView({ playerId }: PlayerProfileViewProps) {
 
     const loadProfile = async () => {
       try {
-        const [profileData, reportsData, shortlistsData, pipelineData] =
-          await Promise.all([
-            apiClient.get<PlayerProfile>(`/players/${playerId}`),
-            apiClient
-              .get<PlayerScoutingReport[]>(
-                `/scouting/reports?playerId=${encodeURIComponent(playerId)}`
-              )
-              .catch(() => [] as PlayerScoutingReport[]),
-            apiClient
-              .get<WorkspaceShortlistSummary[]>("/scouting/shortlists")
-              .catch(() => [] as WorkspaceShortlistSummary[]),
-            apiClient
-              .get<PipelineSummaryItem[]>("/scouting/pipeline")
-              .catch(() => [] as PipelineSummaryItem[]),
-          ]);
+        const [
+          profileData,
+          reportsData,
+          matchLogsData,
+          shortlistsData,
+          pipelineData,
+        ] = await Promise.all([
+          apiClient.get<PlayerProfile>(`/players/${playerId}`),
+          apiClient
+            .get<PlayerScoutingReport[]>(
+              `/scouting/reports?playerId=${encodeURIComponent(playerId)}`
+            )
+            .catch(() => [] as PlayerScoutingReport[]),
+          apiClient
+            .get<MatchScoutingLogItem[]>(
+              `/scouting/match-logs?playerId=${encodeURIComponent(playerId)}`
+            )
+            .catch(() => [] as MatchScoutingLogItem[]),
+          apiClient
+            .get<WorkspaceShortlistSummary[]>("/scouting/shortlists")
+            .catch(() => [] as WorkspaceShortlistSummary[]),
+          apiClient
+            .get<PipelineSummaryItem[]>("/scouting/pipeline")
+            .catch(() => [] as PipelineSummaryItem[]),
+        ]);
 
         if (cancelled) return;
         setPlayer(profileData);
         setReports(reportsData);
+        setMatchLogs(matchLogsData);
         setShortlists(shortlistsData);
         setInPipeline(
           pipelineData.some((entry) => entry.playerId === profileData.id)
@@ -147,6 +161,14 @@ export function PlayerProfileView({ playerId }: PlayerProfileViewProps) {
 
   const handleReportCreated = (created: PlayerScoutingReport) => {
     setReports((prev) => [created, ...prev]);
+  };
+
+  const handleMatchLogCreated = (created: MatchScoutingLogItem) => {
+    setMatchLogs((prev) => [created, ...prev]);
+  };
+
+  const handleMatchLogDeleted = (id: string) => {
+    setMatchLogs((prev) => prev.filter((item) => item.id !== id));
   };
 
   return (
@@ -343,6 +365,13 @@ export function PlayerProfileView({ playerId }: PlayerProfileViewProps) {
                 />
               </TabsContent>
             </Tabs>
+
+            <PlayerMatchLogsSection
+              player={player}
+              matchLogs={matchLogs}
+              onMatchLogCreated={handleMatchLogCreated}
+              onMatchLogDeleted={handleMatchLogDeleted}
+            />
           </>
         )}
       </div>
