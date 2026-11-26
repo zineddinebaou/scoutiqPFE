@@ -65,6 +65,7 @@
       "compare": "Comparaison de joueurs",
       "assignments": "Missions",
       "reports": "Rapports de scouting",
+      "analytics": "Analytique du département",
       "shortlists": "Shortlists",
       "pipeline": "Pipeline",
       "assistant": "Assistant IA",
@@ -1204,6 +1205,82 @@
       "SUBSCRIPTION_UPDATED": "Abonnement mis à jour",
       "DATA_EXPORTED": "Dossier PDF exporté",
       "DEFAULT": "Événement espace"
+    }
+  },
+  "DepartmentAnalytics": {
+    "title": "Analytique du département scouting",
+    "subtitle": "Télémétrie opérationnelle : volume de rapports, productivité de la cellule, entonnoir du pipeline et indices moyens d'évaluation",
+    "refresh": "Actualiser",
+    "loading": "Chargement des indicateurs du département...",
+    "errorTitle": "Impossible de charger l'analytique du département",
+    "retry": "Réessayer",
+    "forbiddenTitle": "Accès restreint à l'analytique",
+    "forbiddenDescription": "Votre rôle actuel ({role}) ne donne pas accès aux statistiques opérationnelles du département. Cet espace est réservé aux rôles Admin du club, Directeur sportif, Responsable recrutement et Analyste.",
+    "backToDashboard": "Retour au tableau de bord",
+    "kpi": {
+      "totalReports": "Rapports de scouting",
+      "totalReportsHint": "Évaluations enregistrées au club",
+      "completionRate": "Taux d'exécution des missions",
+      "assignmentsBreakdown": "{completed} terminées · {active} actives",
+      "activePipelineTargets": "Cibles actives en pipeline",
+      "activePipelineHint": "Sur les étapes de recrutement actives",
+      "signedPlayers": "Joueurs signés",
+      "signedPlayersHint": "Recrutements finalisés"
+    },
+    "velocity": {
+      "title": "Vélocité de scouting sur 6 mois",
+      "subtitle": "Comparatif mensuel entre rapports rédigés et missions de supervision finalisées",
+      "reportsLegend": "Rapports rédigés",
+      "completedAssignmentsLegend": "Missions terminées",
+      "empty": "Aucune activité de scouting enregistrée sur les 6 derniers mois.",
+      "barSummary": "{month} : {reports} rapports, {completed} missions terminées"
+    },
+    "pipelineFunnel": {
+      "title": "Entonnoir du pipeline de recrutement",
+      "subtitle": "Répartition des cibles par étape du processus de recrutement",
+      "totalLabel": "{count} au total",
+      "stages": {
+        "IDENTIFIED": "Identifié",
+        "INITIAL_REVIEW": "Analyse initiale",
+        "SCOUTING": "Observation",
+        "SHORTLISTED": "Shortlisté",
+        "CONTACT": "Prise de contact",
+        "NEGOTIATION": "Négociation",
+        "SIGNED": "Signé",
+        "REJECTED": "Écarté"
+      }
+    },
+    "scoutPerformance": {
+      "title": "Productivité des recruteurs & analystes",
+      "subtitle": "Membres actifs classés par nombre de rapports produits et taux de réalisation des missions",
+      "empty": "Aucun membre actif trouvé dans cet espace.",
+      "columns": {
+        "member": "Membre",
+        "role": "Rôle",
+        "reportsWritten": "Rapports",
+        "assignments": "Terminées / Total",
+        "completionRate": "Taux d'achèvement"
+      }
+    },
+    "recommendations": {
+      "title": "Recommandations & notes moyennes",
+      "subtitle": "Répartition des avis de recrutement et moyennes sur 10 par pilier d'évaluation",
+      "countsHeading": "Répartition des recommandations",
+      "scoresHeading": "Notes moyennes par pilier",
+      "outOfTen": "/ 10",
+      "noRatings": "N/D",
+      "types": {
+        "RECOMMEND": "Recommandé",
+        "SHORTLIST": "Shortlist",
+        "WATCH": "À suivre",
+        "REJECT": "Écarté"
+      },
+      "pillars": {
+        "technical": "Technique",
+        "tactical": "Tactique",
+        "physical": "Physique",
+        "mental": "Mental"
+      }
     }
   }
 }

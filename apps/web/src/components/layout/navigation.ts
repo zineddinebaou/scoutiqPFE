@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  BarChart3,
   Bell,
   Bot,
   ClipboardList,
@@ -14,6 +15,7 @@ import {
   Settings,
   Users,
 } from "lucide-react";
+import type { WorkspaceRole } from "@/lib/auth-storage";
 
 export type NavSectionKey =
   | "overview"
@@ -29,6 +31,7 @@ export type NavItemKey =
   | "compare"
   | "assignments"
   | "reports"
+  | "analytics"
   | "shortlists"
   | "pipeline"
   | "assistant"
@@ -45,7 +48,15 @@ export interface NavItemConfig {
   icon: LucideIcon;
   badgeKey?: NavBadgeKey;
   accentIcon?: boolean;
+  allowedRoles?: readonly WorkspaceRole[];
 }
+
+export const DEPARTMENT_ANALYTICS_ROLES: readonly WorkspaceRole[] = [
+  "CLUB_ADMIN",
+  "SPORTING_DIRECTOR",
+  "HEAD_SCOUT",
+  "ANALYST",
+];
 
 export interface NavSectionConfig {
   key: NavSectionKey;
@@ -99,6 +110,12 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
         key: "reports",
         href: "/reports",
         icon: FileText,
+      },
+      {
+        key: "analytics",
+        href: "/analytics",
+        icon: BarChart3,
+        allowedRoles: DEPARTMENT_ANALYTICS_ROLES,
       },
     ],
   },

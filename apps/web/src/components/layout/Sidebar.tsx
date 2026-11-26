@@ -226,97 +226,113 @@ export function Sidebar({
 
         {/* Section 24 Grouped Navigation */}
         <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-1">
-          {NAV_SECTIONS.map((section) => (
-            <div key={section.key} className="space-y-1">
-              {(!collapsed || mobileOpen) && (
-                <p
-                  className={cn(
-                    "px-2.5 font-mono text-[10px] font-semibold tracking-wider text-muted-foreground uppercase",
-                    collapsed && "lg:hidden"
-                  )}
-                >
-                  {tNav(`sections.${section.key}`)}
-                </p>
-              )}
+          {NAV_SECTIONS.map((section) => {
+            const visibleItems = section.items.filter((item) => {
+              if (!item.allowedRoles || item.allowedRoles.length === 0) {
+                return true;
+              }
+              if (!activeWorkspace?.role) {
+                return false;
+              }
+              return item.allowedRoles.includes(activeWorkspace.role);
+            });
 
-              <div className="space-y-0.5">
-                {section.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = isRouteActive(item.href);
-                  const label = tNav(`items.${item.key}`);
-                  let badgeText: string | null = null;
-                  if (item.badgeKey === "notificationsCount") {
-                    badgeText =
-                      unreadCount > 0
-                        ? unreadCount > 99
-                          ? "99+"
-                          : String(unreadCount)
-                        : null;
-                  } else if (item.badgeKey) {
-                    badgeText = tNav(`badges.${item.badgeKey}`);
-                  }
+            if (visibleItems.length === 0) {
+              return null;
+            }
 
-                  const linkEl = (
-                    <Link
-                      key={item.key}
-                      href={item.href}
-                      onClick={onCloseMobile}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "group flex items-center gap-2.5 rounded-s-none rounded-e-[6px] border-s-2 px-2.5 py-1.5 text-[13px] transition-colors",
-                        collapsed && "lg:justify-center lg:rounded-[6px] lg:border-s-0 lg:px-0 lg:py-2",
-                        active
-                          ? "border-primary bg-[#151E2E] font-medium text-foreground"
-                          : "border-transparent text-muted-foreground hover:bg-[#0F1623] hover:text-foreground"
-                      )}
-                    >
-                      <Icon
+            return (
+              <div key={section.key} className="space-y-1">
+                {(!collapsed || mobileOpen) && (
+                  <p
+                    className={cn(
+                      "px-2.5 font-mono text-[10px] font-semibold tracking-wider text-muted-foreground uppercase",
+                      collapsed && "lg:hidden"
+                    )}
+                  >
+                    {tNav(`sections.${section.key}`)}
+                  </p>
+                )}
+
+                <div className="space-y-0.5">
+                  {visibleItems.map((item) => {
+                    const Icon = item.icon;
+                    const active = isRouteActive(item.href);
+                    const label = tNav(`items.${item.key}`);
+                    let badgeText: string | null = null;
+                    if (item.badgeKey === "notificationsCount") {
+                      badgeText =
+                        unreadCount > 0
+                          ? unreadCount > 99
+                            ? "99+"
+                            : String(unreadCount)
+                          : null;
+                    } else if (item.badgeKey) {
+                      badgeText = tNav(`badges.${item.badgeKey}`);
+                    }
+
+                    const linkEl = (
+                      <Link
+                        key={item.key}
+                        href={item.href}
+                        onClick={onCloseMobile}
+                        aria-current={active ? "page" : undefined}
                         className={cn(
-                          "size-4 shrink-0",
+                          "group flex items-center gap-2.5 rounded-s-none rounded-e-[6px] border-s-2 px-2.5 py-1.5 text-[13px] transition-colors",
+                          collapsed && "lg:justify-center lg:rounded-[6px] lg:border-s-0 lg:px-0 lg:py-2",
                           active
-                            ? "text-primary"
-                            : item.accentIcon && "text-primary"
+                            ? "border-primary bg-[#151E2E] font-medium text-foreground"
+                            : "border-transparent text-muted-foreground hover:bg-[#0F1623] hover:text-foreground"
                         )}
-                      />
-                      {(!collapsed || mobileOpen) && (
-                        <span
+                      >
+                        <Icon
                           className={cn(
-                            "flex-1 truncate text-start",
-                            collapsed && "lg:hidden"
+                            "size-4 shrink-0",
+                            active
+                              ? "text-primary"
+                              : item.accentIcon && "text-primary"
                           )}
-                        >
-                          {label}
-                        </span>
-                      )}
-                      {(!collapsed || mobileOpen) && badgeText && (
-                        <span
-                          className={cn(
-                            "tabular-metric rounded-[4px] border border-[#1E293B] bg-[#0F1623] px-1.5 py-0.5 font-mono text-[10px] font-medium text-primary",
-                            collapsed && "lg:hidden"
-                          )}
-                        >
-                          {badgeText}
-                        </span>
-                      )}
-                    </Link>
-                  );
-
-                  if (collapsed && !mobileOpen) {
-                    return (
-                      <Tooltip key={item.key}>
-                        <TooltipTrigger render={linkEl} />
-                        <TooltipContent side={isRtl ? "left" : "right"}>
-                          {label}
-                        </TooltipContent>
-                      </Tooltip>
+                        />
+                        {(!collapsed || mobileOpen) && (
+                          <span
+                            className={cn(
+                              "flex-1 truncate text-start",
+                              collapsed && "lg:hidden"
+                            )}
+                          >
+                            {label}
+                          </span>
+                        )}
+                        {(!collapsed || mobileOpen) && badgeText && (
+                          <span
+                            className={cn(
+                              "tabular-metric rounded-[4px] border border-[#1E293B] bg-[#0F1623] px-1.5 py-0.5 font-mono text-[10px] font-medium text-primary",
+                              collapsed && "lg:hidden"
+                            )}
+                          >
+                            {badgeText}
+                          </span>
+                        )}
+                      </Link>
                     );
-                  }
 
-                  return linkEl;
-                })}
+                    if (collapsed && !mobileOpen) {
+                      return (
+                        <Tooltip key={item.key}>
+                          <TooltipTrigger render={linkEl} />
+                          <TooltipContent side={isRtl ? "left" : "right"}>
+                            {label}
+                          </TooltipContent>
+                        </Tooltip>
+                      );
+                    }
+
+                    return linkEl;
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </nav>
       </div>
 

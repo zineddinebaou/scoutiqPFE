@@ -65,6 +65,7 @@
       "compare": "Player Comparison",
       "assignments": "Assignments",
       "reports": "Scouting Reports",
+      "analytics": "Department Analytics",
       "shortlists": "Shortlists",
       "pipeline": "Pipeline",
       "assistant": "AI Assistant",
@@ -1204,6 +1205,82 @@
       "SUBSCRIPTION_UPDATED": "Subscription Updated",
       "DATA_EXPORTED": "PDF Dossier Exported",
       "DEFAULT": "Workspace Event"
+    }
+  },
+  "DepartmentAnalytics": {
+    "title": "Scouting Department Analytics",
+    "subtitle": "Operational telemetry covering scouting throughput, staff productivity, pipeline funnel conversion, and evaluation benchmarks",
+    "refresh": "Refresh",
+    "loading": "Loading department analytics...",
+    "errorTitle": "Unable to load department analytics",
+    "retry": "Retry",
+    "forbiddenTitle": "Department Analytics Restricted",
+    "forbiddenDescription": "Your current workspace role ({role}) does not include department-wide operational analytics. Access is restricted to Club Admin, Sporting Director, Head Scout, and Analyst roles.",
+    "backToDashboard": "Back to Dashboard",
+    "kpi": {
+      "totalReports": "Total Scouting Reports",
+      "totalReportsHint": "Evaluations logged in workspace",
+      "completionRate": "Assignment Completion",
+      "assignmentsBreakdown": "{completed} completed · {active} active",
+      "activePipelineTargets": "Active Pipeline Targets",
+      "activePipelineHint": "Across active recruitment stages",
+      "signedPlayers": "Signed Players",
+      "signedPlayersHint": "Confirmed signings completed"
+    },
+    "velocity": {
+      "title": "6-Month Scouting Velocity",
+      "subtitle": "Monthly output comparing structured scouting reports written vs. completed assignments",
+      "reportsLegend": "Reports Written",
+      "completedAssignmentsLegend": "Completed Assignments",
+      "empty": "No scouting velocity recorded in the last 6 months.",
+      "barSummary": "{month}: {reports} reports, {completed} completed assignments"
+    },
+    "pipelineFunnel": {
+      "title": "Recruitment Pipeline Funnel",
+      "subtitle": "Live target distribution across club recruitment stages",
+      "totalLabel": "{count} total",
+      "stages": {
+        "IDENTIFIED": "Identified",
+        "INITIAL_REVIEW": "Initial Review",
+        "SCOUTING": "Scouting",
+        "SHORTLISTED": "Shortlisted",
+        "CONTACT": "Contact",
+        "NEGOTIATION": "Negotiation",
+        "SIGNED": "Signed",
+        "REJECTED": "Rejected"
+      }
+    },
+    "scoutPerformance": {
+      "title": "Scout & Analyst Productivity",
+      "subtitle": "Active club members ranked by reports logged and assignment completion rate",
+      "empty": "No active workspace members found.",
+      "columns": {
+        "member": "Staff Member",
+        "role": "Role",
+        "reportsWritten": "Reports",
+        "assignments": "Completed / Total",
+        "completionRate": "Completion Rate"
+      }
+    },
+    "recommendations": {
+      "title": "Scouting Recommendations & Ratings",
+      "subtitle": "Verdict distribution alongside mean 1–10 evaluation pillar scores",
+      "countsHeading": "Verdict Breakdown",
+      "scoresHeading": "Average Pillar Ratings",
+      "outOfTen": "/ 10",
+      "noRatings": "N/A",
+      "types": {
+        "RECOMMEND": "Recommend",
+        "SHORTLIST": "Shortlist",
+        "WATCH": "Watch",
+        "REJECT": "Reject"
+      },
+      "pillars": {
+        "technical": "Technical",
+        "tactical": "Tactical",
+        "physical": "Physical",
+        "mental": "Mental"
+      }
     }
   }
 }
