@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AlertCircle, AlertTriangle, RefreshCw } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -40,7 +41,14 @@ interface PipelineSummaryItem {
 
 export function PlayerProfileView({ playerId }: PlayerProfileViewProps) {
   const t = useTranslations("PlayerProfile");
+  const searchParams = useSearchParams();
   const { isHydrated, isAuthenticated, activeWorkspaceId } = useAuth();
+
+  const requestedTab = searchParams.get("tab");
+  const initialTab =
+    requestedTab === "statistics" || requestedTab === "reports"
+      ? requestedTab
+      : "overview";
 
   const [reloadNonce, setReloadNonce] = React.useState(0);
   const [resolvedKey, setResolvedKey] = React.useState<string | null>(null);
@@ -180,7 +188,7 @@ export function PlayerProfileView({ playerId }: PlayerProfileViewProps) {
               initialInPipeline={inPipeline}
             />
 
-            <Tabs defaultValue="overview" className="space-y-4">
+            <Tabs key={initialTab} defaultValue={initialTab} className="space-y-4">
               <TabsList
                 variant="line"
                 className="w-full justify-start border-b border-border bg-transparent p-0"

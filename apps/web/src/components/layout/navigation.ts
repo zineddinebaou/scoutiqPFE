@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Settings,
+  Users,
 } from "lucide-react";
 
 export type NavSectionKey =
@@ -32,6 +33,7 @@ export type NavItemKey =
   | "pipeline"
   | "assistant"
   | "notifications"
+  | "team"
   | "billing"
   | "settings";
 
@@ -130,6 +132,11 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
         href: "/notifications",
         icon: Bell,
         badgeKey: "notificationsCount",
+      },
+      {
+        key: "team",
+        href: "/team",
+        icon: Users,
       },
       {
         key: "billing",

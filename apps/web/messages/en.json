@@ -69,6 +69,7 @@
       "pipeline": "Pipeline",
       "assistant": "AI Assistant",
       "notifications": "Notifications",
+      "team": "Club Team",
       "billing": "Subscription & Billing",
       "settings": "Settings"
     },
@@ -963,6 +964,126 @@
         "SHORTLIST_PLAYERS": "Saved Shortlist Players",
         "WORKSPACE_MEMBERS": "Workspace Members"
       }
+    }
+  },
+  "Assignments": {
+    "title": "Scouting Assignments",
+    "subtitle": "Coordinate live match observations, video reviews, and field scouting mandates across your club's recruitment staff",
+    "loading": "Loading workspace scouting assignments...",
+    "errorTitle": "Unable to load scouting assignments",
+    "retry": "Retry",
+    "newAssignmentButton": "New Assignment",
+    "filterLabel": "Status",
+    "showingCount": "Showing {shown} of {total}",
+    "emptyTitle": "No scouting assignments match this view",
+    "emptyDescription": "Assign a player observation mandate to a club scout or adjust the active status filter.",
+    "statuses": {
+      "ALL": "All",
+      "PENDING": "Pending",
+      "IN_PROGRESS": "In Progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "priorities": {
+      "HIGH": "HIGH",
+      "MEDIUM": "MEDIUM",
+      "LOW": "LOW"
+    },
+    "card": {
+      "assignedTo": "Assigned Scout",
+      "assignedBy": "Assigned By",
+      "dueDate": "Due Date",
+      "noDueDate": "No deadline",
+      "statusLabel": "Assignment Status",
+      "writeReport": "Write Report",
+      "viewPlayer": "Player Profile",
+      "ratingLabel": "ScoutIQ",
+      "statusUpdated": "Assignment status updated to {status}.",
+      "statusUpdateError": "Unable to update assignment status.",
+      "readOnlyStatus": "Read-only"
+    },
+    "dialog": {
+      "title": "Create Scouting Assignment",
+      "description": "Assign a player observation or video review task to an active member of your club workspace.",
+      "playerSearchLabel": "Filter Players",
+      "playerSearchPlaceholder": "Type player name or club...",
+      "playerLabel": "Target Player",
+      "playerPlaceholder": "Select a player",
+      "assigneeLabel": "Assign to Scout / Staff",
+      "assigneePlaceholder": "Select workspace member",
+      "titleLabel": "Assignment Title",
+      "titlePlaceholder": "e.g. Live match review vs CR Belouizdad",
+      "priorityLabel": "Priority",
+      "dueDateLabel": "Due Date",
+      "notesLabel": "Scouting Focus & Instructions",
+      "notesPlaceholder": "Key tactical moments, out-of-possession triggers, or physical checks to observe...",
+      "cancel": "Cancel",
+      "submit": "Create Assignment",
+      "submitting": "Assigning...",
+      "success": "Scouting assignment created and assigned to {assignee}.",
+      "error": "Unable to create scouting assignment.",
+      "noPlayers": "No matching players found",
+      "noMembers": "No workspace members available"
+    }
+  },
+  "Team": {
+    "title": "Club Team Management",
+    "subtitle": "Manage workspace members, RBAC permissions, and active seat allocation under your club subscription",
+    "loading": "Loading club team roster and seat quota...",
+    "errorTitle": "Unable to load club team members",
+    "retry": "Retry",
+    "addMemberButton": "Add Team Member",
+    "seatQuota": {
+      "title": "Subscription Seat Allocation",
+      "usedOfMax": "{used} / {max} seats used",
+      "usedUnlimited": "{used} active members",
+      "unlimitedTag": "Unlimited Seats",
+      "limitReachedHint": "Your active annual plan has reached its workspace seat capacity.",
+      "upgradeLink": "Upgrade Plan"
+    },
+    "readOnlyNotice": "Your current role ({role}) has read-only access to the club team roster.",
+    "directorNotice": "As Sporting Director, you can invite new members up to your plan's seat cap. Role changes and member removal require a Club Admin.",
+    "table": {
+      "member": "Member",
+      "role": "Workspace Role",
+      "status": "Account Status",
+      "joinedAt": "Joined",
+      "actions": "Actions",
+      "youBadge": "YOU",
+      "activeStatus": "Active",
+      "inactiveStatus": "Inactive",
+      "empty": "No members found in this club workspace.",
+      "changeRoleAria": "Change role for {name}",
+      "removeButton": "Remove",
+      "removing": "Removing..."
+    },
+    "dialog": {
+      "title": "Add Club Team Member",
+      "description": "Attach an existing ScoutIQ user by email or provision a new club staff account.",
+      "emailLabel": "Work Email",
+      "emailPlaceholder": "scout@club.dz",
+      "fullNameLabel": "Full Name",
+      "fullNamePlaceholder": "Amine Rahmani",
+      "roleLabel": "Workspace Role",
+      "passwordLabel": "Temporary Password (Optional)",
+      "passwordPlaceholder": "Minimum 8 characters for new accounts",
+      "passwordHint": "Required only when creating a brand-new user account; leave blank to generate a secure random temporary password.",
+      "cancel": "Cancel",
+      "submit": "Add Member",
+      "submitting": "Adding Member...",
+      "successExisting": "{name} added to your club workspace.",
+      "successNewAccount": "Created account and added {name} to your club workspace.",
+      "error": "Unable to add workspace member."
+    },
+    "feedback": {
+      "roleUpdated": "Updated {name}'s role to {role}.",
+      "roleUpdateError": "Unable to update member role.",
+      "memberRemoved": "Removed {name} from the club workspace.",
+      "memberRemoveError": "Unable to remove workspace member.",
+      "confirmRemoveTitle": "Remove Workspace Member",
+      "confirmRemoveDescription": "Remove {name} ({email}) from this club workspace? They will immediately lose access to private shortlists, assignments, and reports.",
+      "confirmRemoveCancel": "Cancel",
+      "confirmRemoveAction": "Remove Member"
     }
   }
 }

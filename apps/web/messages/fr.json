@@ -69,6 +69,7 @@
       "pipeline": "Pipeline",
       "assistant": "Assistant IA",
       "notifications": "Notifications",
+      "team": "Équipe du club",
       "billing": "Abonnement & Facturation",
       "settings": "Paramètres"
     },
@@ -963,6 +964,126 @@
         "SHORTLIST_PLAYERS": "Joueurs en shortlist",
         "WORKSPACE_MEMBERS": "Membres de l'espace"
       }
+    }
+  },
+  "Assignments": {
+    "title": "Missions de scouting",
+    "subtitle": "Coordonnez les supervisions en stade, analyses vidéo et missions terrain au sein de votre cellule de recrutement",
+    "loading": "Chargement des missions de scouting...",
+    "errorTitle": "Impossible de charger les missions de scouting",
+    "retry": "Réessayer",
+    "newAssignmentButton": "Nouvelle mission",
+    "filterLabel": "Statut",
+    "showingCount": "Affichage : {shown} sur {total}",
+    "emptyTitle": "Aucune mission ne correspond à ce filtre",
+    "emptyDescription": "Confiez une mission d'observation à un recruteur du club ou ajustez le filtre de statut.",
+    "statuses": {
+      "ALL": "Toutes",
+      "PENDING": "En attente",
+      "IN_PROGRESS": "En cours",
+      "COMPLETED": "Terminée",
+      "CANCELLED": "Annulée"
+    },
+    "priorities": {
+      "HIGH": "HAUTE",
+      "MEDIUM": "MOYENNE",
+      "LOW": "BASSE"
+    },
+    "card": {
+      "assignedTo": "Recruteur assigné",
+      "assignedBy": "Assignée par",
+      "dueDate": "Échéance",
+      "noDueDate": "Sans échéance",
+      "statusLabel": "Statut de la mission",
+      "writeReport": "Rédiger un rapport",
+      "viewPlayer": "Profil joueur",
+      "ratingLabel": "ScoutIQ",
+      "statusUpdated": "Statut de la mission mis à jour : {status}.",
+      "statusUpdateError": "Impossible de mettre à jour le statut de la mission.",
+      "readOnlyStatus": "Lecture seule"
+    },
+    "dialog": {
+      "title": "Créer une mission de scouting",
+      "description": "Confiez une observation match ou une analyse vidéo à un membre actif de votre espace club.",
+      "playerSearchLabel": "Filtrer les joueurs",
+      "playerSearchPlaceholder": "Rechercher par nom ou club...",
+      "playerLabel": "Joueur ciblé",
+      "playerPlaceholder": "Sélectionner un joueur",
+      "assigneeLabel": "Assigner au recruteur / staff",
+      "assigneePlaceholder": "Sélectionner un membre",
+      "titleLabel": "Intitulé de la mission",
+      "titlePlaceholder": "ex. Observation stade vs CR Belouizdad",
+      "priorityLabel": "Priorité",
+      "dueDateLabel": "Date d'échéance",
+      "notesLabel": "Consignes & axes d'observation",
+      "notesPlaceholder": "Points tactiques clés, comportement sans ballon ou critères physiques à vérifier...",
+      "cancel": "Annuler",
+      "submit": "Créer la mission",
+      "submitting": "Création...",
+      "success": "Mission de scouting créée et confiée à {assignee}.",
+      "error": "Impossible de créer la mission de scouting.",
+      "noPlayers": "Aucun joueur correspondant",
+      "noMembers": "Aucun membre disponible"
+    }
+  },
+  "Team": {
+    "title": "Gestion de l'équipe du club",
+    "subtitle": "Gérez les membres de l'espace, les rôles RBAC et les sièges actifs selon votre abonnement",
+    "loading": "Chargement de l'effectif et du quota de sièges...",
+    "errorTitle": "Impossible de charger les membres de l'équipe",
+    "retry": "Réessayer",
+    "addMemberButton": "Ajouter un membre",
+    "seatQuota": {
+      "title": "Allocation des sièges d'abonnement",
+      "usedOfMax": "{used} / {max} sièges utilisés",
+      "usedUnlimited": "{used} membres actifs",
+      "unlimitedTag": "Sièges illimités",
+      "limitReachedHint": "Votre forfait annuel actuel a atteint son plafond de membres.",
+      "upgradeLink": "Mettre à niveau"
+    },
+    "readOnlyNotice": "Votre rôle actuel ({role}) dispose d'un accès en lecture seule à l'équipe du club.",
+    "directorNotice": "En tant que Directeur sportif, vous pouvez ajouter des membres dans la limite du forfait. La modification des rôles et la suppression sont réservées à l'Admin du club.",
+    "table": {
+      "member": "Membre",
+      "role": "Rôle dans l'espace",
+      "status": "Statut du compte",
+      "joinedAt": "Ajouté le",
+      "actions": "Actions",
+      "youBadge": "VOUS",
+      "activeStatus": "Actif",
+      "inactiveStatus": "Inactif",
+      "empty": "Aucun membre enregistré dans cet espace club.",
+      "changeRoleAria": "Modifier le rôle de {name}",
+      "removeButton": "Retirer",
+      "removing": "Suppression..."
+    },
+    "dialog": {
+      "title": "Ajouter un membre à l'équipe",
+      "description": "Rattachez un utilisateur ScoutIQ existant par e-mail ou créez un nouveau compte membre pour le club.",
+      "emailLabel": "E-mail professionnel",
+      "emailPlaceholder": "recruteur@club.dz",
+      "fullNameLabel": "Nom complet",
+      "fullNamePlaceholder": "Amine Rahmani",
+      "roleLabel": "Rôle dans l'espace",
+      "passwordLabel": "Mot de passe temporaire (Optionnel)",
+      "passwordPlaceholder": "8 caractères minimum pour un nouveau compte",
+      "passwordHint": "Utile uniquement lors de la création d'un nouveau compte ; laissez vide pour générer un mot de passe temporaire aléatoire sécurisé.",
+      "cancel": "Annuler",
+      "submit": "Ajouter le membre",
+      "submitting": "Ajout en cours...",
+      "successExisting": "{name} a été ajouté à votre espace club.",
+      "successNewAccount": "Compte créé et {name} ajouté à votre espace club.",
+      "error": "Impossible d'ajouter le membre."
+    },
+    "feedback": {
+      "roleUpdated": "Rôle de {name} mis à jour vers {role}.",
+      "roleUpdateError": "Impossible de modifier le rôle du membre.",
+      "memberRemoved": "{name} a été retiré de l'espace club.",
+      "memberRemoveError": "Impossible de retirer ce membre.",
+      "confirmRemoveTitle": "Retirer le membre de l'espace",
+      "confirmRemoveDescription": "Retirer {name} ({email}) de cet espace club ? Il perdra immédiatement l'accès aux shortlists, missions et rapports privés.",
+      "confirmRemoveCancel": "Annuler",
+      "confirmRemoveAction": "Retirer le membre"
     }
   }
 }

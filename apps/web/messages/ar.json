@@ -69,6 +69,7 @@
       "pipeline": "مسار التعاقدات",
       "assistant": "المساعد الذكي",
       "notifications": "الإشعارات",
+      "team": "فريق النادي",
       "billing": "الاشتراك والفوترة",
       "settings": "الإعدادات"
     },
@@ -963,6 +964,126 @@
         "SHORTLIST_PLAYERS": "اللاعبون المحفوظون في القوائم",
         "WORKSPACE_MEMBERS": "أعضاء مساحة العمل"
       }
+    }
+  },
+  "Assignments": {
+    "title": "مهام الاستكشاف",
+    "subtitle": "تنسيق متابعة المباريات الميدانية ومراجعات الفيديو وتكليفات الكشافين داخل إدارة الاستقطاب",
+    "loading": "جارٍ تحميل مهام الاستكشاف...",
+    "errorTitle": "تعذر تحميل مهام الاستكشاف",
+    "retry": "إعادة المحاولة",
+    "newAssignmentButton": "مهمة جديدة",
+    "filterLabel": "الحالة",
+    "showingCount": "عرض {shown} من {total}",
+    "emptyTitle": "لا توجد مهام استكشاف مطابقة لهذا الفلتر",
+    "emptyDescription": "وجّه مهمة متابعة لاعب لأحد كشافي النادي أو عدّل فلتر الحالة.",
+    "statuses": {
+      "ALL": "الكل",
+      "PENDING": "قيد الانتظار",
+      "IN_PROGRESS": "قيد التنفيذ",
+      "COMPLETED": "مكتملة",
+      "CANCELLED": "ملغاة"
+    },
+    "priorities": {
+      "HIGH": "مرتفعة",
+      "MEDIUM": "متوسطة",
+      "LOW": "منخفضة"
+    },
+    "card": {
+      "assignedTo": "الكشاف المكلف",
+      "assignedBy": "أُسندت بواسطة",
+      "dueDate": "الموعد النهائي",
+      "noDueDate": "دون موعد نهائي",
+      "statusLabel": "حالة المهمة",
+      "writeReport": "كتابة تقرير",
+      "viewPlayer": "ملف اللاعب",
+      "ratingLabel": "ScoutIQ",
+      "statusUpdated": "تم تحديث حالة المهمة إلى {status}.",
+      "statusUpdateError": "تعذر تحديث حالة المهمة.",
+      "readOnlyStatus": "للعرض فقط"
+    },
+    "dialog": {
+      "title": "إنشاء مهمة استكشاف",
+      "description": "أسند مهمة متابعة ميدانية أو مراجعة فيديو لأحد أعضاء مساحة عمل ناديك.",
+      "playerSearchLabel": "تصفية اللاعبين",
+      "playerSearchPlaceholder": "ابحث باسم اللاعب أو النادي...",
+      "playerLabel": "اللاعب المستهدف",
+      "playerPlaceholder": "اختر لاعباً",
+      "assigneeLabel": "إسناد إلى كشاف / عضو",
+      "assigneePlaceholder": "اختر عضواً من مساحة العمل",
+      "titleLabel": "عنوان المهمة",
+      "titlePlaceholder": "مثال: متابعة ميدانية أمام شباب بلوزداد",
+      "priorityLabel": "الأولوية",
+      "dueDateLabel": "تاريخ الاستحقاق",
+      "notesLabel": "محاور التركيز وتعليمات الكشاف",
+      "notesPlaceholder": "الجوانب التكتيكية المطلوب مراقبتها، الضغط بدون كرة، أو التحقق البدني...",
+      "cancel": "إلغاء",
+      "submit": "إنشاء المهمة",
+      "submitting": "جارٍ الإنشاء...",
+      "success": "تم إنشاء مهمة الاستكشاف وإسنادها إلى {assignee}.",
+      "error": "تعذر إنشاء مهمة الاستكشاف.",
+      "noPlayers": "لم يتم العثور على لاعبين مطابقين",
+      "noMembers": "لا يوجد أعضاء متاحون في مساحة العمل"
+    }
+  },
+  "Team": {
+    "title": "إدارة فريق النادي",
+    "subtitle": "إدارة أعضاء مساحة العمل، صلاحيات الأدوار، ومقاعد الاشتراك المتاحة لناديك",
+    "loading": "جارٍ تحميل أعضاء الفريق وحصة المقاعد...",
+    "errorTitle": "تعذر تحميل قائمة أعضاء الفريق",
+    "retry": "إعادة المحاولة",
+    "addMemberButton": "إضافة عضو جديد",
+    "seatQuota": {
+      "title": "حصة مقاعد الاشتراك",
+      "usedOfMax": "{used} / {max} مقعد مستخدم",
+      "usedUnlimited": "{used} عضو نشط",
+      "unlimitedTag": "مقاعد غير محدودة",
+      "limitReachedHint": "بلغت باقتك السنوية الحالية الحد الأقصى لعدد أعضاء مساحة العمل.",
+      "upgradeLink": "ترقية الباقة"
+    },
+    "readOnlyNotice": "دورك الحالي ({role}) يتيح عرض قائمة فريق النادي فقط دون تعديل.",
+    "directorNotice": "بصفتك مديراً رياضياً، يمكنك إضافة أعضاء ضمن سقف مقاعد الباقة. تعديل الأدوار أو إزالة الأعضاء يتطلب مدير النظام بالنادي.",
+    "table": {
+      "member": "العضو",
+      "role": "الدور في مساحة العمل",
+      "status": "حالة الحساب",
+      "joinedAt": "تاريخ الانضمام",
+      "actions": "إجراءات",
+      "youBadge": "أنت",
+      "activeStatus": "نشط",
+      "inactiveStatus": "غير نشط",
+      "empty": "لا يوجد أعضاء مسجلون في مساحة عمل هذا النادي.",
+      "changeRoleAria": "تغيير دور {name}",
+      "removeButton": "إزالة",
+      "removing": "جارٍ الإزالة..."
+    },
+    "dialog": {
+      "title": "إضافة عضو إلى فريق النادي",
+      "description": "ألحق مستخدماً حالياً في ScoutIQ عبر بريده الإلكتروني أو أنشئ حساباً جديداً لأحد أفراد الطاقم.",
+      "emailLabel": "البريد الإلكتروني المهني",
+      "emailPlaceholder": "scout@club.dz",
+      "fullNameLabel": "الاسم الكامل",
+      "fullNamePlaceholder": "أمين رحماني",
+      "roleLabel": "الدور في مساحة العمل",
+      "passwordLabel": "كلمة مرور مؤقتة (اختياري)",
+      "passwordPlaceholder": "8 أحرف على الأقل للحسابات الجديدة",
+      "passwordHint": "تُستخدم فقط عند إنشاء حساب مستخدم جديد؛ اتركها فارغة لتوليد كلمة مرور عشوائية آمنة.",
+      "cancel": "إلغاء",
+      "submit": "إضافة العضو",
+      "submitting": "جارٍ الإضافة...",
+      "successExisting": "تمت إضافة {name} إلى مساحة عمل النادي.",
+      "successNewAccount": "تم إنشاء الحساب وإضافة {name} إلى مساحة عمل النادي.",
+      "error": "تعذر إضافة العضو إلى مساحة العمل."
+    },
+    "feedback": {
+      "roleUpdated": "تم تحديث دور {name} إلى {role}.",
+      "roleUpdateError": "تعذر تحديث دور العضو.",
+      "memberRemoved": "تمت إزالة {name} من مساحة عمل النادي.",
+      "memberRemoveError": "تعذر إزالة العضو من مساحة العمل.",
+      "confirmRemoveTitle": "إزالة عضو من مساحة العمل",
+      "confirmRemoveDescription": "هل تريد إزالة {name} ({email}) من مساحة عمل النادي؟ سيفقد فوراً الوصول إلى القوائم المختصرة والمهام والتقارير الخاصة.",
+      "confirmRemoveCancel": "إلغاء",
+      "confirmRemoveAction": "تأكيد الإزالة"
     }
   }
 }

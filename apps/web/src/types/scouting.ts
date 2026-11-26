@@ -180,3 +180,44 @@ export interface UpdatePipelineStagePayload {
   priority?: PriorityLevel;
   notes?: string;
 }
+
+export type AssignmentStatus =
+  | "PENDING"
+  | "IN_PROGRESS"
+  | "COMPLETED"
+  | "CANCELLED";
+
+export interface WorkspaceScoutingAssignment {
+  id: string;
+  workspaceId: string;
+  playerId: string;
+  assignedToUserId: string;
+  assignedByUserId: string;
+  title: string;
+  notes: string | null;
+  priority: PriorityLevel;
+  status: AssignmentStatus;
+  dueDate: string | null;
+  createdAt: string;
+  updatedAt: string;
+  player: DashboardPlayerSummary;
+  assignedTo: {
+    id: string;
+    fullName: string;
+    email: string;
+  };
+  assignedBy: {
+    id: string;
+    fullName: string;
+    email: string;
+  };
+}
+
+export interface CreateAssignmentPayload {
+  playerId: string;
+  assignedToUserId: string;
+  title: string;
+  notes?: string;
+  priority: PriorityLevel;
+  dueDate?: string;
+}
