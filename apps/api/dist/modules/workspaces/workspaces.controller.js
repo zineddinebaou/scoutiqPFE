@@ -21,13 +21,19 @@ import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import { ActivityService } from './activity.service.js';
 import { AddWorkspaceMemberDto } from './dto/add-workspace-member.dto.js';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
+import { WorkspaceAnalyticsService } from './workspace-analytics.service.js';
 import { WorkspacesService } from './workspaces.service.js';
 let WorkspacesController = class WorkspacesController {
     workspacesService;
     activityService;
-    constructor(workspacesService, activityService) {
+    analyticsService;
+    constructor(workspacesService, activityService, analyticsService) {
         this.workspacesService = workspacesService;
         this.activityService = activityService;
+        this.analyticsService = analyticsService;
+    }
+    getDepartmentAnalytics(workspaceId) {
+        return this.analyticsService.getDepartmentAnalytics(workspaceId);
     }
     listMembers(workspaceId) {
         return this.workspacesService.listMembers(workspaceId);
@@ -48,6 +54,14 @@ let WorkspacesController = class WorkspacesController {
         return this.activityService.markAllRead(workspaceId, userId);
     }
 };
+__decorate([
+    Get('analytics'),
+    Roles(WorkspaceRole.CLUB_ADMIN, WorkspaceRole.SPORTING_DIRECTOR, WorkspaceRole.HEAD_SCOUT, WorkspaceRole.ANALYST),
+    __param(0, CurrentWorkspace('workspaceId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], WorkspacesController.prototype, "getDepartmentAnalytics", null);
 __decorate([
     Get('members'),
     __param(0, CurrentWorkspace('workspaceId')),
@@ -104,7 +118,8 @@ WorkspacesController = __decorate([
     Controller('workspaces'),
     UseGuards(JwtAuthGuard, WorkspaceGuard, RolesGuard),
     __metadata("design:paramtypes", [WorkspacesService,
-        ActivityService])
+        ActivityService,
+        WorkspaceAnalyticsService])
 ], WorkspacesController);
 export { WorkspacesController };
 //# sourceMappingURL=workspaces.controller.js.map

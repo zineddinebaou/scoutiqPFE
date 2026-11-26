@@ -189,6 +189,12 @@ describe('Multi-Tenant Workspace Isolation (e2e)', () => {
       const userIds = [clubAUserId, clubBUserId].filter(Boolean);
 
       if (workspaceIds.length > 0) {
+        await prisma.workspaceActivity.deleteMany({
+          where: { workspaceId: { in: workspaceIds } },
+        });
+        await prisma.scoutingAssignment.deleteMany({
+          where: { workspaceId: { in: workspaceIds } },
+        });
         await prisma.scoutingReport.deleteMany({
           where: { workspaceId: { in: workspaceIds } },
         });
@@ -391,5 +397,142 @@ describe('Multi-Tenant Workspace Isolation (e2e)', () => {
     };
     expect(clubBChat.reply).not.toContain(`Club A Priority Targets ${uniqueSuffix}`);
     expect(clubBChat.referencedPlayers).toHaveLength(0);
+  });
+
+  it('strictly isolates GET /api/v1/workspaces/analytics reports and assignments between Club A and Club B', async () => {
+    // Create and complete a scouting assignment inside Club A
+    const assignmentRes = await request(app.getHttpServer())
+      .post('/api/v1/scouting/assignments')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({
+        playerId: testPlayerId,
+        assignedToUserId: clubAUserId,
+        title: `Club A Live Match Assignment ${uniqueSuffix}`,
+        priority: 'HIGH',
+      })
+      .expect(201);
+
+    const clubAAssignmentId = (assignmentRes.body as { id: string }).id;
+    expect(clubAAssignmentId).toBeTruthy();
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/scouting/assignments/${clubAAssignmentId}/status`)
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({ status: 'COMPLETED' })
+      .expect(200);
+
+    // Club B spoofing Club A x-workspace-id on analytics is blocked with 403 Forbidden
+    await request(app.getHttpServer())
+      .get('/api/v1/workspaces/analytics')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(403);
+
+    // Club A analytics reflect Club A's report, completed assignment, and pipeline stage
+    const clubAAnalyticsRes = await request(app.getHttpServer())
+      .get('/api/v1/workspaces/analytics')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(200);
+
+    const clubAAnalytics = clubAAnalyticsRes.body as {
+      workspaceId: string;
+      summary: {
+        totalReports: number;
+        completedAssignments: number;
+        activeAssignments: number;
+        completionRate: number;
+        activePipelinePlayers: number;
+        signedPlayers: number;
+      };
+      scoutPerformance: Array<{
+        userId: string;
+        reportsWritten: number;
+        assignmentsTotal: number;
+        assignmentsCompleted: number;
+        completionRate: number;
+      }>;
+      pipelineFunnel: Record<string, number>;
+      recommendations: {
+        counts: Record<string, number>;
+        avgTechnical: number | null;
+        avgTactical: number | null;
+        avgPhysical: number | null;
+        avgMental: number | null;
+      };
+      monthlyVelocity: Array<{
+        month: string;
+        reportsCount: number;
+        completedAssignmentsCount: number;
+      }>;
+    };
+
+    expect(clubAAnalytics.workspaceId).toBe(clubAWorkspaceId);
+    expect(clubAAnalytics.summary.totalReports).toBe(1);
+    expect(clubAAnalytics.summary.completedAssignments).toBe(1);
+    expect(clubAAnalytics.summary.activeAssignments).toBe(0);
+    expect(clubAAnalytics.summary.completionRate).toBe(100);
+    expect(clubAAnalytics.summary.activePipelinePlayers).toBe(1);
+    expect(clubAAnalytics.pipelineFunnel.SCOUTING).toBe(1);
+    expect(clubAAnalytics.recommendations.counts.SHORTLIST).toBe(1);
+    expect(clubAAnalytics.recommendations.avgTechnical).toBe(8);
+    expect(clubAAnalytics.scoutPerformance).toHaveLength(1);
+    expect(clubAAnalytics.scoutPerformance[0]).toEqual(
+      expect.objectContaining({
+        userId: clubAUserId,
+        reportsWritten: 1,
+        assignmentsTotal: 1,
+        assignmentsCompleted: 1,
+        completionRate: 100,
+      }),
+    );
+    expect(clubAAnalytics.monthlyVelocity).toHaveLength(6);
+    expect(
+      clubAAnalytics.monthlyVelocity.some(
+        (m) => m.reportsCount >= 1 && m.completedAssignmentsCount >= 1,
+      ),
+    ).toBe(true);
+
+    // Club B analytics show strictly 0 Club A reports/assignments/pipeline entries
+    const clubBAnalyticsRes = await request(app.getHttpServer())
+      .get('/api/v1/workspaces/analytics')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(200);
+
+    const clubBAnalytics = clubBAnalyticsRes.body as typeof clubAAnalytics;
+    expect(clubBAnalytics.workspaceId).toBe(clubBWorkspaceId);
+    expect(clubBAnalytics.summary).toEqual({
+      totalReports: 0,
+      completedAssignments: 0,
+      activeAssignments: 0,
+      completionRate: 0,
+      activePipelinePlayers: 0,
+      signedPlayers: 0,
+    });
+    expect(clubBAnalytics.pipelineFunnel.SCOUTING).toBe(0);
+    expect(clubBAnalytics.recommendations).toEqual({
+      counts: {
+        WATCH: 0,
+        SHORTLIST: 0,
+        RECOMMEND: 0,
+        REJECT: 0,
+      },
+      avgTechnical: null,
+      avgTactical: null,
+      avgPhysical: null,
+      avgMental: null,
+    });
+    expect(clubBAnalytics.scoutPerformance).toHaveLength(1);
+    expect(clubBAnalytics.scoutPerformance[0].userId).toBe(clubBUserId);
+    expect(clubBAnalytics.scoutPerformance[0].reportsWritten).toBe(0);
+    expect(clubBAnalytics.scoutPerformance[0].assignmentsTotal).toBe(0);
+    expect(
+      clubBAnalytics.monthlyVelocity.every(
+        (m) => m.reportsCount === 0 && m.completedAssignmentsCount === 0,
+      ),
+    ).toBe(true);
   });
 });

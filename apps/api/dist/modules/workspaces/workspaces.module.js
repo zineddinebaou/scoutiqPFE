@@ -8,6 +8,7 @@ import { Global, Module } from '@nestjs/common';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { ActivityService } from './activity.service.js';
+import { WorkspaceAnalyticsService } from './workspace-analytics.service.js';
 import { WorkspacesController } from './workspaces.controller.js';
 import { WorkspacesService } from './workspaces.service.js';
 let WorkspacesModule = class WorkspacesModule {
@@ -17,8 +18,13 @@ WorkspacesModule = __decorate([
     Module({
         imports: [AuthModule],
         controllers: [WorkspacesController],
-        providers: [WorkspacesService, ActivityService, RolesGuard],
-        exports: [WorkspacesService, ActivityService],
+        providers: [
+            WorkspacesService,
+            ActivityService,
+            WorkspaceAnalyticsService,
+            RolesGuard,
+        ],
+        exports: [WorkspacesService, ActivityService, WorkspaceAnalyticsService],
     })
 ], WorkspacesModule);
 export { WorkspacesModule };

@@ -1,11 +1,14 @@
 import { ActivityService } from './activity.service.js';
 import { AddWorkspaceMemberDto } from './dto/add-workspace-member.dto.js';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
+import { WorkspaceAnalyticsService } from './workspace-analytics.service.js';
 import { WorkspacesService } from './workspaces.service.js';
 export declare class WorkspacesController {
     private readonly workspacesService;
     private readonly activityService;
-    constructor(workspacesService: WorkspacesService, activityService: ActivityService);
+    private readonly analyticsService;
+    constructor(workspacesService: WorkspacesService, activityService: ActivityService, analyticsService: WorkspaceAnalyticsService);
+    getDepartmentAnalytics(workspaceId: string): Promise<import("./workspace-analytics.service.js").WorkspaceDepartmentAnalyticsResponse>;
     listMembers(workspaceId: string): Promise<{
         members: {
             id: string;
