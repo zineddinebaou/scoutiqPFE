@@ -286,7 +286,7 @@ let SubscriptionEnforcementService = class SubscriptionEnforcementService {
             entityTitle: context?.entityTitle ?? 'PDF Recruitment Dossier',
             entityLink: context?.entityLink ?? '/billing',
             metadata: {
-                format: 'PDF',
+                format: context?.format ?? 'PDF',
                 periodKey,
             },
         });

@@ -6,7 +6,9 @@ import {
   AlertCircle,
   Bookmark,
   CheckCircle2,
+  FileDown,
   GitCompareArrows,
+  Loader2,
   Plus,
   RefreshCw,
   Sparkles,
@@ -90,6 +92,9 @@ export function ShortlistsView() {
     React.useState<SubscriptionLimitErrorPayload | null>(null);
 
   const [removingKey, setRemovingKey] = React.useState<string | null>(null);
+  const [exportingShortlistId, setExportingShortlistId] = React.useState<
+    string | null
+  >(null);
   const [feedback, setFeedback] = React.useState<{
     type: "success" | "error";
     text: string;
@@ -209,6 +214,46 @@ export function ShortlistsView() {
       });
     } finally {
       setRemovingKey(null);
+    }
+  };
+
+  const handleExportCsv = async (shortlist: WorkspaceShortlist) => {
+    if (exportingShortlistId) return;
+    setExportingShortlistId(shortlist.id);
+    setFeedback(null);
+    setLimitError(null);
+
+    try {
+      const { blob } = await apiClient.getBlob(
+        `/scouting/shortlists/${encodeURIComponent(shortlist.id)}/export/csv`,
+        { workspaceId: activeWorkspaceId }
+      );
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = `scoutiq-shortlist-${shortlist.id}.csv`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+
+      setFeedback({
+        type: "success",
+        text: t("exportCsvSuccess", { name: shortlist.name }),
+      });
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 401) return;
+      const limitPayload = extractSubscriptionLimitError(err);
+      if (limitPayload) {
+        setLimitError(limitPayload);
+        return;
+      }
+      setFeedback({
+        type: "error",
+        text: err instanceof Error ? err.message : t("exportCsvError"),
+      });
+    } finally {
+      setExportingShortlistId(null);
     }
   };
 
@@ -491,6 +536,24 @@ export function ShortlistsView() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={exportingShortlistId === shortlist.id}
+                        onClick={() => handleExportCsv(shortlist)}
+                        className="h-8 gap-1.5 rounded-lg border-border bg-secondary px-3 text-xs font-medium text-foreground hover:bg-accent"
+                      >
+                        {exportingShortlistId === shortlist.id ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <FileDown className="size-3.5" />
+                        )}
+                        {exportingShortlistId === shortlist.id
+                          ? t("exportingCsv")
+                          : t("exportCsv")}
+                      </Button>
+
                       {canCompare ? (
                         <Link
                           href={`/compare?ids=${encodeURIComponent(

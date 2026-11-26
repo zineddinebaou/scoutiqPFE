@@ -45,5 +45,6 @@ export declare class SubscriptionEnforcementService {
         actorUserId?: string;
         entityTitle?: string;
         entityLink?: string;
+        format?: 'PDF' | 'CSV';
     }): Promise<void>;
 }

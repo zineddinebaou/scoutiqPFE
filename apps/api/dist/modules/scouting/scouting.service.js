@@ -15,6 +15,29 @@ import { AssignmentStatus, PipelineStage, WorkspaceRole, } from '@prisma/client'
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 import { ActivityService } from '../workspaces/activity.service.js';
+function escapeCsvCell(value) {
+    if (value === null || value === undefined) {
+        return '';
+    }
+    const str = String(value);
+    if (/[",\r\n]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+}
+function computeAgeFromDob(dateOfBirth) {
+    if (!dateOfBirth) {
+        return null;
+    }
+    const today = new Date();
+    let age = today.getUTCFullYear() - dateOfBirth.getUTCFullYear();
+    const monthDiff = today.getUTCMonth() - dateOfBirth.getUTCMonth();
+    if (monthDiff < 0 ||
+        (monthDiff === 0 && today.getUTCDate() < dateOfBirth.getUTCDate())) {
+        age -= 1;
+    }
+    return age;
+}
 const PRIORITY_RANK = {
     HIGH: 0,
     MEDIUM: 1,
@@ -151,6 +174,107 @@ let ScoutingService = class ScoutingService {
             where: { id: entry.id, workspaceId },
         });
         return { deleted: true, shortlistId, playerId };
+    }
+    async exportShortlistCsv(workspaceId, shortlistId, actorUserId) {
+        const shortlist = await this.prisma.shortlist.findFirst({
+            where: { id: shortlistId, workspaceId },
+            select: {
+                id: true,
+                name: true,
+                players: {
+                    where: { workspaceId },
+                    orderBy: [{ priority: 'asc' }, { addedAt: 'desc' }],
+                    select: {
+                        priority: true,
+                        notes: true,
+                        player: {
+                            select: {
+                                fullName: true,
+                                dateOfBirth: true,
+                                nationality: true,
+                                primaryPosition: true,
+                                marketValueEur: true,
+                                isSynthetic: true,
+                                currentClub: {
+                                    select: { name: true },
+                                },
+                                seasonStats: {
+                                    select: {
+                                        minutesPlayed: true,
+                                        goals: true,
+                                        assists: true,
+                                        expectedGoals: true,
+                                        expectedAssists: true,
+                                        scoutIqRating: true,
+                                    },
+                                    orderBy: [
+                                        { season: { startYear: 'desc' } },
+                                        { updatedAt: 'desc' },
+                                    ],
+                                    take: 1,
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        });
+        if (!shortlist) {
+            throw new NotFoundException(`Shortlist "${shortlistId}" not found.`);
+        }
+        await this.subscriptionEnforcement?.assertAndRecordExportUsage(workspaceId, {
+            actorUserId,
+            entityTitle: shortlist.name,
+            entityLink: '/shortlists',
+            format: 'CSV',
+        });
+        const headers = [
+            'Full Name',
+            'Age',
+            'Nationality',
+            'Primary Position',
+            'Club',
+            'Market Value (EUR)',
+            'Minutes Played',
+            'Goals',
+            'Assists',
+            'xG',
+            'xA',
+            'ScoutIQ Rating',
+            'Shortlist Priority',
+            'Notes',
+            'Is Synthetic',
+        ];
+        const rows = shortlist.players.map((entry) => {
+            const stat = entry.player.seasonStats[0] ?? null;
+            const age = computeAgeFromDob(entry.player.dateOfBirth);
+            return [
+                entry.player.fullName,
+                age,
+                entry.player.nationality,
+                entry.player.primaryPosition,
+                entry.player.currentClub?.name ?? null,
+                entry.player.marketValueEur,
+                stat?.minutesPlayed ?? null,
+                stat?.goals ?? null,
+                stat?.assists ?? null,
+                stat?.expectedGoals ?? null,
+                stat?.expectedAssists ?? null,
+                stat?.scoutIqRating !== null && stat?.scoutIqRating !== undefined
+                    ? Number(stat.scoutIqRating.toFixed(1))
+                    : null,
+                entry.priority,
+                entry.notes,
+                entry.player.isSynthetic ? 'true' : 'false',
+            ]
+                .map((cell) => escapeCsvCell(cell))
+                .join(',');
+        });
+        const csv = `\uFEFF${[headers.map((h) => escapeCsvCell(h)).join(','), ...rows].join('\r\n')}\r\n`;
+        return {
+            csv,
+            filename: `scoutiq-shortlist-${shortlist.id}.csv`,
+        };
     }
     async createReport(workspaceId, authorId, dto) {
         const player = await this.prisma.player.findUnique({

@@ -1,3 +1,4 @@
+import type { Response } from 'express';
 import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
 import { CreateAssignmentDto } from './dto/create-assignment.dto.js';
@@ -113,6 +114,7 @@ export declare class ScoutingController {
         shortlistId: string;
         playerId: string;
     }>;
+    exportShortlistCsv(workspaceId: string, userId: string, shortlistId: string, res: Response): Promise<void>;
     createReport(workspaceId: string, userId: string, dto: CreateScoutingReportDto): Promise<{
         overallAssessment: string | null;
         player: {

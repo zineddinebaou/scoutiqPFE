@@ -7,8 +7,10 @@ import {
   Patch,
   Post,
   Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { WorkspaceRole } from '@prisma/client';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { CurrentWorkspace } from '../../common/decorators/current-workspace.decorator.js';
@@ -77,6 +79,24 @@ export class ScoutingController {
       shortlistId,
       playerId,
     );
+  }
+
+  @Get('shortlists/:id/export/csv')
+  async exportShortlistCsv(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @CurrentUser('id') userId: string,
+    @Param('id') shortlistId: string,
+    @Res() res: Response,
+  ) {
+    const { csv, filename } = await this.scoutingService.exportShortlistCsv(
+      workspaceId,
+      shortlistId,
+      userId,
+    );
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(csv);
   }
 
   // -------------------------------------------------------------------------

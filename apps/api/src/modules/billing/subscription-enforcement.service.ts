@@ -304,6 +304,7 @@ export class SubscriptionEnforcementService {
       actorUserId?: string;
       entityTitle?: string;
       entityLink?: string;
+      format?: 'PDF' | 'CSV';
     },
   ): Promise<void> {
     const subscription = await this.getActiveSubscriptionOrThrow(workspaceId);
@@ -361,7 +362,7 @@ export class SubscriptionEnforcementService {
       entityTitle: context?.entityTitle ?? 'PDF Recruitment Dossier',
       entityLink: context?.entityLink ?? '/billing',
       metadata: {
-        format: 'PDF',
+        format: context?.format ?? 'PDF',
         periodKey,
       },
     });

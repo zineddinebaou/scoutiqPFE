@@ -117,6 +117,10 @@ export declare class ScoutingService {
         shortlistId: string;
         playerId: string;
     }>;
+    exportShortlistCsv(workspaceId: string, shortlistId: string, actorUserId?: string): Promise<{
+        csv: string;
+        filename: string;
+    }>;
     createReport(workspaceId: string, authorId: string, dto: CreateScoutingReportDto): Promise<{
         overallAssessment: string | null;
         player: {

@@ -320,4 +320,49 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
       where: { id: 'log-1', workspaceId: 'ws-a' },
     });
   });
+
+  it('exports shortlist CSV with UTF-8 BOM and RFC-4180 quoting strictly scoped by workspaceId', async () => {
+    shortlistFindFirst.mockResolvedValueOnce(null);
+    await expect(
+      service.exportShortlistCsv('ws-b', 'sl-from-ws-a'),
+    ).rejects.toThrow(NotFoundException);
+
+    shortlistFindFirst.mockResolvedValueOnce({
+      id: 'sl-1',
+      name: 'Priority #6 Targets',
+      players: [
+        {
+          priority: PriorityLevel.HIGH,
+          notes: 'Top target, "box-to-box" profile · لاعب وسط',
+          player: {
+            fullName: 'Yacine Brahimi',
+            dateOfBirth: new Date('1998-05-10T00:00:00Z'),
+            nationality: 'Algeria',
+            primaryPosition: 'CM',
+            marketValueEur: 1200000,
+            isSynthetic: true,
+            currentClub: { name: 'CR Belouizdad' },
+            seasonStats: [
+              {
+                minutesPlayed: 1620,
+                goals: 4,
+                assists: 6,
+                expectedGoals: 3.4,
+                expectedAssists: 4.8,
+                scoutIqRating: 8.34,
+              },
+            ],
+          },
+        },
+      ],
+    });
+
+    const result = await service.exportShortlistCsv('ws-a', 'sl-1', 'usr-1');
+    expect(result.filename).toBe('scoutiq-shortlist-sl-1.csv');
+    expect(result.csv.startsWith('\uFEFFFull Name,Age,Nationality,')).toBe(true);
+    expect(result.csv).toContain(
+      '"Top target, ""box-to-box"" profile · لاعب وسط"',
+    );
+    expect(result.csv).toContain('8.3,HIGH');
+  });
 });

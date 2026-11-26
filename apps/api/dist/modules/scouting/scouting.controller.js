@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards, } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Res, UseGuards, } from '@nestjs/common';
 import { WorkspaceRole } from '@prisma/client';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { CurrentWorkspace } from '../../common/decorators/current-workspace.decorator.js';
@@ -46,6 +46,12 @@ let ScoutingController = class ScoutingController {
     }
     removePlayerFromShortlist(workspaceId, shortlistId, playerId) {
         return this.scoutingService.removePlayerFromShortlist(workspaceId, shortlistId, playerId);
+    }
+    async exportShortlistCsv(workspaceId, userId, shortlistId, res) {
+        const { csv, filename } = await this.scoutingService.exportShortlistCsv(workspaceId, shortlistId, userId);
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+        res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+        res.send(csv);
     }
     createReport(workspaceId, userId, dto) {
         return this.scoutingService.createReport(workspaceId, userId, dto);
@@ -118,6 +124,16 @@ __decorate([
     __metadata("design:paramtypes", [String, String, String]),
     __metadata("design:returntype", void 0)
 ], ScoutingController.prototype, "removePlayerFromShortlist", null);
+__decorate([
+    Get('shortlists/:id/export/csv'),
+    __param(0, CurrentWorkspace('workspaceId')),
+    __param(1, CurrentUser('id')),
+    __param(2, Param('id')),
+    __param(3, Res()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, String, Object]),
+    __metadata("design:returntype", Promise)
+], ScoutingController.prototype, "exportShortlistCsv", null);
 __decorate([
     Post('reports'),
     __param(0, CurrentWorkspace('workspaceId')),

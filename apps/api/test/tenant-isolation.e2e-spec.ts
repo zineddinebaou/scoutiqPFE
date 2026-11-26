@@ -625,4 +625,36 @@ describe('Multi-Tenant Workspace Isolation (e2e)', () => {
       .set('x-workspace-id', clubAWorkspaceId)
       .expect(200);
   });
+
+  it('prevents Club B from exporting Club A shortlist CSV and streams UTF-8 BOM CSV to Club A', async () => {
+    // Spoofing Club A workspace header is rejected with 403 Forbidden
+    await request(app.getHttpServer())
+      .get(`/api/v1/scouting/shortlists/${clubAShortlistId}/export/csv`)
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(403);
+
+    // Querying with Club B's own workspace cannot access Club A's shortlist (404 Not Found)
+    await request(app.getHttpServer())
+      .get(`/api/v1/scouting/shortlists/${clubAShortlistId}/export/csv`)
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(404);
+
+    // Club A successfully exports its own shortlist CSV with UTF-8 BOM & columns
+    const exportRes = await request(app.getHttpServer())
+      .get(`/api/v1/scouting/shortlists/${clubAShortlistId}/export/csv`)
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(200);
+
+    expect(exportRes.headers['content-type']).toContain('text/csv');
+    expect(exportRes.headers['content-disposition']).toContain(
+      `scoutiq-shortlist-${clubAShortlistId}.csv`,
+    );
+    expect(exportRes.text.startsWith('\uFEFFFull Name,Age,Nationality,')).toBe(
+      true,
+    );
+    expect(exportRes.text).toContain('Club A private recruitment note');
+  });
 });
