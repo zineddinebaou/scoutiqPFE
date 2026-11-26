@@ -38,6 +38,11 @@ export const metadata: Metadata = {
   title: "ScoutIQ — Football Recruitment Intelligence",
   description:
     "B2B multi-tenant football recruitment intelligence, scouting workflows, and player analytics platform.",
+  icons: {
+    icon: "/brand/logo.jpg",
+    shortcut: "/brand/logo.jpg",
+    apple: "/brand/logo.jpg",
+  },
 };
 
 export function generateStaticParams() {

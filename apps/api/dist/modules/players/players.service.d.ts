@@ -1,5 +1,7 @@
 import type { Prisma } from '@prisma/client';
+import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 import type { QueryPlayersDto } from './dto/query-players.dto.js';
 export interface DiscoveryHighlightMetric {
     key: 'scoutIqRating' | 'progressivePassesPer90' | 'xgPlusXaPer90' | 'tacklesPlusInterceptionsPer90';
@@ -27,7 +29,8 @@ export interface DiscoveryCohortsResponse {
 }
 export declare class PlayersService {
     private readonly prisma;
-    constructor(prisma: PrismaService);
+    private readonly subscriptionEnforcement?;
+    constructor(prisma: PrismaService, subscriptionEnforcement?: SubscriptionEnforcementService | undefined);
     findAll(query: QueryPlayersDto): Promise<{
         data: {
             id: string;
@@ -273,6 +276,10 @@ export declare class PlayersService {
         };
     }>;
     getDiscoveryCohorts(): Promise<DiscoveryCohortsResponse>;
+    exportPlayerPdfDossier(playerId: string, workspaceMember: WorkspaceMemberContext, actorUserId?: string): Promise<{
+        buffer: Buffer;
+        filename: string;
+    }>;
     private buildWhereClause;
     private buildSqlOrderBy;
     private serializeListItem;

@@ -10,7 +10,9 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Query, Res, UseGuards, } from '@nestjs/common';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { CurrentWorkspace } from '../../common/decorators/current-workspace.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import { ComparePlayersDto } from './dto/compare-players.dto.js';
@@ -29,6 +31,13 @@ let PlayersController = class PlayersController {
     }
     compare(query) {
         return this.playersService.comparePlayers(query.ids);
+    }
+    async exportPdf(id, workspaceMember, userId, res) {
+        const { buffer, filename } = await this.playersService.exportPlayerPdfDossier(id, workspaceMember, userId);
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+        res.setHeader('Content-Length', buffer.length);
+        res.send(buffer);
     }
     findOne(id) {
         return this.playersService.findOne(id);
@@ -55,6 +64,17 @@ __decorate([
     __metadata("design:paramtypes", [ComparePlayersDto]),
     __metadata("design:returntype", void 0)
 ], PlayersController.prototype, "compare", null);
+__decorate([
+    Get(':id/export/pdf'),
+    UseGuards(WorkspaceGuard),
+    __param(0, Param('id')),
+    __param(1, CurrentWorkspace()),
+    __param(2, CurrentUser('id')),
+    __param(3, Res()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, String, Object]),
+    __metadata("design:returntype", Promise)
+], PlayersController.prototype, "exportPdf", null);
 __decorate([
     Get(':id'),
     __param(0, Param('id')),

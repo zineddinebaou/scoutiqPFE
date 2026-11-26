@@ -136,6 +136,40 @@ describe('SubscriptionEnforcementService', () => {
     );
   });
 
+  it('records annual DATA_EXPORT usage and blocks exports once maxExportsPerYear is reached', async () => {
+    subscriptionFindUnique.mockResolvedValue({
+      id: 'sub-1',
+      status: SubscriptionStatus.ACTIVE,
+      expiresAt: futureDate,
+      plan: {
+        code: PlanTier.SCOUT,
+        name: 'Scout',
+        limits: {
+          maxExportsPerYear: 12,
+        },
+      },
+    });
+
+    usageFindUnique.mockResolvedValueOnce({ usedCount: 11 });
+    usageUpsert.mockResolvedValueOnce({ usedCount: 12 });
+
+    await service.assertAndRecordExportUsage('ws-1');
+    expect(usageUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          subscriptionId_metricType_periodKey: expect.objectContaining({
+            metricType: UsageMetricType.DATA_EXPORT,
+          }),
+        }),
+      }),
+    );
+
+    usageFindUnique.mockResolvedValueOnce({ usedCount: 12 });
+    await expect(service.assertAndRecordExportUsage('ws-1')).rejects.toThrow(
+      ForbiddenException,
+    );
+  });
+
   it('allows unlimited usage for CLUB_ENTERPRISE null limits', async () => {
     subscriptionFindUnique.mockResolvedValue({
       id: 'sub-ent',

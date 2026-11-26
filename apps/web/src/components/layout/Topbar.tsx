@@ -14,6 +14,7 @@ import {
   Search,
   Shield,
 } from "lucide-react";
+import { ScoutIqLogo } from "@/components/brand/ScoutIqLogo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -119,6 +120,10 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
         >
           <Menu className="size-5" />
         </Button>
+
+        <Link href="/" className="shrink-0 lg:hidden">
+          <ScoutIqLogo variant="compact" showWordmark={false} />
+        </Link>
 
         <nav
           aria-label={tCommon("breadcrumbAria")}

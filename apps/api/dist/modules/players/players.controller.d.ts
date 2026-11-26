@@ -1,3 +1,5 @@
+import type { Response } from 'express';
+import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { ComparePlayersDto } from './dto/compare-players.dto.js';
 import { QueryPlayersDto } from './dto/query-players.dto.js';
 import { PlayersService } from './players.service.js';
@@ -158,6 +160,7 @@ export declare class PlayersController {
             positionsRepresented: string[];
         };
     }>;
+    exportPdf(id: string, workspaceMember: WorkspaceMemberContext, userId: string, res: Response): Promise<void>;
     findOne(id: string): Promise<{
         imageUrl: string | null;
         seasonStats: {

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Radar } from "lucide-react";
+import { ScoutIqLogo } from "@/components/brand/ScoutIqLogo";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "@/i18n/navigation";
 import { isRtlLocale } from "@/i18n/routing";
@@ -35,9 +35,11 @@ export function AppShell({ children }: AppShellProps) {
         dir={dir}
         className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background text-foreground"
       >
-        <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-card text-primary">
-          <Radar className="size-5 animate-pulse" />
-        </div>
+        <ScoutIqLogo
+          variant="compact"
+          showWordmark={false}
+          className="animate-pulse"
+        />
         <p className="font-mono text-xs text-muted-foreground">
           {tCommon("loadingWorkspace")}
         </p>

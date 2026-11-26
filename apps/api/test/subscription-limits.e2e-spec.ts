@@ -265,4 +265,82 @@ describe('Subscription Plan Limits & Upgrade Flow (e2e)', () => {
     // Clean up child workspace explicitly before deleting users in afterAll
     await prisma.workspace.deleteMany({ where: { id: wsId } });
   });
+
+  it('tracks DATA_EXPORT usage on PDF export and blocks exports once maxExportsPerYear is reached', async () => {
+    const player = await prisma.player.findFirst({
+      select: { id: true },
+      orderBy: { id: 'asc' },
+    });
+    expect(player?.id).toBeTruthy();
+    const playerId = player!.id;
+
+    // 1. Register a club on SCOUT (maxExportsPerYear: 12)
+    const regRes = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        email: `pdf-export-cap-${uniqueSuffix}@scoutiq.test`,
+        password: 'StrongPassword123!',
+        fullName: 'PDF Export Scout',
+        clubName: `PDF Export Test ${uniqueSuffix}`,
+        preferredLocale: 'en',
+        planCode: 'SCOUT',
+      })
+      .expect(201);
+
+    const regBody = regRes.body as AuthRegisterResponse;
+    const token = regBody.accessToken;
+    const wsId = regBody.workspaces[0]?.id ?? '';
+    extraUserIds.push(regBody.user.id);
+
+    // 2. First export returns valid PDF binary with attachment header
+    const firstPdfRes = await request(app.getHttpServer())
+      .get(`/api/v1/players/${playerId}/export/pdf`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-workspace-id', wsId)
+      .expect(200);
+
+    expect(firstPdfRes.headers['content-type']).toContain('application/pdf');
+    expect(firstPdfRes.headers['content-disposition']).toContain(
+      `scoutiq-dossier-${playerId}.pdf`,
+    );
+    expect(firstPdfRes.body.length).toBeGreaterThan(500);
+
+    // 3. Exhaust remaining 11 exports (total 12/12 on SCOUT)
+    for (let i = 2; i <= 12; i += 1) {
+      await request(app.getHttpServer())
+        .get(`/api/v1/players/${playerId}/export/pdf`)
+        .set('Authorization', `Bearer ${token}`)
+        .set('x-workspace-id', wsId)
+        .expect(200);
+    }
+
+    // 4. Verify billing telemetry reports 12/12 dataExports used
+    const billingRes = await request(app.getHttpServer())
+      .get('/api/v1/billing/workspace')
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-workspace-id', wsId)
+      .expect(200);
+
+    expect(billingRes.body).toMatchObject({
+      usage: {
+        dataExports: { used: 12, limit: 12 },
+      },
+    });
+
+    // 5. 13th export MUST be rejected with 403 SUBSCRIPTION_LIMIT_REACHED
+    const blockedExportRes = await request(app.getHttpServer())
+      .get(`/api/v1/players/${playerId}/export/pdf`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-workspace-id', wsId)
+      .expect(403);
+
+    expect(blockedExportRes.body).toMatchObject({
+      code: 'SUBSCRIPTION_LIMIT_REACHED',
+      metric: 'DATA_EXPORT',
+      currentUsage: 12,
+      limit: 12,
+    });
+
+    await prisma.workspace.deleteMany({ where: { id: wsId } });
+  });
 });

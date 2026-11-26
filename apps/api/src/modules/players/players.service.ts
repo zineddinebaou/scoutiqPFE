@@ -1,7 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
+import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 import type { QueryPlayersDto } from './dto/query-players.dto.js';
+import { buildPlayerDossierPdf } from './pdf-dossier.builder.js';
 
 const LOW_SAMPLE_MINUTES_THRESHOLD = 900;
 const DISCOVERY_MIN_MINUTES = 270;
@@ -80,7 +83,11 @@ type PlayerWithRelations = Prisma.PlayerGetPayload<{
 
 @Injectable()
 export class PlayersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional()
+    private readonly subscriptionEnforcement?: SubscriptionEnforcementService,
+  ) {}
 
   async findAll(query: QueryPlayersDto) {
     const where = this.buildWhereClause(query);
@@ -338,6 +345,106 @@ export class PlayersService {
       progressivePassers,
       clinicalAttackers,
       ballWinners,
+    };
+  }
+
+  async exportPlayerPdfDossier(
+    playerId: string,
+    workspaceMember: WorkspaceMemberContext,
+    actorUserId?: string,
+  ): Promise<{ buffer: Buffer; filename: string }> {
+    const player = await this.prisma.player.findUnique({
+      where: { id: playerId },
+      include: PLAYER_INCLUDE,
+    });
+
+    if (!player) {
+      throw new NotFoundException(`Player with id "${playerId}" not found.`);
+    }
+
+    await this.subscriptionEnforcement?.assertAndRecordExportUsage(
+      workspaceMember.workspaceId,
+      {
+        actorUserId,
+        entityTitle: player.fullName,
+        entityLink: `/players/${player.id}`,
+      },
+    );
+
+    const workspaceReports = await this.prisma.scoutingReport.findMany({
+      where: {
+        workspaceId: workspaceMember.workspaceId,
+        playerId: player.id,
+      },
+      include: {
+        author: {
+          select: { id: true, fullName: true },
+        },
+      },
+      orderBy: [{ createdAt: 'desc' }],
+    });
+
+    const latestStat = player.seasonStats[0] ?? null;
+
+    const buffer = await buildPlayerDossierPdf({
+      workspaceName: workspaceMember.workspace.name,
+      exportedAt: new Date(),
+      player: {
+        id: player.id,
+        fullName: player.fullName,
+        age: computeAge(player.dateOfBirth),
+        nationality: player.nationality,
+        clubName: player.currentClub?.name ?? null,
+        primaryPosition: player.primaryPosition,
+        secondaryPositions: player.secondaryPositions,
+        preferredFoot: player.preferredFoot,
+        marketValueEur: player.marketValueEur,
+        dataSource: player.dataSource,
+        isSynthetic: player.isSynthetic,
+      },
+      latestStat: latestStat
+        ? {
+            seasonLabel: latestStat.season.label,
+            competitionName: latestStat.competition.name,
+            appearances: latestStat.appearances,
+            starts: latestStat.starts,
+            minutesPlayed: latestStat.minutesPlayed,
+            goals: latestStat.goals,
+            assists: latestStat.assists,
+            expectedGoals: latestStat.expectedGoals,
+            expectedAssists: latestStat.expectedAssists,
+            progressivePasses: latestStat.progressivePasses,
+            tacklesWon: latestStat.tacklesWon,
+            scoutIqRating: latestStat.scoutIqRating,
+            per90Metrics: latestStat.per90Metrics as Record<
+              string,
+              number
+            > | null,
+            sampleSizeSufficient: latestStat.sampleSizeSufficient,
+          }
+        : null,
+      reports: workspaceReports.map((report) => ({
+        matchContext: report.matchContext,
+        matchDate: report.matchDate,
+        minutesObserved: report.minutesObserved,
+        technicalRating: report.technicalRating,
+        tacticalRating: report.tacticalRating,
+        physicalRating: report.physicalRating,
+        mentalRating: report.mentalRating,
+        overallRating: report.overallRating,
+        strengths: report.strengths,
+        weaknesses: report.weaknesses,
+        summary: report.summary,
+        recommendation: report.recommendation,
+        isApproved: report.isApproved,
+        createdAt: report.createdAt,
+        authorName: report.author.fullName,
+      })),
+    });
+
+    return {
+      buffer,
+      filename: `scoutiq-dossier-${player.id}.pdf`,
     };
   }
 

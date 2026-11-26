@@ -11,10 +11,10 @@ import {
   Languages,
   Lock,
   Mail,
-  Radar,
   ShieldCheck,
   User,
 } from "lucide-react";
+import { ScoutIqLogo } from "@/components/brand/ScoutIqLogo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -174,20 +174,11 @@ export function LoginView() {
       <section className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-6 lg:p-14">
         {/* Top Brand + Language Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-lg border border-border bg-card text-primary">
-              <Radar className="size-5" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-heading text-lg leading-none font-semibold tracking-tight text-foreground">
-                {tCommon("brandName")}
-                <span className="text-primary">{tCommon("brandSuffix")}</span>
-              </span>
-              <span className="mt-1 font-mono text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">
-                {tCommon("brandTagline")}
-              </span>
-            </div>
-          </div>
+          <ScoutIqLogo
+            variant="full"
+            className="p-2"
+            imageClassName="w-28 sm:w-32"
+          />
 
           <div
             role="group"

@@ -7,9 +7,9 @@ import {
   ArrowRight,
   Check,
   Minus,
-  Radar,
   RefreshCw,
 } from "lucide-react";
+import { ScoutIqLogo } from "@/components/brand/ScoutIqLogo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
@@ -174,13 +174,8 @@ export function PricingView() {
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 border-b border-[#1E293B] bg-[#0B111E]/95 backdrop-blur-xs">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex size-7 items-center justify-center rounded border border-[#1E293B] bg-[#111927] text-[#10B981]">
-              <Radar className="size-4" />
-            </div>
-            <span className="font-heading text-sm font-bold tracking-tight text-[#F1F5F9]">
-              {tCommon("appName")}
-            </span>
+          <Link href="/" className="flex items-center">
+            <ScoutIqLogo variant="compact" />
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">

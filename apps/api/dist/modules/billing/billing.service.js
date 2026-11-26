@@ -39,7 +39,7 @@ let BillingService = class BillingService {
         const monthly = getMonthlyPeriodKey();
         const annual = getAnnualPeriodKey();
         const limits = resolvePlanLimits(subscription.plan.limits);
-        const [aiUsageRow, reportUsageRow, shortlistCount, shortlistPlayerCount, memberCount,] = await Promise.all([
+        const [aiUsageRow, reportUsageRow, exportUsageRow, shortlistCount, shortlistPlayerCount, memberCount,] = await Promise.all([
             this.prisma.subscriptionUsage.findUnique({
                 where: {
                     subscriptionId_metricType_periodKey: {
@@ -55,6 +55,16 @@ let BillingService = class BillingService {
                     subscriptionId_metricType_periodKey: {
                         subscriptionId: subscription.id,
                         metricType: UsageMetricType.SCOUTING_REPORT,
+                        periodKey: annual.periodKey,
+                    },
+                },
+                select: { usedCount: true },
+            }),
+            this.prisma.subscriptionUsage.findUnique({
+                where: {
+                    subscriptionId_metricType_periodKey: {
+                        subscriptionId: subscription.id,
+                        metricType: UsageMetricType.DATA_EXPORT,
                         periodKey: annual.periodKey,
                     },
                 },
@@ -85,6 +95,11 @@ let BillingService = class BillingService {
                 scoutingReports: {
                     used: reportUsageRow?.usedCount ?? 0,
                     limit: limits.maxReportsPerYear,
+                    resetsAt: annual.resetsAt,
+                },
+                dataExports: {
+                    used: exportUsageRow?.usedCount ?? 0,
+                    limit: limits.maxExportsPerYear,
                     resetsAt: annual.resetsAt,
                 },
                 shortlists: {

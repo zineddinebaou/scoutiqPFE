@@ -8,7 +8,8 @@ export type WorkspaceActivityAction =
   | 'REPORT_CREATED'
   | 'PIPELINE_MOVED'
   | 'MEMBER_ADDED'
-  | 'SUBSCRIPTION_UPDATED';
+  | 'SUBSCRIPTION_UPDATED'
+  | 'DATA_EXPORTED';
 
 export interface RecordActivityParams {
   workspaceId: string;

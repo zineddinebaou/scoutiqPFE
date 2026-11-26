@@ -6,10 +6,10 @@ import {
   ChevronsUpDown,
   PanelLeftClose,
   PanelLeftOpen,
-  Radar,
   Shield,
   X,
 } from "lucide-react";
+import { ScoutIqLogo } from "@/components/brand/ScoutIqLogo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -83,24 +83,15 @@ export function Sidebar({
             href="/"
             onClick={onCloseMobile}
             className={cn(
-              "flex items-center gap-2.5 overflow-hidden",
+              "flex items-center overflow-hidden",
               collapsed && "lg:justify-center"
             )}
           >
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-[6px] border border-[#1E293B] bg-[#0F1623] text-primary">
-              <Radar className="size-4" />
-            </div>
-            {(!collapsed || mobileOpen) && (
-              <div className={cn("flex flex-col", collapsed && "lg:hidden")}>
-                <span className="font-heading text-base leading-none font-semibold tracking-tight text-foreground">
-                  {tCommon("brandName")}
-                  <span className="text-primary">{tCommon("brandSuffix")}</span>
-                </span>
-                <span className="mt-1 font-mono text-[10px] font-semibold tracking-widest text-primary uppercase">
-                  {tCommon("brandTagline")}
-                </span>
-              </div>
-            )}
+            <ScoutIqLogo
+              variant="compact"
+              showWordmark={!collapsed || mobileOpen}
+              showTagline={!collapsed || mobileOpen}
+            />
           </Link>
 
           <Button

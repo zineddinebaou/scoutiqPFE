@@ -7,10 +7,10 @@ import {
   ArrowUpRight,
   Check,
   Lock,
-  Radar,
   ShieldCheck,
   Terminal,
 } from "lucide-react";
+import { ScoutIqLogo } from "@/components/brand/ScoutIqLogo";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { isRtlLocale, routing, type AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -134,7 +134,6 @@ export function PreLoginLanding() {
   const pathname = usePathname();
 
   const t = useTranslations("Landing");
-  const tCommon = useTranslations("Common");
 
   const [activeTab, setActiveTab] = React.useState<WorkbenchTab>("table");
   const [posFilter, setPosFilter] = React.useState<PosFilter>("ALL");
@@ -177,14 +176,9 @@ export function PreLoginLanding() {
           <div className="flex items-center gap-6">
             <Link
               href="/"
-              className="flex cursor-pointer items-center gap-2.5 rounded-[6px] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none"
+              className="flex cursor-pointer items-center rounded-[6px] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none"
             >
-              <div className="flex size-7 items-center justify-center rounded-[6px] border border-[#1E293B] bg-[#0F1623] text-[#10B981]">
-                <Radar className="size-4" />
-              </div>
-              <span className="font-heading text-sm font-bold tracking-tight text-[#F1F5F9]">
-                {tCommon("appName")}
-              </span>
+              <ScoutIqLogo variant="compact" />
             </Link>
 
             <nav aria-label={t("nav.pricing")} className="hidden sm:block">
@@ -894,13 +888,14 @@ export function PreLoginLanding() {
       {/* Architectural Footer */}
       <footer className="border-t border-[#1E293B] bg-[#090D16]">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-6 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
-            <Radar className="size-3.5 text-[#10B981]" />
-            <span className="font-heading text-xs font-bold text-[#F1F5F9]">
-              {tCommon("appName")}
-            </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <ScoutIqLogo
+              variant="full"
+              className="p-1.5"
+              imageClassName="w-24"
+            />
             <span className="text-xs text-[#94A3B8]">
-              · {t("footer.tagline")}
+              {t("footer.tagline")}
             </span>
           </div>
 

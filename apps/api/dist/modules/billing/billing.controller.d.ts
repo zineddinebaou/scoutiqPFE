@@ -55,6 +55,11 @@ export declare class BillingController {
                 limit: number | null;
                 resetsAt: string;
             };
+            dataExports: {
+                used: number;
+                limit: number | null;
+                resetsAt: string;
+            };
             shortlists: {
                 used: number;
                 limit: number | null;
@@ -102,6 +107,11 @@ export declare class BillingController {
                 resetsAt: string;
             };
             scoutingReports: {
+                used: number;
+                limit: number | null;
+                resetsAt: string;
+            };
+            dataExports: {
                 used: number;
                 limit: number | null;
                 resetsAt: string;

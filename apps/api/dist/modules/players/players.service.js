@@ -7,8 +7,13 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { Injectable, NotFoundException } from '@nestjs/common';
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
+import { buildPlayerDossierPdf } from './pdf-dossier.builder.js';
 const LOW_SAMPLE_MINUTES_THRESHOLD = 900;
 const DISCOVERY_MIN_MINUTES = 270;
 const DISCOVERY_COHORT_LIMIT = 4;
@@ -45,8 +50,10 @@ const PLAYER_INCLUDE = {
 };
 let PlayersService = class PlayersService {
     prisma;
-    constructor(prisma) {
+    subscriptionEnforcement;
+    constructor(prisma, subscriptionEnforcement) {
         this.prisma = prisma;
+        this.subscriptionEnforcement = subscriptionEnforcement;
     }
     async findAll(query) {
         const where = this.buildWhereClause(query);
@@ -272,6 +279,89 @@ let PlayersService = class PlayersService {
             ballWinners,
         };
     }
+    async exportPlayerPdfDossier(playerId, workspaceMember, actorUserId) {
+        const player = await this.prisma.player.findUnique({
+            where: { id: playerId },
+            include: PLAYER_INCLUDE,
+        });
+        if (!player) {
+            throw new NotFoundException(`Player with id "${playerId}" not found.`);
+        }
+        await this.subscriptionEnforcement?.assertAndRecordExportUsage(workspaceMember.workspaceId, {
+            actorUserId,
+            entityTitle: player.fullName,
+            entityLink: `/players/${player.id}`,
+        });
+        const workspaceReports = await this.prisma.scoutingReport.findMany({
+            where: {
+                workspaceId: workspaceMember.workspaceId,
+                playerId: player.id,
+            },
+            include: {
+                author: {
+                    select: { id: true, fullName: true },
+                },
+            },
+            orderBy: [{ createdAt: 'desc' }],
+        });
+        const latestStat = player.seasonStats[0] ?? null;
+        const buffer = await buildPlayerDossierPdf({
+            workspaceName: workspaceMember.workspace.name,
+            exportedAt: new Date(),
+            player: {
+                id: player.id,
+                fullName: player.fullName,
+                age: computeAge(player.dateOfBirth),
+                nationality: player.nationality,
+                clubName: player.currentClub?.name ?? null,
+                primaryPosition: player.primaryPosition,
+                secondaryPositions: player.secondaryPositions,
+                preferredFoot: player.preferredFoot,
+                marketValueEur: player.marketValueEur,
+                dataSource: player.dataSource,
+                isSynthetic: player.isSynthetic,
+            },
+            latestStat: latestStat
+                ? {
+                    seasonLabel: latestStat.season.label,
+                    competitionName: latestStat.competition.name,
+                    appearances: latestStat.appearances,
+                    starts: latestStat.starts,
+                    minutesPlayed: latestStat.minutesPlayed,
+                    goals: latestStat.goals,
+                    assists: latestStat.assists,
+                    expectedGoals: latestStat.expectedGoals,
+                    expectedAssists: latestStat.expectedAssists,
+                    progressivePasses: latestStat.progressivePasses,
+                    tacklesWon: latestStat.tacklesWon,
+                    scoutIqRating: latestStat.scoutIqRating,
+                    per90Metrics: latestStat.per90Metrics,
+                    sampleSizeSufficient: latestStat.sampleSizeSufficient,
+                }
+                : null,
+            reports: workspaceReports.map((report) => ({
+                matchContext: report.matchContext,
+                matchDate: report.matchDate,
+                minutesObserved: report.minutesObserved,
+                technicalRating: report.technicalRating,
+                tacticalRating: report.tacticalRating,
+                physicalRating: report.physicalRating,
+                mentalRating: report.mentalRating,
+                overallRating: report.overallRating,
+                strengths: report.strengths,
+                weaknesses: report.weaknesses,
+                summary: report.summary,
+                recommendation: report.recommendation,
+                isApproved: report.isApproved,
+                createdAt: report.createdAt,
+                authorName: report.author.fullName,
+            })),
+        });
+        return {
+            buffer,
+            filename: `scoutiq-dossier-${player.id}.pdf`,
+        };
+    }
     buildWhereClause(query) {
         const andConditions = [];
         if (query.search?.trim()) {
@@ -455,7 +545,9 @@ let PlayersService = class PlayersService {
 };
 PlayersService = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [PrismaService])
+    __param(1, Optional()),
+    __metadata("design:paramtypes", [PrismaService,
+        SubscriptionEnforcementService])
 ], PlayersService);
 export { PlayersService };
 //# sourceMappingURL=players.service.js.map

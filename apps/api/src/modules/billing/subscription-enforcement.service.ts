@@ -1,6 +1,7 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import { SubscriptionStatus, UsageMetricType } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { ActivityService } from '../workspaces/activity.service.js';
 
 export interface PlanLimitsJson {
   maxMembers?: number | null;
@@ -49,6 +50,7 @@ export function resolvePlanLimits(raw: unknown): {
   maxShortlistPlayers: number | null;
   maxReportsPerYear: number | null;
   maxAiRequestsPerMonth: number | null;
+  maxExportsPerYear: number | null;
 } {
   const limits = (raw ?? {}) as PlanLimitsJson;
   const toNullableNum = (
@@ -74,12 +76,20 @@ export function resolvePlanLimits(raw: unknown): {
       limits.maxAiRequestsPerMonth,
       limits.maxMonthlyAiRequests,
     ),
+    maxExportsPerYear: toNullableNum(
+      limits.maxExportsPerYear,
+      limits.maxAnnualDataExports,
+    ),
   };
 }
 
 @Injectable()
 export class SubscriptionEnforcementService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional()
+    private readonly activityService?: ActivityService,
+  ) {}
 
   private async getActiveSubscriptionOrThrow(workspaceId: string) {
     const subscription = await this.prisma.subscription.findUnique({
@@ -286,5 +296,74 @@ export class SubscriptionEnforcementService {
         planName: subscription.plan.name,
       });
     }
+  }
+
+  async assertAndRecordExportUsage(
+    workspaceId: string,
+    context?: {
+      actorUserId?: string;
+      entityTitle?: string;
+      entityLink?: string;
+    },
+  ): Promise<void> {
+    const subscription = await this.getActiveSubscriptionOrThrow(workspaceId);
+    const limits = resolvePlanLimits(subscription.plan.limits);
+    const { periodKey, resetsAt } = getAnnualPeriodKey();
+
+    const existing = await this.prisma.subscriptionUsage.findUnique({
+      where: {
+        subscriptionId_metricType_periodKey: {
+          subscriptionId: subscription.id,
+          metricType: UsageMetricType.DATA_EXPORT,
+          periodKey,
+        },
+      },
+      select: { usedCount: true },
+    });
+
+    const currentUsage = existing?.usedCount ?? 0;
+    if (
+      limits.maxExportsPerYear !== null &&
+      currentUsage >= limits.maxExportsPerYear
+    ) {
+      this.throwLimitReached({
+        metric: UsageMetricType.DATA_EXPORT,
+        currentUsage,
+        limit: limits.maxExportsPerYear,
+        resetsAt,
+        planName: subscription.plan.name,
+      });
+    }
+
+    await this.prisma.subscriptionUsage.upsert({
+      where: {
+        subscriptionId_metricType_periodKey: {
+          subscriptionId: subscription.id,
+          metricType: UsageMetricType.DATA_EXPORT,
+          periodKey,
+        },
+      },
+      create: {
+        subscriptionId: subscription.id,
+        metricType: UsageMetricType.DATA_EXPORT,
+        periodKey,
+        usedCount: 1,
+      },
+      update: {
+        usedCount: { increment: 1 },
+      },
+    });
+
+    await this.activityService?.record({
+      workspaceId,
+      actorUserId: context?.actorUserId,
+      actionType: 'DATA_EXPORTED',
+      entityTitle: context?.entityTitle ?? 'PDF Recruitment Dossier',
+      entityLink: context?.entityLink ?? '/billing',
+      metadata: {
+        format: 'PDF',
+        periodKey,
+      },
+    });
   }
 }

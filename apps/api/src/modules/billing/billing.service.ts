@@ -43,6 +43,7 @@ export class BillingService {
     const [
       aiUsageRow,
       reportUsageRow,
+      exportUsageRow,
       shortlistCount,
       shortlistPlayerCount,
       memberCount,
@@ -62,6 +63,16 @@ export class BillingService {
           subscriptionId_metricType_periodKey: {
             subscriptionId: subscription.id,
             metricType: UsageMetricType.SCOUTING_REPORT,
+            periodKey: annual.periodKey,
+          },
+        },
+        select: { usedCount: true },
+      }),
+      this.prisma.subscriptionUsage.findUnique({
+        where: {
+          subscriptionId_metricType_periodKey: {
+            subscriptionId: subscription.id,
+            metricType: UsageMetricType.DATA_EXPORT,
             periodKey: annual.periodKey,
           },
         },
@@ -93,6 +104,11 @@ export class BillingService {
         scoutingReports: {
           used: reportUsageRow?.usedCount ?? 0,
           limit: limits.maxReportsPerYear,
+          resetsAt: annual.resetsAt,
+        },
+        dataExports: {
+          used: exportUsageRow?.usedCount ?? 0,
+          limit: limits.maxExportsPerYear,
           resetsAt: annual.resetsAt,
         },
         shortlists: {

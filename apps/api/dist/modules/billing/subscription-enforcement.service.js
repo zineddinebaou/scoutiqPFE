@@ -7,9 +7,13 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { ForbiddenException, Injectable } from '@nestjs/common';
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import { SubscriptionStatus, UsageMetricType } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { ActivityService } from '../workspaces/activity.service.js';
 export function getMonthlyPeriodKey(now = new Date()) {
     const year = now.getUTCFullYear();
     const monthIndex = now.getUTCMonth();
@@ -47,12 +51,15 @@ export function resolvePlanLimits(raw) {
         maxShortlistPlayers: toNullableNum(limits.maxShortlistPlayers),
         maxReportsPerYear: toNullableNum(limits.maxReportsPerYear, limits.maxAnnualReports),
         maxAiRequestsPerMonth: toNullableNum(limits.maxAiRequestsPerMonth, limits.maxMonthlyAiRequests),
+        maxExportsPerYear: toNullableNum(limits.maxExportsPerYear, limits.maxAnnualDataExports),
     };
 }
 let SubscriptionEnforcementService = class SubscriptionEnforcementService {
     prisma;
-    constructor(prisma) {
+    activityService;
+    constructor(prisma, activityService) {
         this.prisma = prisma;
+        this.activityService = activityService;
     }
     async getActiveSubscriptionOrThrow(workspaceId) {
         const subscription = await this.prisma.subscription.findUnique({
@@ -229,10 +236,67 @@ let SubscriptionEnforcementService = class SubscriptionEnforcementService {
             });
         }
     }
+    async assertAndRecordExportUsage(workspaceId, context) {
+        const subscription = await this.getActiveSubscriptionOrThrow(workspaceId);
+        const limits = resolvePlanLimits(subscription.plan.limits);
+        const { periodKey, resetsAt } = getAnnualPeriodKey();
+        const existing = await this.prisma.subscriptionUsage.findUnique({
+            where: {
+                subscriptionId_metricType_periodKey: {
+                    subscriptionId: subscription.id,
+                    metricType: UsageMetricType.DATA_EXPORT,
+                    periodKey,
+                },
+            },
+            select: { usedCount: true },
+        });
+        const currentUsage = existing?.usedCount ?? 0;
+        if (limits.maxExportsPerYear !== null &&
+            currentUsage >= limits.maxExportsPerYear) {
+            this.throwLimitReached({
+                metric: UsageMetricType.DATA_EXPORT,
+                currentUsage,
+                limit: limits.maxExportsPerYear,
+                resetsAt,
+                planName: subscription.plan.name,
+            });
+        }
+        await this.prisma.subscriptionUsage.upsert({
+            where: {
+                subscriptionId_metricType_periodKey: {
+                    subscriptionId: subscription.id,
+                    metricType: UsageMetricType.DATA_EXPORT,
+                    periodKey,
+                },
+            },
+            create: {
+                subscriptionId: subscription.id,
+                metricType: UsageMetricType.DATA_EXPORT,
+                periodKey,
+                usedCount: 1,
+            },
+            update: {
+                usedCount: { increment: 1 },
+            },
+        });
+        await this.activityService?.record({
+            workspaceId,
+            actorUserId: context?.actorUserId,
+            actionType: 'DATA_EXPORTED',
+            entityTitle: context?.entityTitle ?? 'PDF Recruitment Dossier',
+            entityLink: context?.entityLink ?? '/billing',
+            metadata: {
+                format: 'PDF',
+                periodKey,
+            },
+        });
+    }
 };
 SubscriptionEnforcementService = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [PrismaService])
+    __param(1, Optional()),
+    __metadata("design:paramtypes", [PrismaService,
+        ActivityService])
 ], SubscriptionEnforcementService);
 export { SubscriptionEnforcementService };
 //# sourceMappingURL=subscription-enforcement.service.js.map

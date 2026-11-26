@@ -1,4 +1,5 @@
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { ActivityService } from '../workspaces/activity.service.js';
 export interface PlanLimitsJson {
     maxMembers?: number | null;
     maxUsers?: number | null;
@@ -27,10 +28,12 @@ export declare function resolvePlanLimits(raw: unknown): {
     maxShortlistPlayers: number | null;
     maxReportsPerYear: number | null;
     maxAiRequestsPerMonth: number | null;
+    maxExportsPerYear: number | null;
 };
 export declare class SubscriptionEnforcementService {
     private readonly prisma;
-    constructor(prisma: PrismaService);
+    private readonly activityService?;
+    constructor(prisma: PrismaService, activityService?: ActivityService | undefined);
     private getActiveSubscriptionOrThrow;
     private throwLimitReached;
     assertAndRecordAiUsage(workspaceId: string): Promise<void>;
@@ -38,4 +41,9 @@ export declare class SubscriptionEnforcementService {
     assertShortlistCapacity(workspaceId: string): Promise<void>;
     assertShortlistPlayerCapacity(workspaceId: string): Promise<void>;
     assertMemberCapacity(workspaceId: string): Promise<void>;
+    assertAndRecordExportUsage(workspaceId: string, context?: {
+        actorUserId?: string;
+        entityTitle?: string;
+        entityLink?: string;
+    }): Promise<void>;
 }
