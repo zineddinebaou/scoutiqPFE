@@ -16,13 +16,16 @@ import { isRtlLocale, routing, type AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
 type WorkbenchTab = "table" | "radar" | "pipeline";
+type PosFilter = "ALL" | "CB" | "CDM" | "RW";
 
 interface PreviewPlayerRow {
   id: string;
   name: string;
   club: string;
-  pos: "CDM" | "CB" | "ST";
-  minutes: string;
+  pos: "CB" | "CDM" | "RW";
+  age: number;
+  minutesRaw: number;
+  minutesFormatted: string;
   progPer90: string;
   rating: string;
   percentile: number;
@@ -32,49 +35,46 @@ interface PreviewPlayerRow {
 const PREVIEW_PLAYERS: PreviewPlayerRow[] = [
   {
     id: "p1",
-    name: "Y. Benali",
-    club: "MC Alger",
+    name: "Yacine Benkhelifa",
+    club: "Paradou AC",
     pos: "CDM",
-    minutes: "1,680",
-    progPer90: "7.84",
-    rating: "84.6",
-    percentile: 89,
-    radarProfile: [89, 84, 78, 81, 68, 72],
+    age: 21,
+    minutesRaw: 1890,
+    minutesFormatted: "1,890",
+    progPer90: "8.90",
+    rating: "88.4",
+    percentile: 94,
+    radarProfile: [94, 88, 84, 87, 79, 71],
   },
   {
     id: "p2",
-    name: "A. Mansouri",
-    club: "CR Belouizdad",
+    name: "Anis Boudjema",
+    club: "MC Alger",
     pos: "CB",
-    minutes: "1,890",
-    progPer90: "5.42",
-    rating: "82.1",
-    percentile: 83,
-    radarProfile: [76, 88, 85, 72, 46, 91],
+    age: 22,
+    minutesRaw: 1710,
+    minutesFormatted: "1,710",
+    progPer90: "5.68",
+    rating: "82.4",
+    percentile: 86,
+    radarProfile: [82, 87, 84, 73, 49, 91],
   },
   {
     id: "p3",
-    name: "K. Haddad",
-    club: "USM Alger",
-    pos: "ST",
-    minutes: "1,410",
-    progPer90: "3.95",
-    rating: "80.4",
-    percentile: 78,
-    radarProfile: [62, 34, 41, 79, 86, 74],
-  },
-  {
-    id: "p4",
-    name: "M. Touati",
-    club: "CS Constantine",
-    pos: "CDM",
-    minutes: "1,120",
-    progPer90: "6.60",
-    rating: "77.9",
-    percentile: 74,
-    radarProfile: [79, 74, 73, 76, 61, 65],
+    name: "Riyad Mansouri",
+    club: "CR Belouizdad",
+    pos: "RW",
+    age: 20,
+    minutesRaw: 1440,
+    minutesFormatted: "1,440",
+    progPer90: "5.50",
+    rating: "84.9",
+    percentile: 91,
+    radarProfile: [78, 42, 48, 83, 89, 54],
   },
 ];
+
+const POS_FILTERS: PosFilter[] = ["ALL", "CB", "CDM", "RW"];
 
 const RADAR_AXES = [
   "progPasses",
@@ -88,27 +88,27 @@ const RADAR_AXES = [
 const PIPELINE_CARDS = [
   {
     stage: "SCOUTING" as const,
-    player: "A. Mansouri",
-    pos: "CB",
-    club: "CR Belouizdad",
+    player: "Anis Boudjema",
+    pos: "CB · 22",
+    club: "MC Alger",
     priority: "priorityHigh" as const,
-    rating: "82.1",
+    rating: "82.4",
   },
   {
     stage: "SHORTLISTED" as const,
-    player: "Y. Benali",
-    pos: "CDM",
-    club: "MC Alger",
+    player: "Yacine Benkhelifa",
+    pos: "CDM · 21",
+    club: "Paradou AC",
     priority: "priorityHigh" as const,
-    rating: "84.6",
+    rating: "88.4",
   },
   {
     stage: "NEGOTIATION" as const,
-    player: "K. Haddad",
-    pos: "ST",
-    club: "USM Alger",
+    player: "Riyad Mansouri",
+    pos: "RW · 20",
+    club: "CR Belouizdad",
     priority: "priorityMed" as const,
-    rating: "80.4",
+    rating: "84.9",
   },
 ];
 
@@ -137,12 +137,20 @@ export function PreLoginLanding() {
   const tCommon = useTranslations("Common");
 
   const [activeTab, setActiveTab] = React.useState<WorkbenchTab>("table");
+  const [posFilter, setPosFilter] = React.useState<PosFilter>("ALL");
   const [selectedRowId, setSelectedRowId] = React.useState<string>("p1");
   const [selectedPipelineStage, setSelectedPipelineStage] =
     React.useState<(typeof PIPELINE_CARDS)[number]["stage"]>("SHORTLISTED");
 
+  const filteredRows = React.useMemo(() => {
+    if (posFilter === "ALL") return PREVIEW_PLAYERS;
+    return PREVIEW_PLAYERS.filter((row) => row.pos === posFilter);
+  }, [posFilter]);
+
   const activePlayer =
-    PREVIEW_PLAYERS.find((p) => p.id === selectedRowId) ?? PREVIEW_PLAYERS[0];
+    filteredRows.find((p) => p.id === selectedRowId) ??
+    filteredRows[0] ??
+    PREVIEW_PLAYERS[0];
 
   const handleLocaleSwitch = (nextLocale: AppLocale) => {
     if (nextLocale !== locale) {
@@ -161,17 +169,17 @@ export function PreLoginLanding() {
   return (
     <div
       dir={dir}
-      className="min-h-screen bg-[#0B111E] text-[#F1F5F9] selection:bg-[#10B981]/25"
+      className="min-h-screen bg-[#090D16] text-[#F1F5F9] selection:bg-[#10B981]/25"
     >
       {/* Sticky Architectural Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[#1E293B] bg-[#0B111E]/95 backdrop-blur-xs">
+      <header className="sticky top-0 z-40 border-b border-[#1E293B] bg-[#090D16]">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
             <Link
               href="/"
-              className="flex cursor-pointer items-center gap-2.5 rounded focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none"
+              className="flex cursor-pointer items-center gap-2.5 rounded-[6px] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none"
             >
-              <div className="flex size-7 items-center justify-center rounded border border-[#334155] bg-[#111927] text-[#10B981]">
+              <div className="flex size-7 items-center justify-center rounded-[6px] border border-[#1E293B] bg-[#0F1623] text-[#10B981]">
                 <Radar className="size-4" />
               </div>
               <span className="font-heading text-sm font-bold tracking-tight text-[#F1F5F9]">
@@ -182,7 +190,7 @@ export function PreLoginLanding() {
             <nav aria-label={t("nav.pricing")} className="hidden sm:block">
               <Link
                 href="/pricing"
-                className="cursor-pointer rounded px-2 py-1 text-xs font-medium text-[#94A3B8] transition-colors duration-200 hover:text-[#F1F5F9] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
+                className="cursor-pointer rounded-[6px] px-2 py-1 text-xs font-medium text-[#94A3B8] transition-colors duration-200 hover:text-[#F1F5F9] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
               >
                 {t("nav.pricing")}
               </Link>
@@ -192,7 +200,7 @@ export function PreLoginLanding() {
           <div className="flex items-center gap-2 sm:gap-3">
             <nav
               aria-label={t("nav.languageAria")}
-              className="flex items-center rounded border border-[#1E293B] bg-[#111927] p-0.5"
+              className="flex items-center rounded-[6px] border border-[#1E293B] bg-[#0F1623] p-0.5"
             >
               {routing.locales.map((code) => (
                 <button
@@ -200,9 +208,9 @@ export function PreLoginLanding() {
                   type="button"
                   onClick={() => handleLocaleSwitch(code)}
                   className={cn(
-                    "cursor-pointer rounded-xs px-2 py-1 font-mono text-[11px] font-semibold uppercase transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none",
+                    "cursor-pointer rounded-[4px] px-2 py-1 font-mono text-[11px] font-semibold uppercase transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none",
                     locale === code
-                      ? "bg-[#1E293B] text-[#F1F5F9]"
+                      ? "bg-[#151E2E] text-[#F1F5F9]"
                       : "text-[#94A3B8] hover:text-[#F1F5F9]"
                   )}
                 >
@@ -213,14 +221,14 @@ export function PreLoginLanding() {
 
             <Link
               href="/login"
-              className="inline-flex h-8 cursor-pointer items-center rounded border border-[#1E293B] bg-[#111927] px-3 text-xs font-medium text-[#F1F5F9] transition-colors duration-200 hover:border-[#334155] hover:bg-[#1E293B] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
+              className="inline-flex h-8 cursor-pointer items-center rounded-[6px] border border-[#1E293B] bg-[#0F1623] px-3 text-xs font-medium text-[#F1F5F9] transition-colors duration-200 hover:border-[#334155] hover:bg-[#151E2E] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
             >
               {t("nav.signIn")}
             </Link>
 
             <Link
               href="/login?mode=register"
-              className="hidden h-8 cursor-pointer items-center gap-1.5 rounded bg-[#10B981] px-3 text-xs font-semibold text-[#06281E] transition-colors duration-200 hover:bg-[#059669] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none sm:inline-flex"
+              className="hidden h-8 cursor-pointer items-center gap-1.5 rounded-[6px] bg-[#10B981] px-3 text-xs font-semibold text-[#06281E] transition-colors duration-200 hover:bg-[#059669] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none sm:inline-flex"
             >
               <span>{t("nav.createWorkspace")}</span>
               <ArrowRight className="size-3.5 rtl:rotate-180" />
@@ -229,12 +237,12 @@ export function PreLoginLanding() {
         </div>
       </header>
 
-      {/* Hero Asymmetric Split + Interactive Product Workbench */}
-      <section className="border-b border-[#1E293B]">
+      {/* Editorial Hero + Live Scouting Terminal */}
+      <section className="tactical-grid-bg border-b border-[#1E293B]">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:px-8 lg:py-20">
-          {/* Editorial Value Proposition */}
+          {/* Left 5 Cols: Editorial Copy */}
           <div className="space-y-6 lg:col-span-5">
-            <div className="inline-flex items-center gap-2 rounded border border-[#1E293B] bg-[#111927] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#94A3B8]">
+            <div className="inline-flex items-center gap-2 rounded-[6px] border border-[#1E293B] bg-[#0F1623] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#94A3B8]">
               <span className="size-1.5 rounded-full bg-[#10B981]" />
               <span>{t("hero.badge")}</span>
             </div>
@@ -250,7 +258,7 @@ export function PreLoginLanding() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/login?mode=register"
-                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded bg-[#10B981] px-4 text-xs font-semibold text-[#06281E] transition-colors duration-200 hover:bg-[#059669] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[6px] bg-[#10B981] px-4 text-xs font-semibold text-[#06281E] transition-colors duration-200 hover:bg-[#059669] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
               >
                 <span>{t("hero.primaryCta")}</span>
                 <ArrowRight className="size-3.5 rtl:rotate-180" />
@@ -258,7 +266,7 @@ export function PreLoginLanding() {
 
               <Link
                 href="/login"
-                className="inline-flex h-10 cursor-pointer items-center rounded border border-[#334155] bg-[#111927] px-4 text-xs font-medium text-[#F1F5F9] transition-colors duration-200 hover:border-[#475569] hover:bg-[#1E293B] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
+                className="inline-flex h-10 cursor-pointer items-center rounded-[6px] border border-[#1E293B] bg-[#0F1623] px-4 text-xs font-medium text-[#F1F5F9] transition-colors duration-200 hover:border-[#334155] hover:bg-[#151E2E] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
               >
                 {t("hero.secondaryCta")}
               </Link>
@@ -272,23 +280,25 @@ export function PreLoginLanding() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-3 divide-x divide-[#1E293B] border-t border-[#1E293B] pt-4 text-[11px] font-medium text-[#94A3B8] rtl:divide-x-reverse">
-              <span className="pe-2">{t("hero.trust.isolated")}</span>
-              <span className="px-2">{t("hero.trust.metrics")}</span>
-              <span className="ps-2">{t("hero.trust.plans")}</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#1E293B] pt-4 font-mono text-[11px] font-medium text-[#94A3B8] tabular-nums">
+              <span>{t("hero.trust.isolated")}</span>
+              <span className="text-[#334155]">·</span>
+              <span>{t("hero.trust.metrics")}</span>
+              <span className="text-[#334155]">·</span>
+              <span className="text-[#F1F5F9]">{t("hero.trust.locales")}</span>
             </div>
           </div>
 
-          {/* Interactive Tabbed Workbench Preview */}
+          {/* Right 7 Cols: Live Scouting Terminal Preview */}
           <div className="lg:col-span-7">
-            <div className="overflow-hidden rounded-lg border border-[#334155] bg-[#111927]">
-              {/* Workbench Chrome + Tabs */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B111E] px-4 py-2.5">
+            <div className="overflow-hidden rounded-[6px] border border-[#1E293B] bg-[#0F1623]">
+              {/* Terminal Chrome & Tabs */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#090D16] px-4 py-2.5">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-[11px] text-[#94A3B8]">
                     {t("workbench.title")}
                   </span>
-                  <span className="rounded border border-[#334155] bg-[#111927] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#F59E0B]">
+                  <span className="rounded-[4px] border border-[#1E293B] bg-[#0F1623] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#F59E0B]">
                     {t("workbench.syntheticBadge")}
                   </span>
                 </div>
@@ -305,9 +315,9 @@ export function PreLoginLanding() {
                       aria-selected={activeTab === tab}
                       onClick={() => setActiveTab(tab)}
                       className={cn(
-                        "cursor-pointer rounded border px-2.5 py-1 text-[11px] font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none",
+                        "cursor-pointer rounded-[4px] border px-2.5 py-1 font-mono text-[10px] font-semibold transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none",
                         activeTab === tab
-                          ? "border-[#334155] bg-[#172235] text-[#F1F5F9]"
+                          ? "border-[#334155] bg-[#151E2E] text-[#F1F5F9]"
                           : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                       )}
                     >
@@ -317,26 +327,58 @@ export function PreLoginLanding() {
                 </div>
               </div>
 
-              {/* Tab 1: Scouting Database */}
+              {/* Tab 01: Scouting Matrix */}
               {activeTab === "table" && (
                 <div>
+                  {/* Position Filter Strip */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#090D16]/50 px-4 py-2">
+                    <div className="flex items-center gap-1">
+                      {POS_FILTERS.map((pos) => (
+                        <button
+                          key={pos}
+                          type="button"
+                          onClick={() => setPosFilter(pos)}
+                          className={cn(
+                            "cursor-pointer rounded-[4px] border px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors",
+                            posFilter === pos
+                              ? "border-[#10B981]/50 bg-[#10B981]/15 text-[#10B981]"
+                              : "border-[#1E293B] bg-[#0F1623] text-[#94A3B8] hover:text-[#F1F5F9]"
+                          )}
+                        >
+                          {pos === "ALL"
+                            ? t("workbench.table.allPositions")
+                            : pos}
+                        </button>
+                      ))}
+                    </div>
+
+                    <span className="font-mono text-[10px] text-[#10B981] tabular-nums">
+                      {t("workbench.table.confidenceHigh", {
+                        minutes: activePlayer.minutesFormatted,
+                      })}
+                    </span>
+                  </div>
+
                   <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-xs">
                       <thead>
-                        <tr className="border-b border-[#1E293B] bg-[#0B111E]/60 text-[10px] font-semibold tracking-wider text-[#94A3B8] uppercase">
+                        <tr className="border-b border-[#1E293B] bg-[#090D16]/70 text-[10px] font-semibold tracking-wider text-[#94A3B8] uppercase">
                           <th className="px-4 py-2.5 text-start">
                             {t("workbench.table.player")}
                           </th>
-                          <th className="px-3 py-2.5 text-center">
+                          <th className="px-2.5 py-2.5 text-center">
                             {t("workbench.table.pos")}
                           </th>
-                          <th className="px-3 py-2.5 text-end">
+                          <th className="px-2.5 py-2.5 text-end">
+                            {t("workbench.table.age")}
+                          </th>
+                          <th className="px-2.5 py-2.5 text-end">
                             {t("workbench.table.minutes")}
                           </th>
-                          <th className="px-3 py-2.5 text-end">
+                          <th className="px-2.5 py-2.5 text-end">
                             {t("workbench.table.progPer90")}
                           </th>
-                          <th className="px-3 py-2.5 text-end">
+                          <th className="px-2.5 py-2.5 text-end">
                             {t("workbench.table.rating")}
                           </th>
                           <th className="px-4 py-2.5 text-end">
@@ -345,8 +387,8 @@ export function PreLoginLanding() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#1E293B]">
-                        {PREVIEW_PLAYERS.map((row) => {
-                          const isSelected = selectedRowId === row.id;
+                        {filteredRows.map((row) => {
+                          const isSelected = activePlayer.id === row.id;
                           return (
                             <tr
                               key={row.id}
@@ -354,8 +396,8 @@ export function PreLoginLanding() {
                               className={cn(
                                 "cursor-pointer transition-colors duration-150 motion-reduce:transition-none",
                                 isSelected
-                                  ? "bg-[#172235]"
-                                  : "hover:bg-[#172235]/60"
+                                  ? "bg-[#151E2E]"
+                                  : "hover:bg-[#151E2E]/60"
                               )}
                             >
                               <td className="px-4 py-2.5">
@@ -366,23 +408,26 @@ export function PreLoginLanding() {
                                   {row.club}
                                 </p>
                               </td>
-                              <td className="px-3 py-2.5 text-center">
-                                <span className="inline-block rounded border border-[#334155] bg-[#0B111E] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#F1F5F9]">
+                              <td className="px-2.5 py-2.5 text-center">
+                                <span className="inline-block rounded-[4px] border border-[#1E293B] bg-[#090D16] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#F1F5F9]">
                                   {row.pos}
                                 </span>
                               </td>
-                              <td className="px-3 py-2.5 text-end font-mono text-[#94A3B8] tabular-nums">
-                                {row.minutes}
+                              <td className="px-2.5 py-2.5 text-end font-mono text-[#94A3B8] tabular-nums">
+                                {row.age}
                               </td>
-                              <td className="px-3 py-2.5 text-end font-mono font-semibold text-[#F1F5F9] tabular-nums">
+                              <td className="px-2.5 py-2.5 text-end font-mono text-[#94A3B8] tabular-nums">
+                                {row.minutesFormatted}
+                              </td>
+                              <td className="px-2.5 py-2.5 text-end font-mono font-semibold text-[#F1F5F9] tabular-nums">
                                 {row.progPer90}
                               </td>
-                              <td className="px-3 py-2.5 text-end font-mono font-bold text-[#10B981] tabular-nums">
+                              <td className="px-2.5 py-2.5 text-end font-mono font-bold text-[#10B981] tabular-nums">
                                 {row.rating}
                               </td>
                               <td className="px-4 py-2.5 text-end">
                                 <div className="flex items-center justify-end gap-2">
-                                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#0B111E]">
+                                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#090D16]">
                                     <div
                                       className="h-full bg-[#10B981]"
                                       style={{ width: `${row.percentile}%` }}
@@ -399,17 +444,21 @@ export function PreLoginLanding() {
                       </tbody>
                     </table>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1E293B] bg-[#0B111E]/60 px-4 py-2 font-mono text-[10px] text-[#94A3B8]">
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1E293B] bg-[#090D16]/70 px-4 py-2 font-mono text-[10px] text-[#94A3B8]">
                     <span>{t("workbench.table.footer")}</span>
-                    <span className="text-[#10B981] tabular-nums">
+                    <span className="text-[#F1F5F9] tabular-nums">
                       {t("workbench.table.selectedLabel")}:{" "}
-                      {activePlayer.name} ({activePlayer.rating})
+                      <strong className="text-[#10B981]">
+                        {activePlayer.name} · {activePlayer.pos} ·{" "}
+                        {activePlayer.age}
+                      </strong>
                     </span>
                   </div>
                 </div>
               )}
 
-              {/* Tab 2: Radar Percentiles */}
+              {/* Tab 02: Radar Percentiles */}
               {activeTab === "radar" && (
                 <div className="grid grid-cols-1 items-center gap-4 p-4 sm:grid-cols-12">
                   <div
@@ -494,16 +543,16 @@ export function PreLoginLanding() {
                         {t("workbench.radar.title")}
                       </p>
                       <div className="flex items-center gap-1">
-                        {PREVIEW_PLAYERS.slice(0, 3).map((p) => (
+                        {PREVIEW_PLAYERS.map((p) => (
                           <button
                             key={p.id}
                             type="button"
                             onClick={() => setSelectedRowId(p.id)}
                             className={cn(
-                              "cursor-pointer rounded border px-1.5 py-0.5 font-mono text-[10px] transition-colors",
-                              selectedRowId === p.id
+                              "cursor-pointer rounded-[4px] border px-1.5 py-0.5 font-mono text-[10px] transition-colors",
+                              activePlayer.id === p.id
                                 ? "border-[#10B981]/50 bg-[#10B981]/15 text-[#10B981]"
-                                : "border-[#1E293B] bg-[#0B111E] text-[#94A3B8] hover:text-[#F1F5F9]"
+                                : "border-[#1E293B] bg-[#090D16] text-[#94A3B8] hover:text-[#F1F5F9]"
                             )}
                           >
                             {p.pos}
@@ -511,7 +560,7 @@ export function PreLoginLanding() {
                         ))}
                       </div>
                     </div>
-                    <div className="divide-y divide-[#1E293B] rounded border border-[#1E293B] bg-[#0B111E]/70">
+                    <div className="divide-y divide-[#1E293B] rounded-[6px] border border-[#1E293B] bg-[#090D16]/75">
                       {RADAR_AXES.map((axisKey, idx) => {
                         const pctVal = activePlayer.radarProfile[idx] ?? 50;
                         return (
@@ -523,7 +572,7 @@ export function PreLoginLanding() {
                               {t(`workbench.radar.axes.${axisKey}`)}
                             </span>
                             <div className="flex items-center gap-2.5">
-                              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#111927]">
+                              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#151E2E]">
                                 <div
                                   className="h-full bg-[#10B981]"
                                   style={{ width: `${pctVal}%` }}
@@ -541,7 +590,7 @@ export function PreLoginLanding() {
                 </div>
               )}
 
-              {/* Tab 3: Recruitment Pipeline Stages */}
+              {/* Tab 03: Recruitment Pipeline */}
               {activeTab === "pipeline" && (
                 <div className="space-y-3 p-4">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -553,10 +602,10 @@ export function PreLoginLanding() {
                           type="button"
                           onClick={() => setSelectedPipelineStage(card.stage)}
                           className={cn(
-                            "cursor-pointer space-y-2.5 rounded border p-3 text-start transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none",
+                            "cursor-pointer space-y-2.5 rounded-[6px] border p-3 text-start transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none",
                             active
-                              ? "border-[#10B981]/50 bg-[#172235]"
-                              : "border-[#1E293B] bg-[#0B111E]/75 hover:border-[#334155]"
+                              ? "border-[#10B981]/50 bg-[#151E2E]"
+                              : "border-[#1E293B] bg-[#090D16]/75 hover:border-[#334155]"
                           )}
                         >
                           <div className="flex items-center justify-between border-b border-[#1E293B] pb-2">
@@ -567,20 +616,20 @@ export function PreLoginLanding() {
                               1
                             </span>
                           </div>
-                          <div className="space-y-1.5 rounded border border-[#1E293B] bg-[#111927] p-2.5">
+                          <div className="space-y-1.5 rounded-[4px] border border-[#1E293B] bg-[#0F1623] p-2.5">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#F1F5F9]">
+                              <span className="truncate text-xs font-semibold text-[#F1F5F9]">
                                 {card.player}
                               </span>
                               <span className="font-mono text-[11px] font-bold text-[#10B981] tabular-nums">
                                 {card.rating}
                               </span>
                             </div>
-                            <p className="text-[11px] text-[#94A3B8]">
+                            <p className="text-[11px] text-[#94A3B8] tabular-nums">
                               {card.pos} · {card.club}
                             </p>
                             <div className="flex items-center justify-between pt-1">
-                              <span className="rounded border border-[#1E293B] bg-[#0B111E] px-1.5 py-0.5 text-[10px] text-[#94A3B8]">
+                              <span className="rounded-[4px] border border-[#1E293B] bg-[#090D16] px-1.5 py-0.5 text-[10px] text-[#94A3B8]">
                                 {t(`workbench.pipeline.${card.priority}`)}
                               </span>
                               <span className="text-[10px] text-[#94A3B8]">
@@ -602,7 +651,7 @@ export function PreLoginLanding() {
         </div>
       </section>
 
-      {/* Architectural 2x2 Hairline Intelligence Grid */}
+      {/* Architectural 2x2 Hairline Capability Matrix (No icon boxes) */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="mb-8 space-y-1.5">
           <p className="font-mono text-[11px] font-semibold tracking-wider text-[#10B981] uppercase">
@@ -613,9 +662,9 @@ export function PreLoginLanding() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-[#334155] bg-[#1E293B] md:grid-cols-2">
+        <div className="grid grid-cols-1 border-t border-s border-[#1E293B] md:grid-cols-2">
           {/* Cell 01: Telemetry & Sample Confidence */}
-          <div className="flex flex-col justify-between gap-6 bg-[#0B111E] p-6">
+          <div className="flex flex-col justify-between gap-6 border-e border-b border-[#1E293B] bg-[#090D16] p-6">
             <div className="space-y-2">
               <span className="font-mono text-xs text-[#94A3B8] tabular-nums">
                 {t("showcase.cells.telemetry.index")}
@@ -628,7 +677,7 @@ export function PreLoginLanding() {
               </p>
             </div>
 
-            <div className="space-y-2 rounded border border-[#1E293B] bg-[#111927] p-3.5">
+            <div className="space-y-2 rounded-[6px] border border-[#1E293B] bg-[#0F1623] p-3.5">
               <div className="flex items-center justify-between gap-2 text-[11px]">
                 <span className="text-[#94A3B8]">
                   {t("showcase.cells.telemetry.artifactLabel")}
@@ -640,14 +689,14 @@ export function PreLoginLanding() {
               <p className="font-mono text-xs font-semibold text-[#F1F5F9] tabular-nums">
                 {t("showcase.cells.telemetry.artifactValue")}
               </p>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#0B111E]">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#090D16]">
                 <div className="h-full w-[98%] bg-[#10B981]" />
               </div>
             </div>
           </div>
 
           {/* Cell 02: Structured 4-Pillar Scouting Reports */}
-          <div className="flex flex-col justify-between gap-6 bg-[#0B111E] p-6">
+          <div className="flex flex-col justify-between gap-6 border-e border-b border-[#1E293B] bg-[#090D16] p-6">
             <div className="space-y-2">
               <span className="font-mono text-xs text-[#94A3B8] tabular-nums">
                 {t("showcase.cells.reports.index")}
@@ -660,7 +709,7 @@ export function PreLoginLanding() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#1E293B] bg-[#111927] p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[#1E293B] bg-[#0F1623] p-3.5">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#F1F5F9] tabular-nums">
                 <span>{t("showcase.cells.reports.tech")}</span>
                 <span className="text-[#334155]">·</span>
@@ -670,14 +719,14 @@ export function PreLoginLanding() {
                 <span className="text-[#334155]">·</span>
                 <span>{t("showcase.cells.reports.ment")}</span>
               </div>
-              <span className="rounded border border-[#10B981]/35 bg-[#10B981]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#10B981]">
+              <span className="rounded-[4px] border border-[#10B981]/35 bg-[#10B981]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#10B981]">
                 {t("showcase.cells.reports.verdict")}
               </span>
             </div>
           </div>
 
           {/* Cell 03: Isolated Club Pipeline & Shortlists */}
-          <div className="flex flex-col justify-between gap-6 bg-[#0B111E] p-6">
+          <div className="flex flex-col justify-between gap-6 border-e border-b border-[#1E293B] bg-[#090D16] p-6">
             <div className="space-y-2">
               <span className="font-mono text-xs text-[#94A3B8] tabular-nums">
                 {t("showcase.cells.pipeline.index")}
@@ -690,17 +739,17 @@ export function PreLoginLanding() {
               </p>
             </div>
 
-            <div className="space-y-2.5 rounded border border-[#1E293B] bg-[#111927] p-3.5">
+            <div className="space-y-2.5 rounded-[6px] border border-[#1E293B] bg-[#0F1623] p-3.5">
               <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                 {(["stage1", "stage2", "stage3", "stage4"] as const).map(
                   (stageKey, idx) => (
                     <React.Fragment key={stageKey}>
                       <span
                         className={cn(
-                          "rounded border px-2 py-0.5 font-medium",
+                          "rounded-[4px] border px-2 py-0.5 font-medium",
                           idx === 3
                             ? "border-[#10B981]/40 bg-[#10B981]/10 text-[#10B981]"
-                            : "border-[#1E293B] bg-[#0B111E] text-[#F1F5F9]"
+                            : "border-[#1E293B] bg-[#090D16] text-[#F1F5F9]"
                         )}
                       >
                         {t(`showcase.cells.pipeline.${stageKey}`)}
@@ -720,7 +769,7 @@ export function PreLoginLanding() {
           </div>
 
           {/* Cell 04: Grounded AI Tool Citations */}
-          <div className="flex flex-col justify-between gap-6 bg-[#0B111E] p-6">
+          <div className="flex flex-col justify-between gap-6 border-e border-b border-[#1E293B] bg-[#090D16] p-6">
             <div className="space-y-2">
               <span className="font-mono text-xs text-[#94A3B8] tabular-nums">
                 {t("showcase.cells.assistant.index")}
@@ -733,7 +782,7 @@ export function PreLoginLanding() {
               </p>
             </div>
 
-            <div className="space-y-1.5 rounded border border-[#1E293B] bg-[#111927] p-3.5 font-mono text-[11px]">
+            <div className="space-y-1.5 rounded-[6px] border border-[#1E293B] bg-[#0F1623] p-3.5 font-mono text-[11px]">
               <div className="flex items-center justify-between gap-2 text-[#94A3B8]">
                 <span className="flex items-center gap-1.5">
                   <Terminal className="size-3 text-[#10B981]" />
@@ -751,9 +800,9 @@ export function PreLoginLanding() {
         </div>
       </section>
 
-      {/* Annual Pricing Preview CTA Banner */}
+      {/* Annual Subscription Plan Tier Strip */}
       <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-lg border border-[#334155] bg-[#111927]">
+        <div className="overflow-hidden rounded-[6px] border border-[#1E293B] bg-[#0F1623]">
           <div className="grid grid-cols-1 items-center gap-6 p-6 sm:p-8 lg:grid-cols-12">
             <div className="space-y-2.5 lg:col-span-6">
               <p className="font-mono text-[10px] font-semibold tracking-wider text-[#10B981] uppercase">
@@ -767,7 +816,7 @@ export function PreLoginLanding() {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded border border-[#1E293B] bg-[#1E293B] sm:grid-cols-4 lg:col-span-6">
+            <div className="grid grid-cols-2 border-t border-s border-[#1E293B] sm:grid-cols-4 lg:col-span-6">
               {(
                 [
                   {
@@ -795,8 +844,8 @@ export function PreLoginLanding() {
                 <div
                   key={tier.labelKey}
                   className={cn(
-                    "flex flex-col justify-between gap-1 bg-[#0B111E] p-3.5",
-                    tier.featured && "bg-[#172235]"
+                    "flex flex-col justify-between gap-1 border-e border-b border-[#1E293B] bg-[#090D16] p-3.5",
+                    tier.featured && "bg-[#151E2E]"
                   )}
                 >
                   <span className="text-[11px] font-medium text-[#94A3B8]">
@@ -815,7 +864,7 @@ export function PreLoginLanding() {
             </div>
           </div>
 
-          <div className="flex flex-col items-start justify-between gap-4 border-t border-[#1E293B] bg-[#0B111E]/75 px-6 py-4 sm:flex-row sm:items-center sm:px-8">
+          <div className="flex flex-col items-start justify-between gap-4 border-t border-[#1E293B] bg-[#090D16] px-6 py-4 sm:flex-row sm:items-center sm:px-8">
             <div className="flex items-center gap-2 text-xs text-[#94A3B8]">
               <ShieldCheck className="size-4 shrink-0 text-[#10B981]" />
               <span>{t("pricingBanner.footnote")}</span>
@@ -824,7 +873,7 @@ export function PreLoginLanding() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/pricing"
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded bg-[#10B981] px-4 text-xs font-semibold text-[#06281E] transition-colors duration-200 hover:bg-[#059669] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[6px] bg-[#10B981] px-4 text-xs font-semibold text-[#06281E] transition-colors duration-200 hover:bg-[#059669] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
               >
                 <span>{t("pricingBanner.ctaPrimary")}</span>
                 <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
@@ -832,7 +881,7 @@ export function PreLoginLanding() {
 
               <Link
                 href="/login?mode=register"
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded border border-[#334155] bg-[#111927] px-3.5 text-xs font-medium text-[#F1F5F9] transition-colors duration-200 hover:border-[#475569] hover:bg-[#1E293B] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[6px] border border-[#1E293B] bg-[#0F1623] px-3.5 text-xs font-medium text-[#F1F5F9] transition-colors duration-200 hover:border-[#334155] hover:bg-[#151E2E] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
               >
                 <Check className="size-3.5 text-[#10B981]" />
                 <span>{t("pricingBanner.ctaSecondary")}</span>
@@ -843,7 +892,7 @@ export function PreLoginLanding() {
       </section>
 
       {/* Architectural Footer */}
-      <footer className="border-t border-[#1E293B]">
+      <footer className="border-t border-[#1E293B] bg-[#090D16]">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-6 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">
             <Radar className="size-3.5 text-[#10B981]" />

@@ -751,28 +751,31 @@
       "secondaryCta": "Se connecter",
       "pricingCta": "Forfaits annuels dès 99 €/an",
       "trust": {
-        "isolated": "Isolation multi-tenant",
-        "metrics": "Par 90 min & Percentiles",
-        "plans": "Forfaits annuels clubs"
+        "isolated": "ISOLATION MULTI-TENANT",
+        "metrics": "PAR 90 MIN & PERCENTILES",
+        "locales": "EN / FR / AR"
       }
     },
     "workbench": {
-      "title": "scoutiq / aperçu-espace",
+      "title": "scoutiq / terminal-scouting",
       "syntheticBadge": "ÉCHANTILLON SYNTHÉTIQUE",
       "tabs": {
-        "table": "Base de scouting",
-        "radar": "Percentiles radar",
-        "pipeline": "Pipeline recrutement"
+        "table": "01. MATRICE SCOUTING",
+        "radar": "02. PERCENTILES RADAR",
+        "pipeline": "03. PIPELINE RECRUTEMENT"
       },
       "table": {
+        "allPositions": "TOUS",
         "player": "Joueur",
         "pos": "Poste",
+        "age": "Âge",
         "minutes": "Minutes",
         "progPer90": "Prog/90",
         "rating": "Note",
         "percentile": "Pct pairs",
-        "footer": "Cohorte : DM_CM · Échantillon >= 900 min vérifié",
-        "selectedLabel": "Cible sélectionnée"
+        "footer": "Filtre cohorte · Échantillon >= 900 min vérifié",
+        "selectedLabel": "Dossier actif",
+        "confidenceHigh": "{minutes} min · FIABILITÉ ÉLEVÉE"
       },
       "radar": {
         "title": "Superposition des percentiles par poste (0–100)",

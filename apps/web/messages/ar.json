@@ -751,28 +751,31 @@
       "secondaryCta": "تسجيل الدخول",
       "pricingCta": "باقات سنوية ابتداءً من €99/سنة",
       "trust": {
-        "isolated": "عزل متعدد المستأجرين",
-        "metrics": "لكل 90 دقيقة والمئينات",
-        "plans": "باقات سنوية للأندية"
+        "isolated": "عزل تام لكل نادٍ",
+        "metrics": "معدلات 90د والمئينات",
+        "locales": "EN / FR / AR"
       }
     },
     "workbench": {
-      "title": "scoutiq / معاينة-المساحة",
+      "title": "scoutiq / محطة-الاستكشاف",
       "syntheticBadge": "عينة تجريبية",
       "tabs": {
-        "table": "قاعدة الكشافة",
-        "radar": "مئينات الرادار",
-        "pipeline": "مسار التعاقدات"
+        "table": "01. مصفوفة الكشافة",
+        "radar": "02. مئينات الرادار",
+        "pipeline": "03. مسار التعاقدات"
       },
       "table": {
+        "allPositions": "الكل",
         "player": "اللاعب",
         "pos": "المركز",
+        "age": "العمر",
         "minutes": "الدقائق",
         "progPer90": "تقدم/90",
         "rating": "التقييم",
         "percentile": "المئين",
-        "footer": "فئة المقارنة: DM_CM · عينة موثقة >= 900 دقيقة",
-        "selectedLabel": "الهدف المحدد"
+        "footer": "فلتر الفئة · عينة موثقة >= 900 دقيقة",
+        "selectedLabel": "الملف النشط",
+        "confidenceHigh": "{minutes} دقيقة · موثوقية عالية"
       },
       "radar": {
         "title": "تراكب المئينات حسب المركز (0–100)",

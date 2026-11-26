@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -106,7 +107,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 w-full shrink-0 items-center justify-between gap-4 border-b border-border bg-background/90 px-4 backdrop-blur-md lg:px-6">
+    <header className="sticky top-0 z-40 flex h-14 w-full shrink-0 items-center justify-between gap-4 border-b border-[#1E293B] bg-[#090D16] px-4 lg:px-6">
       {/* Start Cluster: Mobile Menu + Breadcrumbs + Command Search */}
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <Button
@@ -136,9 +137,9 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
             type="search"
             placeholder={tCommon("searchPlaceholder")}
             aria-label={tCommon("searchPlaceholder")}
-            className="h-8 w-full rounded-md border border-border bg-secondary ps-8 pe-11 text-xs text-foreground placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
+            className="h-8 w-full rounded-[6px] border border-[#1E293B] bg-[#0F1623] ps-8 pe-11 text-xs text-foreground placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
           />
-          <kbd className="pointer-events-none absolute end-2 rounded bg-card px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+          <kbd className="pointer-events-none absolute end-2 rounded-[4px] border border-[#1E293B] bg-[#151E2E] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
             {tCommon("shortcutSearch")}
           </kbd>
         </div>
@@ -149,7 +150,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
         {activeWorkspace && (
           <Badge
             variant="outline"
-            className="hidden h-8 items-center gap-1.5 rounded-md border-border bg-card px-2.5 text-xs font-medium text-foreground xl:inline-flex"
+            className="hidden h-8 items-center gap-1.5 rounded-[6px] border-[#1E293B] bg-[#0F1623] px-2.5 text-xs font-medium text-foreground xl:inline-flex"
           >
             <Shield className="size-3.5 text-primary" />
             <span className="max-w-44 truncate">{activeWorkspace.name}</span>
@@ -158,7 +159,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
 
         <Badge
           variant="outline"
-          className="hidden h-8 items-center gap-1.5 rounded-md border-border bg-secondary px-2.5 font-sans text-xs font-medium text-foreground md:inline-flex"
+          className="hidden h-8 items-center gap-1.5 rounded-[6px] border-[#1E293B] bg-[#0F1623] px-2.5 font-sans text-xs font-medium text-foreground md:inline-flex"
         >
           <CalendarRange className="size-3.5 text-signal-cyan" />
           <span>{tCommon("activeWindow")}</span>
@@ -167,7 +168,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
         <Button
           type="button"
           size="sm"
-          className="hidden h-8 gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 sm:inline-flex"
+          className="hidden h-8 gap-1.5 rounded-[6px] bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 sm:inline-flex"
         >
           <Plus className="size-3.5" />
           <span>{tCommon("newReport")}</span>
@@ -317,7 +318,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
                 variant="ghost"
                 size="sm"
                 aria-label={tCommon("language")}
-                className="h-8 gap-1.5 rounded-md border border-border bg-secondary px-2.5 text-foreground hover:border-border-elevated hover:bg-accent"
+                className="h-8 gap-1.5 rounded-[6px] border border-[#1E293B] bg-[#0F1623] px-2.5 text-foreground hover:border-[#334155] hover:bg-[#151E2E]"
               />
             }
           >
@@ -330,27 +331,29 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
             align="end"
             className="w-44 border border-border-elevated bg-popover text-popover-foreground"
           >
-            <DropdownMenuLabel className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
-              {tCommon("language")}
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuRadioGroup
-              value={locale}
-              onValueChange={handleLocaleChange}
-            >
-              {routing.locales.map((code) => (
-                <DropdownMenuRadioItem
-                  key={code}
-                  value={code}
-                  className="text-xs font-medium"
-                >
-                  <span className="font-mono text-[11px] text-primary">
-                    {tCommon(`languageCodes.${code}`)}
-                  </span>
-                  <span>{tCommon(`languages.${code}`)}</span>
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                {tCommon("language")}
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuRadioGroup
+                value={locale}
+                onValueChange={handleLocaleChange}
+              >
+                {routing.locales.map((code) => (
+                  <DropdownMenuRadioItem
+                    key={code}
+                    value={code}
+                    className="text-xs font-medium"
+                  >
+                    <span className="font-mono text-[11px] text-primary">
+                      {tCommon(`languageCodes.${code}`)}
+                    </span>
+                    <span>{tCommon(`languages.${code}`)}</span>
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
 
@@ -375,27 +378,29 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
             align="end"
             className="w-60 border border-border-elevated bg-popover text-popover-foreground"
           >
-            <DropdownMenuLabel className="flex flex-col gap-0.5 py-1.5">
-              <span className="truncate text-xs font-semibold text-foreground">
-                {user?.fullName ?? tCommon("roleLabel")}
-              </span>
-              <span className="truncate text-[11px] font-normal text-muted-foreground">
-                {user?.email}
-              </span>
-              {activeWorkspace && (
-                <span className="mt-1 truncate font-mono text-[10px] text-primary uppercase">
-                  {activeWorkspace.name} •{" "}
-                  {tCommon(`roles.${activeWorkspace.role}`)}
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="flex flex-col gap-0.5 py-1.5">
+                <span className="truncate text-xs font-semibold text-foreground">
+                  {user?.fullName ?? tCommon("roleLabel")}
                 </span>
-              )}
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-xs">
-              {tCommon("accountProfile")}
-            </DropdownMenuItem>
-            <DropdownMenuItem className="text-xs">
-              {tCommon("workspaceSettings")}
-            </DropdownMenuItem>
+                <span className="truncate text-[11px] font-normal text-muted-foreground">
+                  {user?.email}
+                </span>
+                {activeWorkspace && (
+                  <span className="mt-1 truncate font-mono text-[10px] text-primary uppercase">
+                    {activeWorkspace.name} •{" "}
+                    {tCommon(`roles.${activeWorkspace.role}`)}
+                  </span>
+                )}
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="text-xs">
+                {tCommon("accountProfile")}
+              </DropdownMenuItem>
+              <DropdownMenuItem className="text-xs">
+                {tCommon("workspaceSettings")}
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               variant="destructive"

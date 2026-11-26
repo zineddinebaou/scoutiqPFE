@@ -751,28 +751,31 @@
       "secondaryCta": "Sign In",
       "pricingCta": "Annual plans from €99/yr",
       "trust": {
-        "isolated": "Multi-Tenant Isolated",
-        "metrics": "Per-90 & Percentiles",
-        "plans": "Annual Club Plans"
+        "isolated": "MULTI-TENANT ISOLATED",
+        "metrics": "PER-90 & PERCENTILES",
+        "locales": "EN / FR / AR"
       }
     },
     "workbench": {
-      "title": "scoutiq / workspace-preview",
+      "title": "scoutiq / scouting-terminal",
       "syntheticBadge": "SYNTHETIC SAMPLE",
       "tabs": {
-        "table": "Scouting Database",
-        "radar": "Radar Percentiles",
-        "pipeline": "Recruitment Pipeline"
+        "table": "01. SCOUTING MATRIX",
+        "radar": "02. RADAR PERCENTILES",
+        "pipeline": "03. RECRUITMENT PIPELINE"
       },
       "table": {
+        "allPositions": "ALL",
         "player": "Player",
         "pos": "Pos",
+        "age": "Age",
         "minutes": "Minutes",
         "progPer90": "Prog/90",
         "rating": "Rating",
         "percentile": "Peer Pct",
-        "footer": "Cohort: DM_CM · Sample >= 900 min verified",
-        "selectedLabel": "Active focus"
+        "footer": "Cohort Filter · Sample >= 900 min verified",
+        "selectedLabel": "Active dossier",
+        "confidenceHigh": "{minutes} mins · HIGH CONFIDENCE"
       },
       "radar": {
         "title": "Positional Percentile Overlay (0–100)",

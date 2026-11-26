@@ -44,17 +44,17 @@ ScoutIQ maintains two synchronized token layers from Stitch:
 
 | Role | Token | Hex | Usage |
 | :--- | :--- | :--- | :--- |
-| Canvas Background (Level 0) | `--bg-canvas` | `#101827` | Primary application background and root workspaces |
-| Secondary Surface | `--bg-secondary` | `#172235` | Sub-nav rails, filter bays, input backgrounds, rank bar tracks |
-| Card / Container (Level 1) | `--bg-card` | `#1E293B` | Metric containers, cards, table containers, profile viewports |
-| Alternate Table Row | `--bg-table-alt` | `#131D2E` | Alternating data table rows and subtle row hover state |
-| Elevated / Hover Surface (Level 2) | `--bg-elevated` | `#27354A` | Interactive hover states, selected rows, popovers, dropdowns |
-| Modal Scrim (Level 3) | `--bg-scrim` | `#0B0F17` (75% opacity) | Backdrop behind modal portals and comparison sheets |
+| Canvas Background (Level 0) | `--bg-canvas` | `#090D16` | Primary application background, sidebar, and topbar |
+| Card / Container (Level 1) | `--bg-card` | `#0F1623` | Metric containers, cards, table containers, profile viewports |
+| Secondary Surface | `--bg-secondary` | `#151E2E` | Sub-nav active items, filter bays, input backgrounds, rank bar tracks |
+| Alternate Table Row | `--bg-table-alt` | `#0C121E` | Alternating data table rows and subtle row hover state |
+| Elevated / Hover Surface (Level 2) | `--bg-elevated` | `#1C2638` | Interactive hover states, selected rows, popovers, dropdowns |
+| Modal Scrim (Level 3) | `--bg-scrim` | `#05080F` (75% opacity) | Backdrop behind modal portals and comparison sheets |
 | Primary Text | `--text-primary` | `#F1F5F9` | Player names, statistical benchmarks, quantitative figures |
 | Muted Text | `--text-muted` | `#94A3B8` | Measurement units, timestamps, table headers, secondary labels |
 | Input Placeholder | `--text-placeholder` | `#64748B` | Search bar and form field placeholder text |
-| Hairline Border | `--border-default` | `#334155` | 1px structural dividers on cards, tables, and inputs |
-| Elevated Border | `--border-elevated` | `#475569` | Distinct borders on Level 2 popovers and Level 3 modals |
+| Hairline Border | `--border-default` | `#1E293B` | 1px structural dividers on cards, tables, and inputs |
+| Elevated Border | `--border-elevated` | `#334155` | Distinct borders on Level 2 popovers and Level 3 modals |
 
 ### 3.2 Semantic Accent & Functional Signals
 
@@ -179,23 +179,22 @@ Component padding adheres to an absolute **4px / 8px** modular base to maximize 
 
 ## 6. Shapes & Elevation
 
-### 6.1 Border Radius (`roundness: ROUND_FOUR`)
+### 6.1 Border Radius (Architectural `6px` Base)
 
 | Token | Value | Usage |
 | :--- | :--- | :--- |
 | `sm` | `0.125rem` (2px) | Micro-indicators |
-| `DEFAULT` | `0.25rem` (4px) | Percentile chips, status badges, table chips, inputs, standard buttons |
-| `md` | `0.375rem` (6px) | Compact dropdown items |
-| `lg` | `0.5rem` (8px) | Analytical cards, profile headers, chart panels, modals |
-| `xl` | `0.75rem` (12px) | Large marketing/shell containers only |
-| `full` | `9999px` | Circular player avatar masks, add-to-compare icons, single-char rating tokens |
+| `DEFAULT` | `0.25rem` (4px) | Percentile chips, status badges, table chips |
+| `md` | `0.375rem` (6px) | Panels, cards, inputs, buttons, modals, workbench frames |
+| `xl` | `0.5rem` (8px) | Outer shell containers only |
+| `full` | `9999px` | Circular player avatar masks, status dots |
 
-### 6.2 Elevation Tiers (No Diffuse Glows)
+### 6.2 Elevation Tiers (Flat Architectural Hairlines — Zero Glows)
 
-- **Level 0 (`#101827`):** Application root canvas.
-- **Level 1 (`#1E293B`):** Standard cards and containers, framed with `1px solid #334155`.
-- **Level 2 (`#27354A`):** Popovers, dropdowns, floating filter pickers; `border: 1px solid #475569`; shadow: `0px 8px 24px -4px rgba(0, 0, 0, 0.45)`.
-- **Level 3 (Modal Portals):** Scrim `#0B0F17` at `75%` opacity; modal `#1E293B` with `1px solid #475569`; shadow: `0px 24px 48px -12px rgba(0, 0, 0, 0.70)`.
+- **Level 0 (`#090D16`):** Application root canvas, sidebar, and sticky topbar.
+- **Level 1 (`#0F1623`):** Standard cards and containers, framed with `1px solid #1E293B`.
+- **Level 2 (`#1C2638`):** Popovers, dropdowns, floating filter pickers; `border: 1px solid #334155`.
+- **Level 3 (Modal Portals):** Scrim `#05080F` at `75%` opacity; modal `#0F1623` with `1px solid #334155`.
 
 ---
 

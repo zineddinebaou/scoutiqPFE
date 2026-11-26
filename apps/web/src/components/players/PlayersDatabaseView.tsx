@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -362,28 +363,30 @@ export function PlayersDatabaseView() {
                   align="end"
                   className="w-60 border border-border-elevated bg-popover text-popover-foreground"
                 >
-                  <DropdownMenuLabel className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
-                    {t("selection.addToShortlist")}
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {shortlists.length === 0 ? (
-                    <DropdownMenuItem disabled className="text-xs">
-                      {t("selection.noShortlists")}
-                    </DropdownMenuItem>
-                  ) : (
-                    shortlists.map((sl) => (
-                      <DropdownMenuItem
-                        key={sl.id}
-                        onClick={() => void handleAddToShortlist(sl)}
-                        className="flex items-center justify-between gap-2 text-xs"
-                      >
-                        <span className="truncate font-medium">{sl.name}</span>
-                        <span className="tabular-metric font-mono text-[10px] text-muted-foreground">
-                          {sl.playerCount}
-                        </span>
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                      {t("selection.addToShortlist")}
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {shortlists.length === 0 ? (
+                      <DropdownMenuItem disabled className="text-xs">
+                        {t("selection.noShortlists")}
                       </DropdownMenuItem>
-                    ))
-                  )}
+                    ) : (
+                      shortlists.map((sl) => (
+                        <DropdownMenuItem
+                          key={sl.id}
+                          onClick={() => void handleAddToShortlist(sl)}
+                          className="flex items-center justify-between gap-2 text-xs"
+                        >
+                          <span className="truncate font-medium">{sl.name}</span>
+                          <span className="tabular-metric font-mono text-[10px] text-muted-foreground">
+                            {sl.playerCount}
+                          </span>
+                        </DropdownMenuItem>
+                      ))
+                    )}
+                  </DropdownMenuGroup>
                 </DropdownMenuContent>
               </DropdownMenu>
 

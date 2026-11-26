@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -65,16 +66,16 @@ export function Sidebar({
     <aside
       aria-label={tCommon("primaryNavigationAria")}
       className={cn(
-        "fixed inset-y-0 start-0 z-50 flex flex-col justify-between border-e border-sidebar-border bg-sidebar transition-[width] duration-200",
+        "fixed inset-y-0 start-0 z-50 flex flex-col justify-between border-e border-[#1E293B] bg-[#090D16] transition-[width] duration-200",
         collapsed ? "lg:w-16" : "lg:w-60",
-        mobileOpen ? "flex w-64 shadow-2xl" : "hidden lg:flex"
+        mobileOpen ? "flex w-64" : "hidden lg:flex"
       )}
     >
       <div className="flex min-h-0 flex-1 flex-col">
         {/* Brand Header */}
         <div
           className={cn(
-            "flex h-16 shrink-0 items-center border-b border-sidebar-border px-3",
+            "flex h-14 shrink-0 items-center border-b border-[#1E293B] px-3",
             collapsed ? "lg:justify-center lg:px-2" : "justify-between"
           )}
         >
@@ -86,7 +87,7 @@ export function Sidebar({
               collapsed && "lg:justify-center"
             )}
           >
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-card text-primary">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-[6px] border border-[#1E293B] bg-[#0F1623] text-primary">
               <Radar className="size-4" />
             </div>
             {(!collapsed || mobileOpen) && (
@@ -130,7 +131,7 @@ export function Sidebar({
 
         {/* Expand Trigger when Collapsed */}
         {collapsed && (
-          <div className="hidden justify-center border-b border-sidebar-border py-2 lg:flex">
+          <div className="hidden justify-center border-b border-[#1E293B] py-2 lg:flex">
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -153,7 +154,7 @@ export function Sidebar({
         )}
 
         {/* Active Club Workspace Switcher */}
-        <div className={cn("px-3 py-3", collapsed && "lg:px-2")}>
+        <div className={cn("px-3 py-2.5", collapsed && "lg:px-2")}>
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -161,7 +162,7 @@ export function Sidebar({
                   type="button"
                   aria-label={tCommon("switchWorkspace")}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-md border border-border bg-card p-2 text-start transition-colors hover:border-border-elevated hover:bg-accent",
+                    "flex w-full cursor-pointer items-center gap-2.5 rounded-[6px] border border-[#1E293B] bg-[#0F1623] p-2 text-start transition-colors hover:border-[#334155] hover:bg-[#151E2E]",
                     collapsed ? "lg:justify-center lg:p-1.5" : "justify-between"
                   )}
                 />
@@ -198,34 +199,36 @@ export function Sidebar({
               side={isRtl ? "left" : "right"}
               className="w-60 border border-border-elevated bg-popover text-popover-foreground"
             >
-              <DropdownMenuLabel className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
-                {tCommon("switchWorkspace")}
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {workspaces.map((ws) => (
-                <DropdownMenuItem
-                  key={ws.id}
-                  onClick={() => setActiveWorkspaceId(ws.id)}
-                  className="flex items-center justify-between gap-2"
-                >
-                  <div className="flex min-w-0 items-center gap-2">
-                    {ws.id === activeWorkspace?.id ? (
-                      <Check className="size-3.5 shrink-0 text-primary" />
-                    ) : (
-                      <span className="size-3.5 shrink-0" />
-                    )}
-                    <span className="truncate text-xs font-medium">
-                      {ws.name}
-                    </span>
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className="rounded border-border bg-secondary px-1.5 py-0 font-mono text-[9px] text-muted-foreground"
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                  {tCommon("switchWorkspace")}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {workspaces.map((ws) => (
+                  <DropdownMenuItem
+                    key={ws.id}
+                    onClick={() => setActiveWorkspaceId(ws.id)}
+                    className="flex items-center justify-between gap-2"
                   >
-                    {tCommon(`roles.${ws.role}`)}
-                  </Badge>
-                </DropdownMenuItem>
-              ))}
+                    <div className="flex min-w-0 items-center gap-2">
+                      {ws.id === activeWorkspace?.id ? (
+                        <Check className="size-3.5 shrink-0 text-primary" />
+                      ) : (
+                        <span className="size-3.5 shrink-0" />
+                      )}
+                      <span className="truncate text-xs font-medium">
+                        {ws.name}
+                      </span>
+                    </div>
+                    <Badge
+                      variant="outline"
+                      className="rounded border-border bg-secondary px-1.5 py-0 font-mono text-[9px] text-muted-foreground"
+                    >
+                      {tCommon(`roles.${ws.role}`)}
+                    </Badge>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -269,17 +272,19 @@ export function Sidebar({
                       onClick={onCloseMobile}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors",
-                        collapsed && "lg:justify-center lg:px-0 lg:py-2",
+                        "group flex items-center gap-2.5 rounded-s-none rounded-e-[6px] border-s-2 px-2.5 py-1.5 text-[13px] transition-colors",
+                        collapsed && "lg:justify-center lg:rounded-[6px] lg:border-s-0 lg:px-0 lg:py-2",
                         active
-                          ? "bg-primary font-semibold text-primary-foreground"
-                          : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                          ? "border-primary bg-[#151E2E] font-medium text-foreground"
+                          : "border-transparent text-muted-foreground hover:bg-[#0F1623] hover:text-foreground"
                       )}
                     >
                       <Icon
                         className={cn(
                           "size-4 shrink-0",
-                          !active && item.accentIcon && "text-primary"
+                          active
+                            ? "text-primary"
+                            : item.accentIcon && "text-primary"
                         )}
                       />
                       {(!collapsed || mobileOpen) && (
@@ -295,10 +300,7 @@ export function Sidebar({
                       {(!collapsed || mobileOpen) && badgeText && (
                         <span
                           className={cn(
-                            "tabular-metric rounded bg-card px-1.5 py-0.5 font-mono text-[10px] font-medium",
-                            active
-                              ? "bg-primary-foreground/15 text-primary-foreground"
-                              : "border border-border text-primary",
+                            "tabular-metric rounded-[4px] border border-[#1E293B] bg-[#0F1623] px-1.5 py-0.5 font-mono text-[10px] font-medium text-primary",
                             collapsed && "lg:hidden"
                           )}
                         >
@@ -328,11 +330,11 @@ export function Sidebar({
       </div>
 
       {/* Bottom Connection Footer */}
-      <div className="shrink-0 border-t border-sidebar-border p-3">
+      <div className="shrink-0 border-t border-[#1E293B] p-3">
         {!collapsed || mobileOpen ? (
           <div
             className={cn(
-              "flex items-center justify-between rounded-md border border-border bg-background px-2.5 py-1.5",
+              "flex items-center justify-between rounded-[6px] border border-[#1E293B] bg-[#0F1623] px-2.5 py-1.5",
               collapsed && "lg:hidden"
             )}
           >
