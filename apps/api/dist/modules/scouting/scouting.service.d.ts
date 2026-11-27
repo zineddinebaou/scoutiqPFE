@@ -1,3 +1,4 @@
+import { type Prisma } from '@prisma/client';
 import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
@@ -5,12 +6,15 @@ import { ActivityService } from '../workspaces/activity.service.js';
 import type { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
 import type { CreateAssignmentDto } from './dto/create-assignment.dto.js';
 import type { CreateMatchLogDto } from './dto/create-match-log.dto.js';
+import type { CreateMatchScorecardDto } from './dto/create-match-scorecard.dto.js';
 import type { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import type { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
 import type { CreateShortlistDto } from './dto/create-shortlist.dto.js';
 import type { QueryAssignmentsDto } from './dto/query-assignments.dto.js';
 import type { QueryMatchLogsDto } from './dto/query-match-logs.dto.js';
+import type { QueryMatchScorecardsDto } from './dto/query-match-scorecards.dto.js';
 import type { QueryReportsDto } from './dto/query-reports.dto.js';
+import type { SaveTacticalLineupDto } from './dto/save-tactical-lineup.dto.js';
 import type { UpdateAssignmentStatusDto } from './dto/update-assignment-status.dto.js';
 import type { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js';
 export declare class ScoutingService {
@@ -51,8 +55,8 @@ export declare class ScoutingService {
                 } | null;
                 seasonStats: {
                     minutesPlayed: number | null;
-                    per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                    percentiles: import("@prisma/client/runtime/client").JsonValue;
+                    per90Metrics: Prisma.JsonValue;
+                    percentiles: Prisma.JsonValue;
                     scoutIqRating: number | null;
                     sampleSizeSufficient: boolean;
                 }[];
@@ -98,8 +102,8 @@ export declare class ScoutingService {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                per90Metrics: Prisma.JsonValue;
+                percentiles: Prisma.JsonValue;
                 scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
@@ -141,8 +145,8 @@ export declare class ScoutingService {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                per90Metrics: Prisma.JsonValue;
+                percentiles: Prisma.JsonValue;
                 scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
@@ -191,8 +195,8 @@ export declare class ScoutingService {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                per90Metrics: Prisma.JsonValue;
+                percentiles: Prisma.JsonValue;
                 scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
@@ -240,8 +244,8 @@ export declare class ScoutingService {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                per90Metrics: Prisma.JsonValue;
+                percentiles: Prisma.JsonValue;
                 scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
@@ -280,8 +284,8 @@ export declare class ScoutingService {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                per90Metrics: Prisma.JsonValue;
+                percentiles: Prisma.JsonValue;
                 scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
@@ -320,8 +324,8 @@ export declare class ScoutingService {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                per90Metrics: Prisma.JsonValue;
+                percentiles: Prisma.JsonValue;
                 scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
@@ -360,8 +364,8 @@ export declare class ScoutingService {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                per90Metrics: Prisma.JsonValue;
+                percentiles: Prisma.JsonValue;
                 scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
@@ -407,8 +411,8 @@ export declare class ScoutingService {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                per90Metrics: Prisma.JsonValue;
+                percentiles: Prisma.JsonValue;
                 scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
@@ -454,8 +458,8 @@ export declare class ScoutingService {
             } | null;
             seasonStats: {
                 minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                per90Metrics: Prisma.JsonValue;
+                percentiles: Prisma.JsonValue;
                 scoutIqRating: number | null;
                 sampleSizeSufficient: boolean;
             }[];
@@ -520,8 +524,8 @@ export declare class ScoutingService {
                 } | null;
                 seasonStats: {
                     minutesPlayed: number | null;
-                    per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                    percentiles: import("@prisma/client/runtime/client").JsonValue;
+                    per90Metrics: Prisma.JsonValue;
+                    percentiles: Prisma.JsonValue;
                     scoutIqRating: number | null;
                     sampleSizeSufficient: boolean;
                 }[];
@@ -545,8 +549,8 @@ export declare class ScoutingService {
                 } | null;
                 seasonStats: {
                     minutesPlayed: number | null;
-                    per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                    percentiles: import("@prisma/client/runtime/client").JsonValue;
+                    per90Metrics: Prisma.JsonValue;
+                    percentiles: Prisma.JsonValue;
                     scoutIqRating: number | null;
                     sampleSizeSufficient: boolean;
                 }[];
@@ -637,5 +641,140 @@ export declare class ScoutingService {
     deleteMatchLog(workspaceMember: WorkspaceMemberContext, matchLogId: string): Promise<{
         deleted: boolean;
         id: string;
+    }>;
+    private formatScorecardRow;
+    listMatchScorecards(workspaceId: string, query: QueryMatchScorecardsDto): Promise<{
+        id: string;
+        workspaceId: string;
+        playerId: string;
+        authorId: string;
+        matchTitle: string;
+        opponent: string;
+        matchDate: Date;
+        minutesObserved: number;
+        technicalRating: number;
+        tacticalRating: number;
+        physicalRating: number;
+        mentalRating: number;
+        overallRating: number;
+        strengths: string;
+        weaknesses: string;
+        verdict: string;
+        createdAt: Date;
+        player: {
+            id: string;
+            fullName: string;
+            primaryPosition: string;
+            clubName: string | null;
+            isSynthetic: boolean;
+        };
+        author: {
+            id: string;
+            fullName: string;
+        };
+    }[]>;
+    createMatchScorecard(workspaceId: string, authorId: string, dto: CreateMatchScorecardDto): Promise<{
+        id: string;
+        workspaceId: string;
+        playerId: string;
+        authorId: string;
+        matchTitle: string;
+        opponent: string;
+        matchDate: Date;
+        minutesObserved: number;
+        technicalRating: number;
+        tacticalRating: number;
+        physicalRating: number;
+        mentalRating: number;
+        overallRating: number;
+        strengths: string;
+        weaknesses: string;
+        verdict: string;
+        createdAt: Date;
+        player: {
+            id: string;
+            fullName: string;
+            primaryPosition: string;
+            clubName: string | null;
+            isSynthetic: boolean;
+        };
+        author: {
+            id: string;
+            fullName: string;
+        };
+    }>;
+    private normalizeSlots;
+    private hydrateLineups;
+    listTacticalLineups(workspaceId: string): Promise<{
+        id: string;
+        workspaceId: string;
+        name: string;
+        formation: string;
+        slots: Record<string, {
+            primaryPlayerId: string | null;
+            backupPlayerId: string | null;
+            primaryPlayer: {
+                id: string;
+                fullName: string;
+                primaryPosition: string;
+                clubName: string | null;
+                marketValueEur: number | null;
+                scoutIqRating: number | null;
+                contractExpiresAt: Date | null;
+                isSynthetic: boolean;
+            } | null | undefined;
+            backupPlayer: {
+                id: string;
+                fullName: string;
+                primaryPosition: string;
+                clubName: string | null;
+                marketValueEur: number | null;
+                scoutIqRating: number | null;
+                contractExpiresAt: Date | null;
+                isSynthetic: boolean;
+            } | null | undefined;
+        }>;
+        createdBy: {
+            id: string;
+            fullName: string;
+        };
+        createdAt: Date;
+        updatedAt: Date;
+    }[]>;
+    saveTacticalLineup(workspaceId: string, userId: string, dto: SaveTacticalLineupDto): Promise<{
+        id: string;
+        workspaceId: string;
+        name: string;
+        formation: string;
+        slots: Record<string, {
+            primaryPlayerId: string | null;
+            backupPlayerId: string | null;
+            primaryPlayer: {
+                id: string;
+                fullName: string;
+                primaryPosition: string;
+                clubName: string | null;
+                marketValueEur: number | null;
+                scoutIqRating: number | null;
+                contractExpiresAt: Date | null;
+                isSynthetic: boolean;
+            } | null | undefined;
+            backupPlayer: {
+                id: string;
+                fullName: string;
+                primaryPosition: string;
+                clubName: string | null;
+                marketValueEur: number | null;
+                scoutIqRating: number | null;
+                contractExpiresAt: Date | null;
+                isSynthetic: boolean;
+            } | null | undefined;
+        }>;
+        createdBy: {
+            id: string;
+            fullName: string;
+        };
+        createdAt: Date;
+        updatedAt: Date;
     }>;
 }

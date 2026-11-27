@@ -14,12 +14,18 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import type {
+  ContractStatusFilter,
   PlayerFiltersState,
   PlayerScopeFilter,
   PlayerSortBy,
 } from "@/types/players";
 
 const SCOPE_OPTIONS: PlayerScopeFilter[] = ["ALL", "GLOBAL", "PRIVATE"];
+const CONTRACT_OPTIONS: ContractStatusFilter[] = [
+  "ALL",
+  "EXPIRING_6M",
+  "FREE_AGENT",
+];
 
 const POSITIONS = [
   "ALL",
@@ -103,6 +109,35 @@ export function PlayerFiltersBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* Contract Status */}
+          <Select
+            value={filters.contractStatus}
+            onValueChange={(value) => {
+              if (!value) return;
+              onChange({ contractStatus: value as ContractStatusFilter });
+            }}
+          >
+            <SelectTrigger
+              aria-label={t("filters.contractStatusLabel")}
+              className="h-9 min-w-[165px] rounded-md border-border bg-secondary text-xs text-foreground"
+            >
+              <SelectValue className="text-start">
+                {t(`filters.contractOptions.${filters.contractStatus}`)}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent className="border border-border-elevated bg-popover text-popover-foreground">
+              {CONTRACT_OPTIONS.map((statusOption) => (
+                <SelectItem
+                  key={statusOption}
+                  value={statusOption}
+                  className="text-xs"
+                >
+                  {t(`filters.contractOptions.${statusOption}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
           {/* Max Age */}
           <Select
             value={filters.maxAge || "all"}

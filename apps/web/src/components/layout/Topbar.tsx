@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { ScoutIqLogo } from "@/components/brand/ScoutIqLogo";
 import { CurrencySwitcher } from "@/components/currency/CurrencySwitcher";
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -314,6 +315,9 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
             </div>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        {/* Theme Switcher (Dark / Light) */}
+        <ThemeSwitcher />
 
         {/* Global Currency Switcher (EUR € | DZD DA) */}
         <CurrencySwitcher compact />

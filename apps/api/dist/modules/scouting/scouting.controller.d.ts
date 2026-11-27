@@ -3,12 +3,15 @@ import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
 import { CreateAssignmentDto } from './dto/create-assignment.dto.js';
 import { CreateMatchLogDto } from './dto/create-match-log.dto.js';
+import { CreateMatchScorecardDto } from './dto/create-match-scorecard.dto.js';
 import { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
 import { CreateShortlistDto } from './dto/create-shortlist.dto.js';
 import { QueryAssignmentsDto } from './dto/query-assignments.dto.js';
 import { QueryMatchLogsDto } from './dto/query-match-logs.dto.js';
+import { QueryMatchScorecardsDto } from './dto/query-match-scorecards.dto.js';
 import { QueryReportsDto } from './dto/query-reports.dto.js';
+import { SaveTacticalLineupDto } from './dto/save-tactical-lineup.dto.js';
 import { UpdateAssignmentStatusDto } from './dto/update-assignment-status.dto.js';
 import { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js';
 import { ScoutingService } from './scouting.service.js';
@@ -537,6 +540,138 @@ export declare class ScoutingController {
     deleteMatchLog(workspaceMember: WorkspaceMemberContext, matchLogId: string): Promise<{
         deleted: boolean;
         id: string;
+    }>;
+    listMatchScorecards(workspaceId: string, query: QueryMatchScorecardsDto): Promise<{
+        id: string;
+        workspaceId: string;
+        playerId: string;
+        authorId: string;
+        matchTitle: string;
+        opponent: string;
+        matchDate: Date;
+        minutesObserved: number;
+        technicalRating: number;
+        tacticalRating: number;
+        physicalRating: number;
+        mentalRating: number;
+        overallRating: number;
+        strengths: string;
+        weaknesses: string;
+        verdict: string;
+        createdAt: Date;
+        player: {
+            id: string;
+            fullName: string;
+            primaryPosition: string;
+            clubName: string | null;
+            isSynthetic: boolean;
+        };
+        author: {
+            id: string;
+            fullName: string;
+        };
+    }[]>;
+    createMatchScorecard(workspaceId: string, userId: string, dto: CreateMatchScorecardDto): Promise<{
+        id: string;
+        workspaceId: string;
+        playerId: string;
+        authorId: string;
+        matchTitle: string;
+        opponent: string;
+        matchDate: Date;
+        minutesObserved: number;
+        technicalRating: number;
+        tacticalRating: number;
+        physicalRating: number;
+        mentalRating: number;
+        overallRating: number;
+        strengths: string;
+        weaknesses: string;
+        verdict: string;
+        createdAt: Date;
+        player: {
+            id: string;
+            fullName: string;
+            primaryPosition: string;
+            clubName: string | null;
+            isSynthetic: boolean;
+        };
+        author: {
+            id: string;
+            fullName: string;
+        };
+    }>;
+    listTacticalLineups(workspaceId: string): Promise<{
+        id: string;
+        workspaceId: string;
+        name: string;
+        formation: string;
+        slots: Record<string, {
+            primaryPlayerId: string | null;
+            backupPlayerId: string | null;
+            primaryPlayer: {
+                id: string;
+                fullName: string;
+                primaryPosition: string;
+                clubName: string | null;
+                marketValueEur: number | null;
+                scoutIqRating: number | null;
+                contractExpiresAt: Date | null;
+                isSynthetic: boolean;
+            } | null | undefined;
+            backupPlayer: {
+                id: string;
+                fullName: string;
+                primaryPosition: string;
+                clubName: string | null;
+                marketValueEur: number | null;
+                scoutIqRating: number | null;
+                contractExpiresAt: Date | null;
+                isSynthetic: boolean;
+            } | null | undefined;
+        }>;
+        createdBy: {
+            id: string;
+            fullName: string;
+        };
+        createdAt: Date;
+        updatedAt: Date;
+    }[]>;
+    saveTacticalLineup(workspaceId: string, userId: string, dto: SaveTacticalLineupDto): Promise<{
+        id: string;
+        workspaceId: string;
+        name: string;
+        formation: string;
+        slots: Record<string, {
+            primaryPlayerId: string | null;
+            backupPlayerId: string | null;
+            primaryPlayer: {
+                id: string;
+                fullName: string;
+                primaryPosition: string;
+                clubName: string | null;
+                marketValueEur: number | null;
+                scoutIqRating: number | null;
+                contractExpiresAt: Date | null;
+                isSynthetic: boolean;
+            } | null | undefined;
+            backupPlayer: {
+                id: string;
+                fullName: string;
+                primaryPosition: string;
+                clubName: string | null;
+                marketValueEur: number | null;
+                scoutIqRating: number | null;
+                contractExpiresAt: Date | null;
+                isSynthetic: boolean;
+            } | null | undefined;
+        }>;
+        createdBy: {
+            id: string;
+            fullName: string;
+        };
+        createdAt: Date;
+        updatedAt: Date;
     }>;
     getDashboard(workspaceId: string): Promise<{
         workspaceId: string;

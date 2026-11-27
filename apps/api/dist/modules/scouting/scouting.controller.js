@@ -21,12 +21,15 @@ import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
 import { CreateAssignmentDto } from './dto/create-assignment.dto.js';
 import { CreateMatchLogDto } from './dto/create-match-log.dto.js';
+import { CreateMatchScorecardDto } from './dto/create-match-scorecard.dto.js';
 import { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
 import { CreateShortlistDto } from './dto/create-shortlist.dto.js';
 import { QueryAssignmentsDto } from './dto/query-assignments.dto.js';
 import { QueryMatchLogsDto } from './dto/query-match-logs.dto.js';
+import { QueryMatchScorecardsDto } from './dto/query-match-scorecards.dto.js';
 import { QueryReportsDto } from './dto/query-reports.dto.js';
+import { SaveTacticalLineupDto } from './dto/save-tactical-lineup.dto.js';
 import { UpdateAssignmentStatusDto } from './dto/update-assignment-status.dto.js';
 import { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js';
 import { ScoutingService } from './scouting.service.js';
@@ -85,6 +88,18 @@ let ScoutingController = class ScoutingController {
     }
     deleteMatchLog(workspaceMember, matchLogId) {
         return this.scoutingService.deleteMatchLog(workspaceMember, matchLogId);
+    }
+    listMatchScorecards(workspaceId, query) {
+        return this.scoutingService.listMatchScorecards(workspaceId, query);
+    }
+    createMatchScorecard(workspaceId, userId, dto) {
+        return this.scoutingService.createMatchScorecard(workspaceId, userId, dto);
+    }
+    listTacticalLineups(workspaceId) {
+        return this.scoutingService.listTacticalLineups(workspaceId);
+    }
+    saveTacticalLineup(workspaceId, userId, dto) {
+        return this.scoutingService.saveTacticalLineup(workspaceId, userId, dto);
     }
     getDashboard(workspaceId) {
         return this.scoutingService.getDashboardSummary(workspaceId);
@@ -229,6 +244,41 @@ __decorate([
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
 ], ScoutingController.prototype, "deleteMatchLog", null);
+__decorate([
+    Get('scorecards'),
+    __param(0, CurrentWorkspace('workspaceId')),
+    __param(1, Query()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, QueryMatchScorecardsDto]),
+    __metadata("design:returntype", void 0)
+], ScoutingController.prototype, "listMatchScorecards", null);
+__decorate([
+    Post('scorecards'),
+    Roles(WorkspaceRole.CLUB_ADMIN, WorkspaceRole.SPORTING_DIRECTOR, WorkspaceRole.HEAD_SCOUT, WorkspaceRole.SCOUT, WorkspaceRole.ANALYST),
+    __param(0, CurrentWorkspace('workspaceId')),
+    __param(1, CurrentUser('id')),
+    __param(2, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, CreateMatchScorecardDto]),
+    __metadata("design:returntype", void 0)
+], ScoutingController.prototype, "createMatchScorecard", null);
+__decorate([
+    Get('lineups'),
+    __param(0, CurrentWorkspace('workspaceId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], ScoutingController.prototype, "listTacticalLineups", null);
+__decorate([
+    Post('lineups'),
+    Roles(WorkspaceRole.CLUB_ADMIN, WorkspaceRole.SPORTING_DIRECTOR, WorkspaceRole.HEAD_SCOUT, WorkspaceRole.SCOUT, WorkspaceRole.ANALYST),
+    __param(0, CurrentWorkspace('workspaceId')),
+    __param(1, CurrentUser('id')),
+    __param(2, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, SaveTacticalLineupDto]),
+    __metadata("design:returntype", void 0)
+], ScoutingController.prototype, "saveTacticalLineup", null);
 __decorate([
     Get('dashboard'),
     __param(0, CurrentWorkspace('workspaceId')),

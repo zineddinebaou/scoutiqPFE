@@ -9,7 +9,7 @@ import {
   type RowSelectionState,
   type Updater,
 } from "@tanstack/react-table";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -22,6 +22,10 @@ import {
 } from "@/components/ui/table";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Link } from "@/i18n/navigation";
+import {
+  formatContractDate,
+  getContractStatus,
+} from "@/lib/contract-status";
 import { cn } from "@/lib/utils";
 import type { PlayerListItem } from "@/types/players";
 
@@ -62,6 +66,7 @@ export function PlayersDataTable({
   rowSelection,
   onRowSelectionChange,
 }: PlayersDataTableProps) {
+  const locale = useLocale();
   const t = useTranslations("Players");
   const { formatMoney } = useCurrency();
   const selectedCount = Object.keys(rowSelection).length;
@@ -258,6 +263,42 @@ export function PlayersDataTable({
             );
           },
         }),
+        columnHelper.accessor("contractExpiresAt", {
+          id: "contract",
+          header: () => <span>{t("columns.contract")}</span>,
+          cell: ({ row }) => {
+            const expiresAt = row.original.contractExpiresAt;
+            const status = getContractStatus(expiresAt);
+            const formatted = formatContractDate(expiresAt, locale);
+
+            if (status === "FREE_AGENT") {
+              return (
+                <Badge
+                  variant="outline"
+                  className="rounded border-signal-emerald/40 bg-signal-emerald/12 px-1.5 py-0 font-mono text-[10px] font-semibold text-signal-emerald"
+                >
+                  {t("contractBadges.FREE_AGENT")}
+                </Badge>
+              );
+            }
+
+            return (
+              <div className="flex flex-col items-end gap-0.5">
+                {status === "EXPIRING_6M" && (
+                  <Badge
+                    variant="outline"
+                    className="rounded border-signal-amber/40 bg-signal-amber/12 px-1.5 py-0 font-mono text-[9px] font-semibold text-signal-amber"
+                  >
+                    {t("contractBadges.EXPIRING_6M")}
+                  </Badge>
+                )}
+                <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                  {formatted ?? "—"}
+                </span>
+              </div>
+            );
+          },
+        }),
         columnHelper.display({
           id: "rating",
           header: () => <span>{t("columns.rating")}</span>,
@@ -279,7 +320,7 @@ export function PlayersDataTable({
           },
         }),
       ]),
-    [t, translateNationality, formatMoney]
+    [t, translateNationality, formatMoney, locale]
   );
 
   const table = useTable(
@@ -303,6 +344,7 @@ export function PlayersDataTable({
     "assistsPer90",
     "progPassesPer90",
     "marketValue",
+    "contract",
     "rating",
   ]);
 

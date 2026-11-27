@@ -7,7 +7,11 @@ import { PreferredFoot } from '@prisma/client';
 import { vi } from 'vitest';
 import type { PrismaService } from '../../prisma/prisma.service.js';
 import { ComparePlayersDto } from './dto/compare-players.dto.js';
-import { QueryPlayersDto } from './dto/query-players.dto.js';
+import {
+  QueryDiscoveryDto,
+  QueryPlayersDto,
+  QuerySimilarPlayersDto,
+} from './dto/query-players.dto.js';
 import { PlayersService } from './players.service.js';
 
 describe('PlayersModule DTOs & PlayersService', () => {
@@ -46,6 +50,26 @@ describe('PlayersModule DTOs & PlayersService', () => {
           { type: 'query', metatype: QueryPlayersDto },
         ),
       ).rejects.toThrow(BadRequestException);
+    });
+
+    it('accepts contractStatus on QueryPlayersDto & QueryDiscoveryDto and limit on QuerySimilarPlayersDto', async () => {
+      const playersDto = (await pipe.transform(
+        { contractStatus: 'EXPIRING_6M' },
+        { type: 'query', metatype: QueryPlayersDto },
+      )) as QueryPlayersDto;
+      expect(playersDto.contractStatus).toBe('EXPIRING_6M');
+
+      const discoveryDto = (await pipe.transform(
+        { contractStatus: 'FREE_AGENT' },
+        { type: 'query', metatype: QueryDiscoveryDto },
+      )) as QueryDiscoveryDto;
+      expect(discoveryDto.contractStatus).toBe('FREE_AGENT');
+
+      const similarDto = (await pipe.transform(
+        { limit: '5' },
+        { type: 'query', metatype: QuerySimilarPlayersDto },
+      )) as QuerySimilarPlayersDto;
+      expect(similarDto.limit).toBe(5);
     });
   });
 
@@ -343,6 +367,208 @@ describe('PlayersModule DTOs & PlayersService', () => {
       });
       expect(discovery.clinicalAttackers[0].id).toBe('clinical-9');
       expect(discovery.ballWinners[0].id).toBe('ball-winner');
+    });
+
+    it('applies EXPIRING_6M and FREE_AGENT contractStatus filters cleanly in findAll', async () => {
+      findManyMock.mockResolvedValue([]);
+      countMock.mockResolvedValue(0);
+
+      const freeAgentDto = new QueryPlayersDto();
+      freeAgentDto.contractStatus = 'FREE_AGENT';
+      await service.findAll('ws-a', freeAgentDto);
+
+      expect(findManyMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            AND: expect.arrayContaining([
+              expect.objectContaining({
+                AND: expect.arrayContaining([
+                  expect.objectContaining({
+                    OR: expect.arrayContaining([
+                      { contractExpiresAt: null },
+                      expect.objectContaining({
+                        contractExpiresAt: expect.objectContaining({
+                          lte: expect.any(Date),
+                        }),
+                      }),
+                    ]),
+                  }),
+                ]),
+              }),
+            ]),
+          }),
+        }),
+      );
+
+      findManyMock.mockClear();
+      const expiringDto = new QueryPlayersDto();
+      expiringDto.contractStatus = 'EXPIRING_6M';
+      await service.findAll('ws-a', expiringDto);
+
+      expect(findManyMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            AND: expect.arrayContaining([
+              expect.objectContaining({
+                AND: expect.arrayContaining([
+                  expect.objectContaining({
+                    contractExpiresAt: expect.objectContaining({
+                      gt: expect.any(Date),
+                      lte: expect.any(Date),
+                    }),
+                  }),
+                ]),
+              }),
+            ]),
+          }),
+        }),
+      );
+    });
+
+    it('ranks similar players by normalized 7-metric cosine similarity and flags Moneyball bargains', async () => {
+      const makeProfile = (
+        id: string,
+        opts: {
+          birthYear: number;
+          marketValueEur: number;
+          goalsPer90: number;
+          xgPer90: number;
+          assistsPer90: number;
+          xaPer90: number;
+          progressivePassesPer90: number;
+          tacklesWonPer90: number;
+          interceptionsPer90: number;
+        },
+      ) => ({
+        id,
+        workspaceId: null,
+        fullName: `Player ${id}`,
+        dateOfBirth: new Date(`${opts.birthYear}-04-01T00:00:00Z`),
+        nationality: 'Algeria',
+        primaryPosition: 'CDM',
+        secondaryPositions: ['CM'],
+        heightCm: 180,
+        preferredFoot: PreferredFoot.RIGHT,
+        currentClubId: 'club-1',
+        marketValueEur: opts.marketValueEur,
+        contractExpiresAt: null,
+        imageUrl: null,
+        dataSource: 'SYNTHETIC_DEMO_SEED',
+        sourceUrl: null,
+        isSynthetic: true,
+        dataConfidence: 0.9,
+        dataUpdatedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        currentClub: {
+          id: 'club-1',
+          name: 'Paradou AC',
+          shortName: 'PAC',
+          country: 'Algeria',
+          competitionId: 'comp-1',
+          competition: {
+            id: 'comp-1',
+            name: 'Algerian Ligue 1',
+            shortName: 'Ligue 1',
+          },
+        },
+        seasonStats: [
+          {
+            id: `stat-${id}`,
+            appearances: 20,
+            starts: 19,
+            minutesPlayed: 1710,
+            goals: 2,
+            assists: 4,
+            expectedGoals: 2.0,
+            expectedAssists: 3.5,
+            progressivePasses: 120,
+            progressiveCarries: 50,
+            pressures: 300,
+            interceptions: 35,
+            tacklesWon: 40,
+            aerialDuelsWon: 30,
+            aerialDuelsTotal: 50,
+            per90Metrics: {
+              goalsPer90: opts.goalsPer90,
+              xgPer90: opts.xgPer90,
+              assistsPer90: opts.assistsPer90,
+              xaPer90: opts.xaPer90,
+              progressivePassesPer90: opts.progressivePassesPer90,
+              tacklesWonPer90: opts.tacklesWonPer90,
+              interceptionsPer90: opts.interceptionsPer90,
+            },
+            percentiles: null,
+            scoutIqRating: 82.0,
+            sampleSizeSufficient: true,
+            dataSource: 'SYNTHETIC_DEMO_SEED',
+            isSynthetic: true,
+            dataConfidence: 0.9,
+            updatedAt: new Date(),
+            season: { id: 's1', label: '2025/2026', isCurrent: true },
+            club: { id: 'club-1', name: 'Paradou AC', shortName: 'PAC' },
+            competition: {
+              id: 'comp-1',
+              name: 'Algerian Ligue 1',
+              shortName: 'Ligue 1',
+            },
+          },
+        ],
+      });
+
+      const target = makeProfile('target-cdm', {
+        birthYear: 2000,
+        marketValueEur: 2000000,
+        goalsPer90: 0.1,
+        xgPer90: 0.12,
+        assistsPer90: 0.2,
+        xaPer90: 0.18,
+        progressivePassesPer90: 6.5,
+        tacklesWonPer90: 2.2,
+        interceptionsPer90: 1.9,
+      });
+
+      // Nearly identical statistical vector, younger & cheaper -> top match + Moneyball Bargain
+      const bargainClone = makeProfile('bargain-cdm', {
+        birthYear: 2004,
+        marketValueEur: 750000,
+        goalsPer90: 0.1,
+        xgPer90: 0.12,
+        assistsPer90: 0.2,
+        xaPer90: 0.18,
+        progressivePassesPer90: 6.4,
+        tacklesWonPer90: 2.15,
+        interceptionsPer90: 1.88,
+      });
+
+      // Divergent profile (high goals/xg, zero defensive metrics)
+      const divergent = makeProfile('divergent-mid', {
+        birthYear: 2001,
+        marketValueEur: 2500000,
+        goalsPer90: 0.8,
+        xgPer90: 0.75,
+        assistsPer90: 0.05,
+        xaPer90: 0.04,
+        progressivePassesPer90: 1.0,
+        tacklesWonPer90: 0.1,
+        interceptionsPer90: 0.1,
+      });
+
+      findFirstMock.mockResolvedValue(target);
+      findManyMock.mockResolvedValue([divergent, bargainClone]);
+
+      const res = await service.findSimilarPlayers('target-cdm', 'ws-a', 5);
+      expect(res.target.id).toBe('target-cdm');
+      expect(res.similarPlayers).toHaveLength(2);
+      expect(res.similarPlayers[0].id).toBe('bargain-cdm');
+      expect(res.similarPlayers[0].similarityScore).toBeGreaterThanOrEqual(99);
+      expect(res.similarPlayers[0].isMoneyballBargain).toBe(true);
+      expect(res.similarPlayers[0].isYounger).toBe(true);
+      expect(res.similarPlayers[0].isLowerValue).toBe(true);
+      expect(res.similarPlayers[1].id).toBe('divergent-mid');
+      expect(res.similarPlayers[1].similarityScore).toBeLessThan(
+        res.similarPlayers[0].similarityScore,
+      );
     });
   });
 });

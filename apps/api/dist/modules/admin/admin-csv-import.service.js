@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PreferredFoot } from '@prisma/client';
-import { parseCsvRecords } from '../../common/utils/csv.util.js';
+import { parseCsvRecords, parseOptionalCsvDate, } from '../../common/utils/csv.util.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { computeDataConfidence, computeScoutIqRating, percentileRank, } from '../imports/imports.service.js';
 const VALID_POSITIONS = new Set([
@@ -46,6 +46,7 @@ const GLOBAL_TEMPLATE_HEADERS = [
     'progressivePassesPer90',
     'tacklesPer90',
     'interceptionsPer90',
+    'contractExpiresAt',
 ];
 const GLOBAL_TEMPLATE_SAMPLE_ROWS = [
     {
@@ -65,6 +66,7 @@ const GLOBAL_TEMPLATE_SAMPLE_ROWS = [
         progressivePassesPer90: 6.32,
         tacklesPer90: 2.2,
         interceptionsPer90: 1.93,
+        contractExpiresAt: '2027-06-30',
     },
     {
         fullName: 'Karim Demo Striker',
@@ -83,6 +85,7 @@ const GLOBAL_TEMPLATE_SAMPLE_ROWS = [
         progressivePassesPer90: 2.45,
         tacklesPer90: 0.65,
         interceptionsPer90: 0.4,
+        contractExpiresAt: '',
     },
 ];
 const SAMPLE_MIN_MINUTES = 450;
@@ -236,6 +239,11 @@ function validateAndNormalizeRow(rowNumber, values) {
     const age = parseOptionalInt(lookup.get('age'), 'age', 14, 50, issues);
     const preferredFoot = parsePreferredFoot(lookup.get('preferredfoot'), issues);
     const marketValueEur = parseOptionalInt(pickField(lookup, 'marketValue', 'marketValueEur'), 'marketValue', 0, 500_000_000, issues) ?? null;
+    const contractExpiresAtRaw = pickField(lookup, 'contractExpiresAt', 'contractExpiry');
+    const parsedContractExpiry = parseOptionalCsvDate(contractExpiresAtRaw);
+    if (parsedContractExpiry === undefined) {
+        issues.push('contractExpiresAt must be a valid YYYY-MM-DD date');
+    }
     const rawMinutes = lookup.get('minutesplayed');
     const minutesPlayedParsed = parseOptionalInt(rawMinutes, 'minutesPlayed', 0, 6000, issues);
     const goalsPer90 = parseOptionalFloat(lookup.get('goalsper90'), 'goalsPer90', 0, 10, issues);
@@ -277,6 +285,13 @@ function validateAndNormalizeRow(rowNumber, values) {
             age,
             preferredFoot,
             marketValueEur,
+            ...(contractExpiresAtRaw !== ''
+                ? {
+                    contractExpiresAt: parsedContractExpiry instanceof Date
+                        ? parsedContractExpiry
+                        : null,
+                }
+                : {}),
             minutesPlayed: minutesPlayedParsed ?? 0,
             goalsPer90,
             xgPer90,
@@ -407,6 +422,9 @@ let AdminCsvImportService = class AdminCsvImportService {
                             ...(row.marketValueEur !== null
                                 ? { marketValueEur: row.marketValueEur }
                                 : {}),
+                            ...(row.contractExpiresAt !== undefined
+                                ? { contractExpiresAt: row.contractExpiresAt }
+                                : {}),
                             dataSource: row.dataSource,
                             isSynthetic: row.isSynthetic,
                             dataConfidence,
@@ -429,6 +447,7 @@ let AdminCsvImportService = class AdminCsvImportService {
                             preferredFoot: row.preferredFoot,
                             currentClubId: clubId,
                             marketValueEur: row.marketValueEur,
+                            contractExpiresAt: row.contractExpiresAt ?? null,
                             dataSource: row.dataSource,
                             isSynthetic: row.isSynthetic,
                             dataConfidence,

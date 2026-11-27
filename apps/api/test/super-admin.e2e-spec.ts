@@ -287,7 +287,7 @@ describe('Super Admin Governance Console (e2e)', () => {
     );
     const templateLines = templateRes.text.trim().split('\n');
     expect(templateLines[0]).toBe(
-      'fullName,position,club,league,nationality,age,preferredFoot,marketValue,minutesPlayed,goalsPer90,xgPer90,assistsPer90,xaPer90,progressivePassesPer90,tacklesPer90,interceptionsPer90',
+      'fullName,position,club,league,nationality,age,preferredFoot,marketValue,minutesPlayed,goalsPer90,xgPer90,assistsPer90,xaPer90,progressivePassesPer90,tacklesPer90,interceptionsPer90,contractExpiresAt',
     );
     expect(templateLines.length).toBe(3);
 

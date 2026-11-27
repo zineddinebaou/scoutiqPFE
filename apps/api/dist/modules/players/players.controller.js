@@ -20,7 +20,7 @@ import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import { ComparePlayersDto } from './dto/compare-players.dto.js';
 import { CreateClubPlayerDto } from './dto/create-player.dto.js';
-import { QueryDiscoveryDto, QueryPlayersDto, } from './dto/query-players.dto.js';
+import { QueryDiscoveryDto, QueryPlayersDto, QuerySimilarPlayersDto, } from './dto/query-players.dto.js';
 import { PlayersService } from './players.service.js';
 let PlayersController = class PlayersController {
     playersService;
@@ -34,10 +34,13 @@ let PlayersController = class PlayersController {
         return this.playersService.createPrivatePlayer(workspaceId, dto);
     }
     discovery(workspaceId, query) {
-        return this.playersService.getDiscoveryCohorts(workspaceId, query.scope);
+        return this.playersService.getDiscoveryCohorts(workspaceId, query.scope, query.contractStatus);
     }
     compare(workspaceId, query) {
         return this.playersService.comparePlayers(query.ids, workspaceId);
+    }
+    findSimilar(id, workspaceId, query) {
+        return this.playersService.findSimilarPlayers(id, workspaceId, query.limit);
     }
     async exportPdf(id, workspaceMember, userId, res) {
         const { buffer, filename } = await this.playersService.exportPlayerPdfDossier(id, workspaceMember, userId);
@@ -84,6 +87,15 @@ __decorate([
     __metadata("design:paramtypes", [String, ComparePlayersDto]),
     __metadata("design:returntype", void 0)
 ], PlayersController.prototype, "compare", null);
+__decorate([
+    Get(':id/similar'),
+    __param(0, Param('id')),
+    __param(1, CurrentWorkspace('workspaceId')),
+    __param(2, Query()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, QuerySimilarPlayersDto]),
+    __metadata("design:returntype", void 0)
+], PlayersController.prototype, "findSimilar", null);
 __decorate([
     Get(':id/export/pdf'),
     __param(0, Param('id')),

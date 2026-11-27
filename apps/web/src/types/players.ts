@@ -41,6 +41,7 @@ export interface PlayerLatestStat {
 
 export type PlayerScope = "GLOBAL_CATALOG" | "CLUB_PRIVATE";
 export type PlayerScopeFilter = "ALL" | "GLOBAL" | "PRIVATE";
+export type ContractStatusFilter = "ALL" | "EXPIRING_6M" | "FREE_AGENT";
 
 export interface PlayerListItem {
   id: string;
@@ -89,6 +90,7 @@ export interface PlayerFiltersState {
   search: string;
   position: string;
   scope: PlayerScopeFilter;
+  contractStatus: ContractStatusFilter;
   maxAge: string;
   minMinutes: string;
   sortBy: PlayerSortBy;
@@ -231,6 +233,7 @@ export interface DiscoveryPlayerItem {
   clubName: string | null;
   minutesPlayed: number;
   marketValueEur?: number | null;
+  contractExpiresAt?: string | null;
   scoutIqRating: number | null;
   isSynthetic: boolean;
   highlightMetric: {
@@ -238,6 +241,41 @@ export interface DiscoveryPlayerItem {
     value: number;
     per90: number | null;
   };
+}
+
+export interface SimilarPlayerMatch {
+  id: string;
+  workspaceId: string | null;
+  scope: PlayerScope;
+  fullName: string;
+  age: number | null;
+  nationality: string;
+  primaryPosition: string;
+  clubName: string | null;
+  marketValueEur: number | null;
+  contractExpiresAt: string | null;
+  scoutIqRating: number | null;
+  minutesPlayed: number | null;
+  isSynthetic: boolean;
+  similarityScore: number;
+  marketValueDiffEur: number | null;
+  ageDiff: number | null;
+  isYounger: boolean;
+  isLowerValue: boolean;
+  isMoneyballBargain: boolean;
+}
+
+export interface SimilarPlayersResponse {
+  target: {
+    id: string;
+    fullName: string;
+    primaryPosition: string;
+    age: number | null;
+    marketValueEur: number | null;
+    contractExpiresAt: string | null;
+    scoutIqRating: number | null;
+  };
+  similarPlayers: SimilarPlayerMatch[];
 }
 
 export interface DiscoveryCohortsResponse {

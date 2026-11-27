@@ -56,6 +56,10 @@
         "EUR": "EUR €",
         "DZD": "DZD د.ج"
       }
+    },
+    "theme": {
+      "switchToLight": "التبديل إلى الوضع الفاتح",
+      "switchToDark": "التبديل إلى الوضع الداكن"
     }
   },
   "Navigation": {
@@ -74,8 +78,10 @@
       "assignments": "مهام الاستكشاف",
       "reports": "تقارير الاستكشاف",
       "matchLogs": "سجلات المباريات",
+      "liveScout": "بطاقة التقييم المباشر",
       "analytics": "تحليلات الاستكشاف",
       "shortlists": "القوائم المختصرة",
+      "lineup": "مخطط التشكيلة التكتيكي",
       "pipeline": "مسار التعاقدات",
       "assistant": "المساعد الذكي",
       "notifications": "الإشعارات",
@@ -254,8 +260,19 @@
       "GLOBAL_CATALOG": "الكتالوج العالمي",
       "CLUB_PRIVATE": "خاص بالنادي"
     },
+    "contractBadges": {
+      "FREE_AGENT": "لاعب حر",
+      "EXPIRING_6M": "ينتهي قريباً",
+      "ACTIVE": "مرتبط بعقد"
+    },
     "filters": {
       "searchPlaceholder": "ابحث باسم اللاعب أو النادي أو الجنسية...",
+      "contractStatusLabel": "حالة العقد",
+      "contractOptions": {
+        "ALL": "جميع العقود",
+        "EXPIRING_6M": "ينتهي خلال 6 أشهر",
+        "FREE_AGENT": "لاعبون أحرار"
+      },
       "scopeLabel": "النطاق",
       "scopes": {
         "ALL": "جميع اللاعبين",
@@ -303,6 +320,7 @@
       "assistsPer90": "تمريرات حاسمة / 90",
       "progPassesPer90": "تمريرات تقدمية / 90",
       "marketValue": "القيمة",
+      "contract": "العقد",
       "rating": "ScoutIQ"
     },
     "pagination": {
@@ -392,7 +410,14 @@
     "tabs": {
       "overview": "نظرة عامة",
       "statistics": "الإحصائيات",
-      "reports": "تقارير الكشافين"
+      "reports": "تقارير الكشافين",
+      "liveScorecards": "تقييمات المباريات المباشرة"
+    },
+    "scorecards": {
+      "title": "بطاقات التقييم المباشر من الملعب",
+      "subtitle": "سجل زمني للمتابعات الميدانية وتقييمات المباريات المسجلة للاعب {name}",
+      "logButton": "تسجيل تقييم مباشر",
+      "empty": "لم يتم تسجيل أي بطاقات تقييم مباشر لهذا اللاعب بعد."
     },
     "radarTitle": "مخطط المئينات حسب المركز",
     "radarSubtitle": "مقارنة {name} ضمن فئة {group} على مقياس (0–100)",
@@ -480,7 +505,18 @@
     "submittingReport": "جارٍ الإرسال...",
     "reportCreated": "تم حفظ تقرير الكشاف في مساحة العمل.",
     "reportError": "تعذر حفظ تقرير الكشاف.",
-    "validationRatingRange": "يجب أن تكون التقييمات بين 1 و 10."
+    "validationRatingRange": "يجب أن تكون التقييمات بين 1 و 10.",
+    "similar": {
+      "title": "ملفات مشابهة (مكتشف Moneyball)",
+      "subtitle": "أفضل البدائل الإحصائية المرتبة حسب تشابه جيب التمام الموحد عبر 7 مؤشرات مقارنة مع {name}",
+      "cosineBadge": "تطابق رياضي · 7 مؤشرات",
+      "empty": "لم يتم العثور على لاعبين مشابهين في المراكز المتوافقة بعد.",
+      "matchPct": "تطابق {pct}%",
+      "moneyballBadge": "صفقة Moneyball",
+      "ageLabel": "العمر",
+      "minutesShort": "الدقائق",
+      "view": "الملف"
+    }
   },
   "Comparison": {
     "title": "مقارنة اللاعبين",
@@ -566,6 +602,7 @@
       "club": "النادي",
       "position": "المركز",
       "marketValue": "القيمة",
+      "contract": "العقد",
       "rating": "ScoutIQ",
       "priority": "الأولوية",
       "notes": "الملاحظات",
@@ -1327,6 +1364,8 @@
       "ASSIGNMENT_COMPLETED": "إتمام مهمة استكشاف",
       "REPORT_CREATED": "تسجيل تقرير كشاف",
       "MATCH_LOG_CREATED": "تسجيل متابعة مباراة",
+      "SCORECARD_CREATED": "تسجيل بطاقة تقييم مباشر",
+      "LINEUP_SAVED": "حفظ التشكيلة التكتيكية",
       "PIPELINE_MOVED": "تحديث مرحلة التعاقد",
       "MEMBER_ADDED": "إضافة عضو للفريق",
       "SUBSCRIPTION_UPDATED": "تحديث باقة الاشتراك",
@@ -1636,6 +1675,125 @@
       "importButton": "استيراد إلى الكتالوج العالمي",
       "uploadingButton": "جارٍ الاستيراد...",
       "toastSuccess": "اكتمل استيراد CSV العالمي: تمت إضافة {created} وتحديث {updated}."
+    }
+  },
+  "Lineup": {
+    "title": "بناء التشكيلة التكتيكية على الملعب",
+    "subtitle": "توزيع الأهداف التعاقدية الأساسية والبدلاء مباشرة على الرسم التكتيكي",
+    "printSheet": "طباعة / تصدير الورقة التكتيكية",
+    "saving": "جارٍ الحفظ...",
+    "saveButton": "حفظ التشكيلة",
+    "savedSuccess": "تم حفظ التشكيلة التكتيكية \"{name}\".",
+    "saveError": "تعذر حفظ التشكيلة التكتيكية.",
+    "savedLineupsLabel": "التشكيلات المحفوظة",
+    "newLineupOption": "تشكيلة تكتيكية جديدة",
+    "defaultName": "تشكيلة الميركاتو الصيفي",
+    "nameLabel": "اسم التشكيلة",
+    "namePlaceholder": "مثال: خطة الفريق الأول 2026",
+    "formationLabel": "الخطة التكتيكية",
+    "kpi": {
+      "startersAssigned": "الأساسيون المعينون",
+      "totalSquadValue": "القيمة المتوقعة للتشكيلة",
+      "meanRating": "متوسط تقييم ScoutIQ"
+    },
+    "pitchHint": "انقر على أي مركز لتعيين هدف أساسي وخيار بديل",
+    "backupPrefix": "البديل",
+    "assignSlot": "تعيين لاعب",
+    "modal": {
+      "title": "تعيين مركز: {slot}",
+      "description": "اختر لاعباً أساسياً أو بديلاً من كتالوج النادي والقوائم المختصرة.",
+      "close": "إغلاق",
+      "primaryTarget": "الهدف الأساسي",
+      "backupTarget": "الخيار البديل",
+      "unassigned": "غير معين",
+      "clear": "إزالة اللاعب",
+      "searchPlaceholder": "ابحث بالاسم أو النادي أو المركز...",
+      "filters": {
+        "ALL": "جميع اللاعبين",
+        "POSITION": "نفس المركز",
+        "SHORTLISTS": "في القائمة المختصرة"
+      },
+      "empty": "لا يوجد لاعبون مطابقون للتصفية الحالية.",
+      "shortlistBadge": "قائمة مختصرة",
+      "setPrimary": "تعيين كأساسي",
+      "setBackup": "تعيين كبديل",
+      "done": "تم"
+    }
+  },
+  "LiveScout": {
+    "title": "بطاقة التقييم المباشر للمباراة",
+    "stadiumBadge": "وضع الملعب",
+    "subtitle": "واجهة ميدانية سريعة متوافقة مع الهاتف لتقييم المحاور الأربعة وإصدار القرار الفني فوراً",
+    "viewPlayerProfile": "تبويب بطاقات اللاعب",
+    "loadError": "تعذر تحميل بيانات التقييم المباشر.",
+    "viewerNotice": "يمكن لحسابات المشاهدة الاطلاع على البطاقات دون إرسال تقييمات جديدة.",
+    "validationMissing": "يرجى اختيار اللاعب وتعبئة عنوان المباراة والمنافس ونقاط القوة والضعف.",
+    "submitSuccess": "تم تسجيل البطاقة للاعب {player} بتقييم إجمالي {rating}.",
+    "submitError": "تعذر حفظ بطاقة التقييم المباشر.",
+    "form": {
+      "title": "تقييم ميداني من المدرجات",
+      "overallLabel": "التقييم الإجمالي",
+      "playerLabel": "اللاعب المتابَع",
+      "playerPlaceholder": "اختر لاعباً...",
+      "matchTitleLabel": "المباراة",
+      "matchTitlePlaceholder": "مثال: أرسنال ضد تشيلسي",
+      "opponentLabel": "المنافس",
+      "opponentPlaceholder": "مثال: تشيلسي",
+      "matchDateLabel": "تاريخ المباراة",
+      "minutesLabel": "دقائق المتابعة",
+      "pillarsTitle": "تقييم المحاور الأربعة",
+      "strengthsLabel": "نقاط القوة",
+      "quickTapHint": "انقر للإضافة السريعة",
+      "strengthsPlaceholder": "اختر الوسوم أعلاه أو اكتب ملاحظاتك...",
+      "weaknessesLabel": "نقاط الضعف / الملاحظات السلبية",
+      "weaknessesPlaceholder": "اختر الوسوم أعلاه أو أضف ملاحظاتك...",
+      "verdictLabel": "القرار التعاقدي",
+      "submitButton": "حفظ بطاقة المباراة",
+      "submitting": "جارٍ الحفظ..."
+    },
+    "pillars": {
+      "technical": "الفني",
+      "tactical": "التكتيكي",
+      "physical": "البدني",
+      "mental": "الذهني"
+    },
+    "pillarsShort": {
+      "technical": "فني",
+      "tactical": "تكتيك",
+      "physical": "بدني",
+      "mental": "ذهني"
+    },
+    "verdicts": {
+      "SIGN": "توقيع",
+      "MONITOR": "متابعة",
+      "PASS": "صرف النظر"
+    },
+    "strengthTags": {
+      "firstTouch": "لمسة أولى دقيقة",
+      "pressResistance": "مقاومة الضغط",
+      "lineBreaking": "تمريرات كاسرة للخطوط",
+      "defending1v1": "تفوق في المواجهات الفردية",
+      "aerialDominance": "تفوق في الكرات الهوائية",
+      "transitionPace": "سرعة التحول الهجومي",
+      "spatialAwareness": "قراءة المساحات",
+      "workRate": "جهد بدني متواصل"
+    },
+    "weaknessTags": {
+      "weakFoot": "ضعف القدم العكسية",
+      "decisionSpeed": "بطء اتخاذ القرار",
+      "trackingBack": "تأخر الارتداد الدفاعي",
+      "aerialTiming": "توقيت الارتقاء الهوائي",
+      "lateFatigue": "تراجع اللياقة آخر المباراة",
+      "positionalDiscipline": "فقدان الانضباط التمركزي",
+      "finalBall": "تذبذب اللمسة الأخيرة",
+      "foulRisk": "اندفاع ومخالفات مجانية"
+    },
+    "feed": {
+      "title": "أحدث البطاقات",
+      "selectedOnly": "اللاعب المحدد",
+      "allPlayers": "جميع اللاعبين",
+      "empty": "لا توجد بطاقات تقييم مباشر مسجلة بعد.",
+      "vsOpponent": "ضد {opponent}"
     }
   }
 }

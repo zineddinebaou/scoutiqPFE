@@ -22,6 +22,7 @@ export declare class ImportPlayerRecordDto {
     aerialsWon: number;
     aerialsTotal: number;
     pressures: number;
+    contractExpiresAt?: string;
 }
 export declare class ImportPlayersDto {
     dataSource: string;

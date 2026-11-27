@@ -1,6 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PreferredFoot, type Prisma } from '@prisma/client';
-import { parseCsvRecords } from '../../common/utils/csv.util.js';
+import {
+  parseCsvRecords,
+  parseOptionalCsvDate,
+} from '../../common/utils/csv.util.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import {
   computeDataConfidence,
@@ -71,6 +74,7 @@ const GLOBAL_TEMPLATE_HEADERS = [
   'progressivePassesPer90',
   'tacklesPer90',
   'interceptionsPer90',
+  'contractExpiresAt',
 ];
 
 const GLOBAL_TEMPLATE_SAMPLE_ROWS: Array<Record<string, string | number>> = [
@@ -91,6 +95,7 @@ const GLOBAL_TEMPLATE_SAMPLE_ROWS: Array<Record<string, string | number>> = [
     progressivePassesPer90: 6.32,
     tacklesPer90: 2.2,
     interceptionsPer90: 1.93,
+    contractExpiresAt: '2027-06-30',
   },
   {
     fullName: 'Karim Demo Striker',
@@ -109,6 +114,7 @@ const GLOBAL_TEMPLATE_SAMPLE_ROWS: Array<Record<string, string | number>> = [
     progressivePassesPer90: 2.45,
     tacklesPer90: 0.65,
     interceptionsPer90: 0.4,
+    contractExpiresAt: '',
   },
 ];
 
@@ -128,6 +134,7 @@ interface NormalizedGlobalCsvRow {
   age?: number;
   preferredFoot: PreferredFoot | null;
   marketValueEur: number | null;
+  contractExpiresAt?: Date | null;
   minutesPlayed: number;
   goalsPer90?: number;
   xgPer90?: number;
@@ -345,6 +352,16 @@ function validateAndNormalizeRow(
       issues,
     ) ?? null;
 
+  const contractExpiresAtRaw = pickField(
+    lookup,
+    'contractExpiresAt',
+    'contractExpiry',
+  );
+  const parsedContractExpiry = parseOptionalCsvDate(contractExpiresAtRaw);
+  if (parsedContractExpiry === undefined) {
+    issues.push('contractExpiresAt must be a valid YYYY-MM-DD date');
+  }
+
   const rawMinutes = lookup.get('minutesplayed');
   const minutesPlayedParsed = parseOptionalInt(
     rawMinutes,
@@ -447,6 +464,14 @@ function validateAndNormalizeRow(
       age,
       preferredFoot,
       marketValueEur,
+      ...(contractExpiresAtRaw !== ''
+        ? {
+            contractExpiresAt:
+              parsedContractExpiry instanceof Date
+                ? parsedContractExpiry
+                : null,
+          }
+        : {}),
       minutesPlayed: minutesPlayedParsed ?? 0,
       goalsPer90,
       xgPer90,
@@ -629,6 +654,9 @@ export class AdminCsvImportService {
                 ...(row.marketValueEur !== null
                   ? { marketValueEur: row.marketValueEur }
                   : {}),
+                ...(row.contractExpiresAt !== undefined
+                  ? { contractExpiresAt: row.contractExpiresAt }
+                  : {}),
                 dataSource: row.dataSource,
                 isSynthetic: row.isSynthetic,
                 dataConfidence,
@@ -650,6 +678,7 @@ export class AdminCsvImportService {
                 preferredFoot: row.preferredFoot,
                 currentClubId: clubId,
                 marketValueEur: row.marketValueEur,
+                contractExpiresAt: row.contractExpiresAt ?? null,
                 dataSource: row.dataSource,
                 isSynthetic: row.isSynthetic,
                 dataConfidence,

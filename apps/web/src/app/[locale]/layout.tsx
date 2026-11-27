@@ -11,6 +11,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/context/AuthContext";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import { isRtlLocale, routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -84,9 +85,11 @@ export default async function LocaleLayout({
       >
         <NextIntlClientProvider messages={messages}>
           <AuthProvider>
-            <CurrencyProvider>
-              <TooltipProvider delay={150}>{children}</TooltipProvider>
-            </CurrencyProvider>
+            <ThemeProvider>
+              <CurrencyProvider>
+                <TooltipProvider delay={150}>{children}</TooltipProvider>
+              </CurrencyProvider>
+            </ThemeProvider>
           </AuthProvider>
         </NextIntlClientProvider>
       </body>

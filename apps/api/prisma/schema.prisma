@@ -117,6 +117,8 @@ model User {
   assignedPipelineRows  PipelineEntry[]      @relation("PipelineScout")
   workspaceActivities   WorkspaceActivity[]  @relation("ActivityActor")
   matchScoutingLogs     MatchScoutingLog[]   @relation("MatchLogScout")
+  matchScorecards       MatchScorecard[]     @relation("MatchScorecardAuthor")
+  tacticalLineups       TacticalLineup[]     @relation("TacticalLineupAuthor")
 }
 
 model Workspace {
@@ -140,6 +142,8 @@ model Workspace {
   pipelineEntries     PipelineEntry[]
   activities          WorkspaceActivity[]
   matchScoutingLogs   MatchScoutingLog[]
+  matchScorecards     MatchScorecard[]
+  tacticalLineups     TacticalLineup[]
 }
 
 // ---------------------------------------------------------------------------
@@ -301,6 +305,7 @@ model Player {
   scoutingAssignments ScoutingAssignment[]
   pipelineEntries     PipelineEntry[]
   matchScoutingLogs   MatchScoutingLog[]
+  matchScorecards     MatchScorecard[]
 
   @@index([workspaceId])
   @@index([fullName])
@@ -537,4 +542,47 @@ model MatchScoutingLog {
 
   @@index([workspaceId, matchDate])
   @@index([workspaceId, playerId])
+}
+
+model MatchScorecard {
+  id              String   @id @default(cuid())
+  workspaceId     String
+  playerId        String
+  authorId        String
+  matchTitle      String
+  opponent        String
+  matchDate       DateTime
+  minutesObserved Int
+  technicalRating Float
+  tacticalRating  Float
+  physicalRating  Float
+  mentalRating    Float
+  overallRating   Float
+  strengths       String
+  weaknesses      String
+  verdict         String
+  createdAt       DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  player    Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  author    User      @relation("MatchScorecardAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, playerId])
+}
+
+model TacticalLineup {
+  id          String   @id @default(cuid())
+  workspaceId String
+  createdById String
+  name        String
+  formation   String
+  slots       Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy User      @relation("TacticalLineupAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId, updatedAt])
 }

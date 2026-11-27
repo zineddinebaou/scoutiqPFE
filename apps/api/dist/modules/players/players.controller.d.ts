@@ -2,7 +2,7 @@ import type { Response } from 'express';
 import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { ComparePlayersDto } from './dto/compare-players.dto.js';
 import { CreateClubPlayerDto } from './dto/create-player.dto.js';
-import { QueryDiscoveryDto, QueryPlayersDto } from './dto/query-players.dto.js';
+import { QueryDiscoveryDto, QueryPlayersDto, QuerySimilarPlayersDto } from './dto/query-players.dto.js';
 import { PlayersService } from './players.service.js';
 export declare class PlayersController {
     private readonly playersService;
@@ -258,6 +258,7 @@ export declare class PlayersController {
             positionsRepresented: string[];
         };
     }>;
+    findSimilar(id: string, workspaceId: string, query: QuerySimilarPlayersDto): Promise<import("./players.service.js").SimilarPlayersResponse>;
     exportPdf(id: string, workspaceMember: WorkspaceMemberContext, userId: string, res: Response): Promise<void>;
     findOne(workspaceId: string, id: string): Promise<{
         imageUrl: string | null;

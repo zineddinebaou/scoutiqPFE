@@ -4,6 +4,7 @@ import {
   Bell,
   Binoculars,
   Bot,
+  ClipboardCheck,
   ClipboardList,
   Compass,
   CreditCard,
@@ -12,6 +13,7 @@ import {
   GitBranch,
   GitCompareArrows,
   LayoutDashboard,
+  LayoutGrid,
   ListChecks,
   Settings,
   Users,
@@ -33,9 +35,11 @@ export type NavItemKey =
   | "assignments"
   | "reports"
   | "matchLogs"
+  | "liveScout"
   | "analytics"
   | "shortlists"
   | "pipeline"
+  | "lineup"
   | "assistant"
   | "notifications"
   | "team"
@@ -119,6 +123,11 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
         icon: Binoculars,
       },
       {
+        key: "liveScout",
+        href: "/live-scout",
+        icon: ClipboardCheck,
+      },
+      {
         key: "analytics",
         href: "/analytics",
         icon: BarChart3,
@@ -138,6 +147,11 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
         key: "pipeline",
         href: "/pipeline",
         icon: GitBranch,
+      },
+      {
+        key: "lineup",
+        href: "/lineup",
+        icon: LayoutGrid,
       },
     ],
   },

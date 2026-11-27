@@ -17,14 +17,36 @@ export const PLAYER_SORT_FIELDS = [
     'marketValueEur',
 ];
 export const PLAYER_SCOPE_FILTERS = ['ALL', 'GLOBAL', 'PRIVATE'];
+export const CONTRACT_STATUS_FILTERS = [
+    'ALL',
+    'EXPIRING_6M',
+    'FREE_AGENT',
+];
 export class QueryDiscoveryDto {
     scope = 'ALL';
+    contractStatus = 'ALL';
 }
 __decorate([
     IsOptional(),
     IsIn(PLAYER_SCOPE_FILTERS),
     __metadata("design:type", String)
 ], QueryDiscoveryDto.prototype, "scope", void 0);
+__decorate([
+    IsOptional(),
+    IsIn(CONTRACT_STATUS_FILTERS),
+    __metadata("design:type", String)
+], QueryDiscoveryDto.prototype, "contractStatus", void 0);
+export class QuerySimilarPlayersDto {
+    limit = 5;
+}
+__decorate([
+    IsOptional(),
+    Type(() => Number),
+    IsInt(),
+    Min(1),
+    Max(20),
+    __metadata("design:type", Object)
+], QuerySimilarPlayersDto.prototype, "limit", void 0);
 export class QueryPlayersDto {
     search;
     position;
@@ -35,6 +57,7 @@ export class QueryPlayersDto {
     maxAge;
     minMinutes;
     scope = 'ALL';
+    contractStatus = 'ALL';
     sortBy = 'scoutIqRating';
     sortOrder = 'desc';
     page = 1;
@@ -93,6 +116,11 @@ __decorate([
     IsIn(PLAYER_SCOPE_FILTERS),
     __metadata("design:type", String)
 ], QueryPlayersDto.prototype, "scope", void 0);
+__decorate([
+    IsOptional(),
+    IsIn(CONTRACT_STATUS_FILTERS),
+    __metadata("design:type", String)
+], QueryPlayersDto.prototype, "contractStatus", void 0);
 __decorate([
     IsOptional(),
     IsIn(PLAYER_SORT_FIELDS),

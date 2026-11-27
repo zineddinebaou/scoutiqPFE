@@ -11,6 +11,7 @@ export declare class UpdateAdminPlayerDto {
     leagueName?: string;
     country?: string;
     marketValueEur?: number;
+    contractExpiresAt?: string | null;
     dataSource?: string;
     isSynthetic?: boolean;
     seasonLabel?: string;

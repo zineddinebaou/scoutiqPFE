@@ -20,6 +20,7 @@ export interface ImportPlayerRecordInput {
   aerialsWon: number;
   aerialsTotal: number;
   pressures: number;
+  contractExpiresAt?: string;
 }
 
 export interface ImportPlayersPayload {

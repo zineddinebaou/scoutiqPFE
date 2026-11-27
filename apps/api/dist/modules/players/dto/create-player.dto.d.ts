@@ -10,6 +10,7 @@ export declare class CreateClubPlayerDto {
     clubName?: string;
     leagueName?: string;
     marketValueEur?: number;
+    contractExpiresAt?: string;
     dataSource?: string;
     isSynthetic?: boolean;
     seasonLabel?: string;

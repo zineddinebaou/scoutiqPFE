@@ -90,6 +90,7 @@ export declare class AdminService {
             heightCm: number | null;
             preferredFoot: import("@prisma/client").$Enums.PreferredFoot | null;
             marketValueEur: number | null;
+            contractExpiresAt: Date | null;
             dataSource: string;
             isSynthetic: boolean;
             clubId: string | null;
@@ -131,6 +132,7 @@ export declare class AdminService {
         heightCm: number | null;
         preferredFoot: import("@prisma/client").$Enums.PreferredFoot | null;
         marketValueEur: number | null;
+        contractExpiresAt: Date | null;
         dataSource: string;
         isSynthetic: boolean;
         clubId: string | null;
@@ -165,6 +167,7 @@ export declare class AdminService {
         heightCm: number | null;
         preferredFoot: import("@prisma/client").$Enums.PreferredFoot | null;
         marketValueEur: number | null;
+        contractExpiresAt: Date | null;
         dataSource: string;
         isSynthetic: boolean;
         clubId: string | null;

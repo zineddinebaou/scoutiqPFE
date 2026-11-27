@@ -268,3 +268,96 @@ export interface CreateMatchLogPayload {
   matchRating: number;
   tacticalNotes: string;
 }
+
+export type ScorecardVerdict = "SIGN" | "MONITOR" | "PASS";
+
+export interface MatchScorecardItem {
+  id: string;
+  workspaceId: string;
+  playerId: string;
+  authorId: string;
+  matchTitle: string;
+  opponent: string;
+  matchDate: string;
+  minutesObserved: number;
+  technicalRating: number;
+  tacticalRating: number;
+  physicalRating: number;
+  mentalRating: number;
+  overallRating: number;
+  strengths: string;
+  weaknesses: string;
+  verdict: ScorecardVerdict;
+  createdAt: string;
+  player: {
+    id: string;
+    fullName: string;
+    primaryPosition: string;
+    clubName: string | null;
+    isSynthetic: boolean;
+  };
+  author: {
+    id: string;
+    fullName: string;
+  };
+}
+
+export interface CreateMatchScorecardPayload {
+  playerId: string;
+  matchTitle: string;
+  opponent: string;
+  matchDate: string;
+  minutesObserved: number;
+  technicalRating: number;
+  tacticalRating: number;
+  physicalRating: number;
+  mentalRating: number;
+  overallRating?: number;
+  strengths: string;
+  weaknesses: string;
+  verdict: ScorecardVerdict;
+}
+
+export type TacticalFormation = "4-3-3" | "4-2-3-1" | "3-5-2";
+
+export interface TacticalSlotPlayerSummary {
+  id: string;
+  fullName: string;
+  primaryPosition: string;
+  clubName: string | null;
+  marketValueEur: number | null;
+  scoutIqRating: number | null;
+  contractExpiresAt: string | null;
+  isSynthetic: boolean;
+}
+
+export interface TacticalSlotEntry {
+  primaryPlayerId: string | null;
+  backupPlayerId: string | null;
+  primaryPlayer: TacticalSlotPlayerSummary | null;
+  backupPlayer: TacticalSlotPlayerSummary | null;
+}
+
+export interface TacticalLineupItem {
+  id: string;
+  workspaceId: string;
+  name: string;
+  formation: TacticalFormation;
+  slots: Record<string, TacticalSlotEntry>;
+  createdBy: {
+    id: string;
+    fullName: string;
+  };
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SaveTacticalLineupPayload {
+  id?: string;
+  name: string;
+  formation: TacticalFormation;
+  slots: Record<
+    string,
+    { primaryPlayerId: string | null; backupPlayerId: string | null }
+  >;
+}

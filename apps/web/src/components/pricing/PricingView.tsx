@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { ScoutIqLogo } from "@/components/brand/ScoutIqLogo";
 import { CurrencySwitcher } from "@/components/currency/CurrencySwitcher";
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
@@ -188,6 +189,8 @@ export function PricingView() {
             >
               {t("nav.home")}
             </Link>
+
+            <ThemeSwitcher className="bg-[#111927]" />
 
             <CurrencySwitcher compact className="h-8 bg-[#111927]" />
 

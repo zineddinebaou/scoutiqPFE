@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { ScoutIqLogo } from "@/components/brand/ScoutIqLogo";
 import { CurrencySwitcher } from "@/components/currency/CurrencySwitcher";
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { isRtlLocale, routing, type AppLocale } from "@/i18n/routing";
@@ -196,6 +197,8 @@ export function PreLoginLanding() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeSwitcher className="bg-[#0F1623]" />
+
             <CurrencySwitcher compact className="h-8 bg-[#0F1623]" />
 
             <nav

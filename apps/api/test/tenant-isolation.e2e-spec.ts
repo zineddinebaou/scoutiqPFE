@@ -196,6 +196,12 @@ describe('Multi-Tenant Workspace Isolation (e2e)', () => {
         await prisma.workspaceActivity.deleteMany({
           where: { workspaceId: { in: workspaceIds } },
         });
+        await prisma.matchScorecard.deleteMany({
+          where: { workspaceId: { in: workspaceIds } },
+        });
+        await prisma.tacticalLineup.deleteMany({
+          where: { workspaceId: { in: workspaceIds } },
+        });
         await prisma.matchScoutingLog.deleteMany({
           where: { workspaceId: { in: workspaceIds } },
         });
@@ -937,5 +943,139 @@ describe('Multi-Tenant Workspace Isolation (e2e)', () => {
       clubBAiBody.referencedPlayers.some((p) => p.id === privatePlayerId),
     ).toBe(false);
     expect(clubBAiBody.reply).not.toContain(privatePlayerName);
+  });
+
+  it('strictly isolates live match scorecards and tactical lineups per workspace', async () => {
+    // 1. Club A creates a live match scorecard for testPlayerId
+    const scorecardRes = await request(app.getHttpServer())
+      .post('/api/v1/scouting/scorecards')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({
+        playerId: testPlayerId,
+        matchTitle: 'Club A Live Cup Tie',
+        opponent: 'Rival FC',
+        matchDate: '2026-11-27',
+        minutesObserved: 78,
+        technicalRating: 8,
+        tacticalRating: 7,
+        physicalRating: 9,
+        mentalRating: 8,
+        strengths: 'Press Resistant, Transition Pace',
+        weaknesses: 'Late Tracking Back',
+        verdict: 'SIGN',
+      })
+      .expect(201);
+
+    const scorecard = scorecardRes.body as {
+      id: string;
+      workspaceId: string;
+      overallRating: number;
+      verdict: string;
+    };
+    expect(scorecard.workspaceId).toBe(clubAWorkspaceId);
+    expect(scorecard.overallRating).toBe(8);
+    expect(scorecard.verdict).toBe('SIGN');
+
+    // Club A sees the scorecard when filtering by playerId
+    const clubAScorecardsRes = await request(app.getHttpServer())
+      .get(`/api/v1/scouting/scorecards?playerId=${encodeURIComponent(testPlayerId)}`)
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(200);
+
+    expect(
+      (clubAScorecardsRes.body as Array<{ id: string }>).some(
+        (s) => s.id === scorecard.id,
+      ),
+    ).toBe(true);
+
+    // Club B cannot see Club A's scorecard
+    const clubBScorecardsRes = await request(app.getHttpServer())
+      .get(`/api/v1/scouting/scorecards?playerId=${encodeURIComponent(testPlayerId)}`)
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(200);
+
+    expect(
+      (clubBScorecardsRes.body as Array<{ id: string }>).some(
+        (s) => s.id === scorecard.id,
+      ),
+    ).toBe(false);
+
+    // 2. Club A creates a private player and assigns it into a saved tactical lineup
+    const privateLineupPlayerRes = await request(app.getHttpServer())
+      .post('/api/v1/players')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({
+        fullName: `Club A Lineup Prospect ${uniqueSuffix}`,
+        primaryPosition: 'ST',
+        nationality: 'Algeria',
+        marketValueEur: 1200000,
+      })
+      .expect(201);
+
+    const privateLineupPlayerId = (privateLineupPlayerRes.body as { id: string }).id;
+
+    const lineupRes = await request(app.getHttpServer())
+      .post('/api/v1/scouting/lineups')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({
+        name: `Club A 4-3-3 Blueprint ${uniqueSuffix}`,
+        formation: '4-3-3',
+        slots: {
+          ST: {
+            primaryPlayerId: privateLineupPlayerId,
+            backupPlayerId: testPlayerId,
+          },
+        },
+      })
+      .expect(201);
+
+    const lineup = lineupRes.body as {
+      id: string;
+      workspaceId: string;
+      formation: string;
+      slots: Record<
+        string,
+        {
+          primaryPlayerId: string | null;
+          backupPlayerId: string | null;
+        }
+      >;
+    };
+    expect(lineup.workspaceId).toBe(clubAWorkspaceId);
+    expect(lineup.formation).toBe('4-3-3');
+    expect(lineup.slots.ST?.primaryPlayerId).toBe(privateLineupPlayerId);
+    expect(lineup.slots.ST?.backupPlayerId).toBe(testPlayerId);
+
+    // Club B cannot list Club A's tactical lineup
+    const clubBLineupsRes = await request(app.getHttpServer())
+      .get('/api/v1/scouting/lineups')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(200);
+
+    expect(
+      (clubBLineupsRes.body as Array<{ id: string }>).some(
+        (l) => l.id === lineup.id,
+      ),
+    ).toBe(false);
+
+    // Club B cannot save a tactical lineup referencing Club A's private player
+    await request(app.getHttpServer())
+      .post('/api/v1/scouting/lineups')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .send({
+        name: 'Cross-Tenant Attempt XI',
+        formation: '4-2-3-1',
+        slots: {
+          ST: { primaryPlayerId: privateLineupPlayerId, backupPlayerId: null },
+        },
+      })
+      .expect(404);
   });
 });

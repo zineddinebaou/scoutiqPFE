@@ -22,10 +22,31 @@ export const PLAYER_SCOPE_FILTERS = ['ALL', 'GLOBAL', 'PRIVATE'] as const;
 
 export type PlayerScopeFilter = (typeof PLAYER_SCOPE_FILTERS)[number];
 
+export const CONTRACT_STATUS_FILTERS = [
+  'ALL',
+  'EXPIRING_6M',
+  'FREE_AGENT',
+] as const;
+
+export type ContractStatusFilter = (typeof CONTRACT_STATUS_FILTERS)[number];
+
 export class QueryDiscoveryDto {
   @IsOptional()
   @IsIn(PLAYER_SCOPE_FILTERS)
   scope: PlayerScopeFilter = 'ALL';
+
+  @IsOptional()
+  @IsIn(CONTRACT_STATUS_FILTERS)
+  contractStatus: ContractStatusFilter = 'ALL';
+}
+
+export class QuerySimilarPlayersDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(20)
+  limit = 5;
 }
 
 export class QueryPlayersDto {
@@ -72,6 +93,10 @@ export class QueryPlayersDto {
   @IsOptional()
   @IsIn(PLAYER_SCOPE_FILTERS)
   scope: PlayerScopeFilter = 'ALL';
+
+  @IsOptional()
+  @IsIn(CONTRACT_STATUS_FILTERS)
+  contractStatus: ContractStatusFilter = 'ALL';
 
   @IsOptional()
   @IsIn(PLAYER_SORT_FIELDS)

@@ -30,6 +30,7 @@ import { AdminPlayerModal } from "@/components/admin/AdminPlayerModal";
 import { AdminSubscriptionModal } from "@/components/admin/AdminSubscriptionModal";
 import { CurrencySwitcher } from "@/components/currency/CurrencySwitcher";
 import { AppShell } from "@/components/layout/AppShell";
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -318,6 +319,8 @@ export function AdminDashboardView() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <ThemeSwitcher className="size-9 bg-[#111921]" />
+
             <CurrencySwitcher className="h-9 bg-[#111921] px-1" />
 
             <div

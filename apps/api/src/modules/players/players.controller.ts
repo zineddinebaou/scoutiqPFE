@@ -22,6 +22,7 @@ import { CreateClubPlayerDto } from './dto/create-player.dto.js';
 import {
   QueryDiscoveryDto,
   QueryPlayersDto,
+  QuerySimilarPlayersDto,
 } from './dto/query-players.dto.js';
 import { PlayersService } from './players.service.js';
 
@@ -59,7 +60,11 @@ export class PlayersController {
     @CurrentWorkspace('workspaceId') workspaceId: string,
     @Query() query: QueryDiscoveryDto,
   ) {
-    return this.playersService.getDiscoveryCohorts(workspaceId, query.scope);
+    return this.playersService.getDiscoveryCohorts(
+      workspaceId,
+      query.scope,
+      query.contractStatus,
+    );
   }
 
   // Declared before :id so "compare" is never captured as a player ID param
@@ -69,6 +74,15 @@ export class PlayersController {
     @Query() query: ComparePlayersDto,
   ) {
     return this.playersService.comparePlayers(query.ids, workspaceId);
+  }
+
+  @Get(':id/similar')
+  findSimilar(
+    @Param('id') id: string,
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @Query() query: QuerySimilarPlayersDto,
+  ) {
+    return this.playersService.findSimilarPlayers(id, workspaceId, query.limit);
   }
 
   @Get(':id/export/pdf')

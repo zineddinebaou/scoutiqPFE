@@ -3,6 +3,7 @@ import { Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
+  IsDateString,
   IsEnum,
   IsInt,
   IsNotEmpty,
@@ -62,6 +63,10 @@ export class CreateClubPlayerDto {
   @IsInt()
   @Min(0)
   marketValueEur?: number;
+
+  @IsOptional()
+  @IsDateString()
+  contractExpiresAt?: string;
 
   @IsOptional()
   @IsString()

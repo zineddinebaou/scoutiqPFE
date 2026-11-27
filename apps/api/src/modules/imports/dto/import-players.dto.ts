@@ -4,6 +4,7 @@ import {
   ArrayMinSize,
   IsArray,
   IsBoolean,
+  IsDateString,
   IsIn,
   IsInt,
   IsNotEmpty,
@@ -121,6 +122,10 @@ export class ImportPlayerRecordDto {
   @IsInt()
   @Min(0)
   pressures: number;
+
+  @IsOptional()
+  @IsDateString()
+  contractExpiresAt?: string;
 }
 
 export class ImportPlayersDto {

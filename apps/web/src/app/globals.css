@@ -112,6 +112,108 @@
   --sidebar-ring: #0ea5e9;
 }
 
+html.light,
+.light {
+  color-scheme: light;
+
+  --surface-secondary: #f1f5f9;
+  --surface-elevated: #e2e8f0;
+  --surface-table-alt: #f8fafc;
+  --border-elevated: #cbd5e1;
+
+  --signal-emerald: #059669;
+  --signal-cyan: #0284c7;
+  --signal-amber: #d97706;
+  --signal-crimson: #dc2626;
+
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #059669;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: #e2e8f0;
+  --accent-foreground: #0f172a;
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #0284c7;
+
+  --chart-1: #059669;
+  --chart-2: #0284c7;
+  --chart-3: #d97706;
+  --chart-4: #dc2626;
+  --chart-5: #64748b;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #059669;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f1f5f9;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #0284c7;
+}
+
+/* Harmonize explicit architectural dark surfaces when light mode is active */
+html.light .bg-\[\#090D16\],
+html.light .bg-\[\#0B1116\],
+html.light .bg-\[\#0B111E\] {
+  background-color: #f8fafc;
+}
+
+html.light .bg-\[\#0F1623\],
+html.light .bg-\[\#111921\],
+html.light .bg-\[\#111927\] {
+  background-color: #ffffff;
+}
+
+html.light .bg-\[\#151E2E\] {
+  background-color: #f1f5f9;
+}
+
+html.light .border-\[\#1E293B\] {
+  border-color: #e2e8f0;
+}
+
+html.light .border-\[\#334155\] {
+  border-color: #cbd5e1;
+}
+
+html.light .text-\[\#F1F5F9\],
+html.light .text-\[\#E2E8F0\] {
+  color: #0f172a;
+}
+
+html.light .text-\[\#94A3B8\] {
+  color: #475569;
+}
+
+html.light .tactical-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@media print {
+  aside,
+  header,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

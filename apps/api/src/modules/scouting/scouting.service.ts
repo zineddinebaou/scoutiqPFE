@@ -9,6 +9,7 @@ import {
 import {
   AssignmentStatus,
   PipelineStage,
+  type Prisma,
   PriorityLevel,
   WorkspaceRole,
 } from '@prisma/client';
@@ -19,12 +20,18 @@ import { ActivityService } from '../workspaces/activity.service.js';
 import type { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
 import type { CreateAssignmentDto } from './dto/create-assignment.dto.js';
 import type { CreateMatchLogDto } from './dto/create-match-log.dto.js';
+import type { CreateMatchScorecardDto } from './dto/create-match-scorecard.dto.js';
 import type { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import type { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
 import type { CreateShortlistDto } from './dto/create-shortlist.dto.js';
 import type { QueryAssignmentsDto } from './dto/query-assignments.dto.js';
 import type { QueryMatchLogsDto } from './dto/query-match-logs.dto.js';
+import type { QueryMatchScorecardsDto } from './dto/query-match-scorecards.dto.js';
 import type { QueryReportsDto } from './dto/query-reports.dto.js';
+import type {
+  SaveTacticalLineupDto,
+  TacticalSlotAssignmentInput,
+} from './dto/save-tactical-lineup.dto.js';
 import type { UpdateAssignmentStatusDto } from './dto/update-assignment-status.dto.js';
 import type { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js';
 
@@ -1064,5 +1071,436 @@ export class ScoutingService {
     });
 
     return { deleted: true, id: matchLogId };
+  }
+
+  // -------------------------------------------------------------------------
+  // Live Match Scorecards (Mobile Stadium Mode)
+  // -------------------------------------------------------------------------
+
+  private formatScorecardRow(row: {
+    id: string;
+    workspaceId: string;
+    playerId: string;
+    authorId: string;
+    matchTitle: string;
+    opponent: string;
+    matchDate: Date;
+    minutesObserved: number;
+    technicalRating: number;
+    tacticalRating: number;
+    physicalRating: number;
+    mentalRating: number;
+    overallRating: number;
+    strengths: string;
+    weaknesses: string;
+    verdict: string;
+    createdAt: Date;
+    player: {
+      id: string;
+      fullName: string;
+      primaryPosition: string;
+      isSynthetic: boolean;
+      currentClub: { name: string } | null;
+    };
+    author: {
+      id: string;
+      fullName: string;
+    };
+  }) {
+    return {
+      id: row.id,
+      workspaceId: row.workspaceId,
+      playerId: row.playerId,
+      authorId: row.authorId,
+      matchTitle: row.matchTitle,
+      opponent: row.opponent,
+      matchDate: row.matchDate,
+      minutesObserved: row.minutesObserved,
+      technicalRating: row.technicalRating,
+      tacticalRating: row.tacticalRating,
+      physicalRating: row.physicalRating,
+      mentalRating: row.mentalRating,
+      overallRating: row.overallRating,
+      strengths: row.strengths,
+      weaknesses: row.weaknesses,
+      verdict: row.verdict,
+      createdAt: row.createdAt,
+      player: {
+        id: row.player.id,
+        fullName: row.player.fullName,
+        primaryPosition: row.player.primaryPosition,
+        clubName: row.player.currentClub?.name ?? null,
+        isSynthetic: row.player.isSynthetic,
+      },
+      author: {
+        id: row.author.id,
+        fullName: row.author.fullName,
+      },
+    };
+  }
+
+  async listMatchScorecards(
+    workspaceId: string,
+    query: QueryMatchScorecardsDto,
+  ) {
+    const rows = await this.prisma.matchScorecard.findMany({
+      where: {
+        workspaceId,
+        ...(query.playerId ? { playerId: query.playerId } : {}),
+      },
+      include: {
+        player: {
+          select: {
+            id: true,
+            fullName: true,
+            primaryPosition: true,
+            isSynthetic: true,
+            currentClub: { select: { name: true } },
+          },
+        },
+        author: {
+          select: { id: true, fullName: true },
+        },
+      },
+      orderBy: [{ matchDate: 'desc' }, { createdAt: 'desc' }],
+    });
+
+    return rows.map((row) => this.formatScorecardRow(row));
+  }
+
+  async createMatchScorecard(
+    workspaceId: string,
+    authorId: string,
+    dto: CreateMatchScorecardDto,
+  ) {
+    const player = await this.prisma.player.findFirst({
+      where: {
+        AND: [
+          { id: dto.playerId },
+          { OR: [{ workspaceId: null }, { workspaceId }] },
+        ],
+      },
+      select: { id: true },
+    });
+
+    if (!player) {
+      throw new NotFoundException(`Player "${dto.playerId}" not found.`);
+    }
+
+    const computedOverall =
+      dto.overallRating !== undefined
+        ? dto.overallRating
+        : Math.round(
+            ((dto.technicalRating +
+              dto.tacticalRating +
+              dto.physicalRating +
+              dto.mentalRating) /
+              4) *
+              10,
+          ) / 10;
+
+    const created = await this.prisma.matchScorecard.create({
+      data: {
+        workspaceId,
+        playerId: dto.playerId,
+        authorId,
+        matchTitle: dto.matchTitle.trim(),
+        opponent: dto.opponent.trim(),
+        matchDate: new Date(dto.matchDate),
+        minutesObserved: dto.minutesObserved,
+        technicalRating: dto.technicalRating,
+        tacticalRating: dto.tacticalRating,
+        physicalRating: dto.physicalRating,
+        mentalRating: dto.mentalRating,
+        overallRating: computedOverall,
+        strengths: dto.strengths.trim(),
+        weaknesses: dto.weaknesses.trim(),
+        verdict: dto.verdict,
+      },
+      include: {
+        player: {
+          select: {
+            id: true,
+            fullName: true,
+            primaryPosition: true,
+            isSynthetic: true,
+            currentClub: { select: { name: true } },
+          },
+        },
+        author: {
+          select: { id: true, fullName: true },
+        },
+      },
+    });
+
+    await this.activityService?.record({
+      workspaceId,
+      actorUserId: authorId,
+      actionType: 'SCORECARD_CREATED',
+      entityTitle: `${created.player.fullName} — ${created.matchTitle}`,
+      entityLink: `/players/${created.playerId}`,
+      metadata: {
+        scorecardId: created.id,
+        playerId: created.playerId,
+        verdict: created.verdict,
+        overallRating: created.overallRating,
+      },
+    });
+
+    return this.formatScorecardRow(created);
+  }
+
+  // -------------------------------------------------------------------------
+  // Tactical Pitch Lineups
+  // -------------------------------------------------------------------------
+
+  private normalizeSlots(
+    rawSlots: Record<string, TacticalSlotAssignmentInput>,
+  ): Record<string, { primaryPlayerId: string | null; backupPlayerId: string | null }> {
+    const clean: Record<
+      string,
+      { primaryPlayerId: string | null; backupPlayerId: string | null }
+    > = {};
+
+    for (const [slotKey, entry] of Object.entries(rawSlots ?? {})) {
+      const normalizedKey = slotKey.trim().toUpperCase();
+      if (!normalizedKey || !entry || typeof entry !== 'object') {
+        continue;
+      }
+      const primaryPlayerId =
+        typeof entry.primaryPlayerId === 'string' &&
+        entry.primaryPlayerId.trim()
+          ? entry.primaryPlayerId.trim()
+          : null;
+      const backupPlayerId =
+        typeof entry.backupPlayerId === 'string' &&
+        entry.backupPlayerId.trim()
+          ? entry.backupPlayerId.trim()
+          : null;
+      if (primaryPlayerId || backupPlayerId) {
+        clean[normalizedKey] = { primaryPlayerId, backupPlayerId };
+      }
+    }
+
+    return clean;
+  }
+
+  private async hydrateLineups<
+    T extends {
+      id: string;
+      workspaceId: string;
+      createdById: string;
+      name: string;
+      formation: string;
+      slots: unknown;
+      createdAt: Date;
+      updatedAt: Date;
+      createdBy: { id: string; fullName: string };
+    },
+  >(workspaceId: string, lineups: T[]) {
+    const playerIds = new Set<string>();
+    const parsedLineups = lineups.map((lineup) => {
+      const normalized = this.normalizeSlots(
+        (lineup.slots ?? {}) as Record<string, TacticalSlotAssignmentInput>,
+      );
+      for (const assignment of Object.values(normalized)) {
+        if (assignment.primaryPlayerId) {
+          playerIds.add(assignment.primaryPlayerId);
+        }
+        if (assignment.backupPlayerId) {
+          playerIds.add(assignment.backupPlayerId);
+        }
+      }
+      return { lineup, normalized };
+    });
+
+    const referencedIds = Array.from(playerIds);
+    const playerMap = new Map<
+      string,
+      {
+        id: string;
+        fullName: string;
+        primaryPosition: string;
+        clubName: string | null;
+        marketValueEur: number | null;
+        scoutIqRating: number | null;
+        contractExpiresAt: Date | null;
+        isSynthetic: boolean;
+      }
+    >();
+
+    if (referencedIds.length > 0) {
+      const visiblePlayers = await this.prisma.player.findMany({
+        where: {
+          AND: [
+            { id: { in: referencedIds } },
+            { OR: [{ workspaceId: null }, { workspaceId }] },
+          ],
+        },
+        select: {
+          id: true,
+          fullName: true,
+          primaryPosition: true,
+          marketValueEur: true,
+          contractExpiresAt: true,
+          isSynthetic: true,
+          currentClub: { select: { name: true } },
+          seasonStats: {
+            select: { scoutIqRating: true },
+            orderBy: [
+              { season: { startYear: 'desc' } },
+              { updatedAt: 'desc' },
+            ],
+            take: 1,
+          },
+        },
+      });
+
+      for (const p of visiblePlayers) {
+        playerMap.set(p.id, {
+          id: p.id,
+          fullName: p.fullName,
+          primaryPosition: p.primaryPosition,
+          clubName: p.currentClub?.name ?? null,
+          marketValueEur: p.marketValueEur,
+          scoutIqRating: p.seasonStats[0]?.scoutIqRating ?? null,
+          contractExpiresAt: p.contractExpiresAt,
+          isSynthetic: p.isSynthetic,
+        });
+      }
+    }
+
+    return parsedLineups.map(({ lineup, normalized }) => {
+      const hydratedSlots: Record<
+        string,
+        {
+          primaryPlayerId: string | null;
+          backupPlayerId: string | null;
+          primaryPlayer: ReturnType<typeof playerMap.get> | null;
+          backupPlayer: ReturnType<typeof playerMap.get> | null;
+        }
+      > = {};
+
+      for (const [slotKey, val] of Object.entries(normalized)) {
+        hydratedSlots[slotKey] = {
+          primaryPlayerId: val.primaryPlayerId,
+          backupPlayerId: val.backupPlayerId,
+          primaryPlayer: val.primaryPlayerId
+            ? (playerMap.get(val.primaryPlayerId) ?? null)
+            : null,
+          backupPlayer: val.backupPlayerId
+            ? (playerMap.get(val.backupPlayerId) ?? null)
+            : null,
+        };
+      }
+
+      return {
+        id: lineup.id,
+        workspaceId: lineup.workspaceId,
+        name: lineup.name,
+        formation: lineup.formation,
+        slots: hydratedSlots,
+        createdBy: lineup.createdBy,
+        createdAt: lineup.createdAt,
+        updatedAt: lineup.updatedAt,
+      };
+    });
+  }
+
+  async listTacticalLineups(workspaceId: string) {
+    const lineups = await this.prisma.tacticalLineup.findMany({
+      where: { workspaceId },
+      include: {
+        createdBy: { select: { id: true, fullName: true } },
+      },
+      orderBy: [{ updatedAt: 'desc' }],
+    });
+
+    return this.hydrateLineups(workspaceId, lineups);
+  }
+
+  async saveTacticalLineup(
+    workspaceId: string,
+    userId: string,
+    dto: SaveTacticalLineupDto,
+  ) {
+    const normalizedSlots = this.normalizeSlots(dto.slots);
+    const referencedIds = Array.from(
+      new Set(
+        Object.values(normalizedSlots).flatMap((slot) =>
+          [slot.primaryPlayerId, slot.backupPlayerId].filter(
+            (id): id is string => Boolean(id),
+          ),
+        ),
+      ),
+    );
+
+    if (referencedIds.length > 0) {
+      const accessibleCount = await this.prisma.player.count({
+        where: {
+          AND: [
+            { id: { in: referencedIds } },
+            { OR: [{ workspaceId: null }, { workspaceId }] },
+          ],
+        },
+      });
+      if (accessibleCount !== referencedIds.length) {
+        throw new NotFoundException(
+          'One or more assigned players were not found in this workspace catalog.',
+        );
+      }
+    }
+
+    let saved;
+    if (dto.id?.trim()) {
+      const existing = await this.prisma.tacticalLineup.findFirst({
+        where: { id: dto.id.trim(), workspaceId },
+        select: { id: true },
+      });
+      if (!existing) {
+        throw new NotFoundException(
+          `Tactical lineup "${dto.id}" not found in this workspace.`,
+        );
+      }
+      saved = await this.prisma.tacticalLineup.update({
+        where: { id: existing.id },
+        data: {
+          name: dto.name.trim(),
+          formation: dto.formation,
+          slots: normalizedSlots as unknown as Prisma.InputJsonValue,
+        },
+        include: {
+          createdBy: { select: { id: true, fullName: true } },
+        },
+      });
+    } else {
+      saved = await this.prisma.tacticalLineup.create({
+        data: {
+          workspaceId,
+          createdById: userId,
+          name: dto.name.trim(),
+          formation: dto.formation,
+          slots: normalizedSlots as unknown as Prisma.InputJsonValue,
+        },
+        include: {
+          createdBy: { select: { id: true, fullName: true } },
+        },
+      });
+    }
+
+    await this.activityService?.record({
+      workspaceId,
+      actorUserId: userId,
+      actionType: 'LINEUP_SAVED',
+      entityTitle: `${saved.name} (${saved.formation})`,
+      entityLink: '/lineup',
+      metadata: {
+        lineupId: saved.id,
+        formation: saved.formation,
+      },
+    });
+
+    const [hydrated] = await this.hydrateLineups(workspaceId, [saved]);
+    return hydrated;
   }
 }

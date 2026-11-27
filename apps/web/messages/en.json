@@ -56,6 +56,10 @@
         "EUR": "EUR €",
         "DZD": "DZD DA"
       }
+    },
+    "theme": {
+      "switchToLight": "Switch to light theme",
+      "switchToDark": "Switch to dark theme"
     }
   },
   "Navigation": {
@@ -74,8 +78,10 @@
       "assignments": "Assignments",
       "reports": "Scouting Reports",
       "matchLogs": "Match Logs",
+      "liveScout": "Live Scorecard",
       "analytics": "Department Analytics",
       "shortlists": "Shortlists",
+      "lineup": "Tactical Lineup",
       "pipeline": "Pipeline",
       "assistant": "AI Assistant",
       "notifications": "Notifications",
@@ -254,8 +260,19 @@
       "GLOBAL_CATALOG": "Global Catalog",
       "CLUB_PRIVATE": "Club Private"
     },
+    "contractBadges": {
+      "FREE_AGENT": "Free Agent",
+      "EXPIRING_6M": "Expiring Soon",
+      "ACTIVE": "Under Contract"
+    },
     "filters": {
       "searchPlaceholder": "Search player name, club, or nationality...",
+      "contractStatusLabel": "Contract Status",
+      "contractOptions": {
+        "ALL": "All Contracts",
+        "EXPIRING_6M": "Expiring < 6 Months",
+        "FREE_AGENT": "Free Agents"
+      },
       "scopeLabel": "Catalog Scope",
       "scopes": {
         "ALL": "All Players",
@@ -303,6 +320,7 @@
       "assistsPer90": "A / 90",
       "progPassesPer90": "Prog P / 90",
       "marketValue": "Est. Value",
+      "contract": "Contract",
       "rating": "ScoutIQ"
     },
     "pagination": {
@@ -392,7 +410,14 @@
     "tabs": {
       "overview": "Overview",
       "statistics": "Statistics",
-      "reports": "Scouting Reports"
+      "reports": "Scouting Reports",
+      "liveScorecards": "Live Match Reports"
+    },
+    "scorecards": {
+      "title": "Live Match Scorecards",
+      "subtitle": "Chronological stadium observations and match-day ratings logged for {name}",
+      "logButton": "Log Live Scorecard",
+      "empty": "No live match scorecards have been recorded for this player yet."
     },
     "radarTitle": "Positional Percentile Radar",
     "radarSubtitle": "Benchmarking {name} against {group} peer group percentiles (0–100)",
@@ -480,7 +505,18 @@
     "submittingReport": "Submitting...",
     "reportCreated": "Scouting report saved to workspace.",
     "reportError": "Unable to save scouting report.",
-    "validationRatingRange": "Ratings must be between 1 and 10."
+    "validationRatingRange": "Ratings must be between 1 and 10.",
+    "similar": {
+      "title": "Similar Profiles (Moneyball Finder)",
+      "subtitle": "Top statistical replacements ranked by normalized 7-metric cosine similarity to {name}",
+      "cosineBadge": "7-METRIC COSINE MATCH",
+      "empty": "No comparable players found in compatible positions yet.",
+      "matchPct": "{pct}% Match",
+      "moneyballBadge": "Moneyball Bargain",
+      "ageLabel": "Age",
+      "minutesShort": "Minutes",
+      "view": "Profile"
+    }
   },
   "Comparison": {
     "title": "Player Comparison",
@@ -566,6 +602,7 @@
       "club": "Club",
       "position": "Pos",
       "marketValue": "Est. Value",
+      "contract": "Contract",
       "rating": "ScoutIQ",
       "priority": "Priority",
       "notes": "Notes",
@@ -1327,6 +1364,8 @@
       "ASSIGNMENT_COMPLETED": "Assignment Completed",
       "REPORT_CREATED": "Scouting Report Logged",
       "MATCH_LOG_CREATED": "Match Observation Logged",
+      "SCORECARD_CREATED": "Live Match Scorecard Logged",
+      "LINEUP_SAVED": "Tactical Lineup Saved",
       "PIPELINE_MOVED": "Pipeline Stage Moved",
       "MEMBER_ADDED": "Team Member Added",
       "SUBSCRIPTION_UPDATED": "Subscription Updated",
@@ -1636,6 +1675,125 @@
       "importButton": "Import to Global Catalog",
       "uploadingButton": "Importing...",
       "toastSuccess": "Global CSV import complete: {created} created, {updated} updated."
+    }
+  },
+  "Lineup": {
+    "title": "Tactical Pitch Lineup Builder",
+    "subtitle": "Map primary recruitment targets and backup options directly onto a formation blueprint",
+    "printSheet": "Print / Export Tactical Sheet",
+    "saving": "Saving...",
+    "saveButton": "Save Lineup",
+    "savedSuccess": "Saved tactical lineup \"{name}\".",
+    "saveError": "Unable to save the tactical lineup.",
+    "savedLineupsLabel": "Saved Lineups",
+    "newLineupOption": "New Tactical Lineup",
+    "defaultName": "Summer Window XI",
+    "nameLabel": "Lineup Name",
+    "namePlaceholder": "e.g. 2026 First-Team Blueprint",
+    "formationLabel": "Formation",
+    "kpi": {
+      "startersAssigned": "Starters Assigned",
+      "totalSquadValue": "Projected XI Value",
+      "meanRating": "Mean ScoutIQ Score"
+    },
+    "pitchHint": "Click any position node to assign a primary target and backup option",
+    "backupPrefix": "Backup",
+    "assignSlot": "Assign Player",
+    "modal": {
+      "title": "Assign Slot: {slot}",
+      "description": "Select a primary target or backup cover from your club catalog and shortlists.",
+      "close": "Close",
+      "primaryTarget": "Primary Target",
+      "backupTarget": "Backup Option",
+      "unassigned": "Unassigned",
+      "clear": "Clear slot",
+      "searchPlaceholder": "Search by player name, club, or position...",
+      "filters": {
+        "ALL": "All Players",
+        "POSITION": "Position Match",
+        "SHORTLISTS": "Shortlisted"
+      },
+      "empty": "No players match the current slot filter.",
+      "shortlistBadge": "Shortlisted",
+      "setPrimary": "Set Primary",
+      "setBackup": "Set Backup",
+      "done": "Done"
+    }
+  },
+  "LiveScout": {
+    "title": "Live Match Scorecard",
+    "stadiumBadge": "Stadium Mode",
+    "subtitle": "Mobile-first matchday evaluation sheet with rapid 4-pillar scoring, tactical tags, and instant recruitment verdicts",
+    "viewPlayerProfile": "Player Scorecards Tab",
+    "loadError": "Unable to load live scouting data.",
+    "viewerNotice": "Viewer accounts can inspect match scorecards but cannot submit new evaluations.",
+    "validationMissing": "Please select a player and complete match title, opponent, strengths, and weaknesses.",
+    "submitSuccess": "Logged live scorecard for {player} ({rating} overall).",
+    "submitError": "Unable to save live match scorecard.",
+    "form": {
+      "title": "Stadium Match Evaluation",
+      "overallLabel": "Overall",
+      "playerLabel": "Observed Player",
+      "playerPlaceholder": "Select a player...",
+      "matchTitleLabel": "Fixture / Match Title",
+      "matchTitlePlaceholder": "e.g. Arsenal vs Chelsea",
+      "opponentLabel": "Opponent",
+      "opponentPlaceholder": "e.g. Chelsea FC",
+      "matchDateLabel": "Match Date",
+      "minutesLabel": "Minutes Observed",
+      "pillarsTitle": "4-Pillar Match Ratings",
+      "strengthsLabel": "Key Strengths",
+      "quickTapHint": "Tap tags to toggle",
+      "strengthsPlaceholder": "Tap strengths above or type match observations...",
+      "weaknessesLabel": "Areas of Concern / Weaknesses",
+      "weaknessesPlaceholder": "Tap weaknesses above or add notes...",
+      "verdictLabel": "Recruitment Verdict",
+      "submitButton": "Submit Match Scorecard",
+      "submitting": "Saving Scorecard..."
+    },
+    "pillars": {
+      "technical": "Technical",
+      "tactical": "Tactical",
+      "physical": "Physical",
+      "mental": "Mental"
+    },
+    "pillarsShort": {
+      "technical": "TECH",
+      "tactical": "TACT",
+      "physical": "PHYS",
+      "mental": "MENT"
+    },
+    "verdicts": {
+      "SIGN": "SIGN",
+      "MONITOR": "MONITOR",
+      "PASS": "PASS"
+    },
+    "strengthTags": {
+      "firstTouch": "Clean First Touch",
+      "pressResistance": "Press Resistant",
+      "lineBreaking": "Line-Breaking Passing",
+      "defending1v1": "Strong 1v1 Duels",
+      "aerialDominance": "Aerial Dominance",
+      "transitionPace": "Transition Pace",
+      "spatialAwareness": "Spatial Awareness",
+      "workRate": "Relentless Work Rate"
+    },
+    "weaknessTags": {
+      "weakFoot": "Weak-Foot Reliance",
+      "decisionSpeed": "Slow Decision Speed",
+      "trackingBack": "Late Tracking Back",
+      "aerialTiming": "Aerial Timing",
+      "lateFatigue": "Late-Game Fatigue",
+      "positionalDiscipline": "Positional Drift",
+      "finalBall": "Inconsistent Final Ball",
+      "foulRisk": "Reckless Challenges"
+    },
+    "feed": {
+      "title": "Recent Scorecards",
+      "selectedOnly": "Selected Player",
+      "allPlayers": "All Players",
+      "empty": "No live match scorecards logged yet.",
+      "vsOpponent": "vs {opponent}"
     }
   }
 }

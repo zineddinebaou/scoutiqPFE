@@ -21,15 +21,22 @@ import { useAuth } from "@/context/AuthContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Link } from "@/i18n/navigation";
 import { apiClient, ApiError } from "@/lib/api-client";
+import { getContractStatus } from "@/lib/contract-status";
 import { getRatingBadgeClass } from "@/lib/player-metrics";
 import { cn } from "@/lib/utils";
 import type {
+  ContractStatusFilter,
   DiscoveryCohortsResponse,
   DiscoveryPlayerItem,
   PlayerScopeFilter,
 } from "@/types/players";
 
 const DISCOVERY_SCOPES: PlayerScopeFilter[] = ["ALL", "GLOBAL", "PRIVATE"];
+const DISCOVERY_CONTRACT_FILTERS: ContractStatusFilter[] = [
+  "ALL",
+  "EXPIRING_6M",
+  "FREE_AGENT",
+];
 
 type CohortKey =
   | "u21Talents"
@@ -67,10 +74,13 @@ const COHORT_SPECS: Array<{
 export function DiscoveryView() {
   const locale = useLocale();
   const t = useTranslations("Discovery");
+  const tPlayers = useTranslations("Players");
   const { formatMoney } = useCurrency();
   const { isHydrated, isAuthenticated, activeWorkspaceId } = useAuth();
 
   const [scope, setScope] = React.useState<PlayerScopeFilter>("ALL");
+  const [contractStatus, setContractStatus] =
+    React.useState<ContractStatusFilter>("ALL");
   const [cohorts, setCohorts] =
     React.useState<DiscoveryCohortsResponse | null>(null);
   const [reloadNonce, setReloadNonce] = React.useState(0);
@@ -79,14 +89,17 @@ export function DiscoveryView() {
 
   const requestKey =
     isHydrated && isAuthenticated
-      ? `${activeWorkspaceId ?? "none"}:${scope}:${reloadNonce}`
+      ? `${activeWorkspaceId ?? "none"}:${scope}:${contractStatus}:${reloadNonce}`
       : null;
 
   React.useEffect(() => {
     if (!requestKey) return;
     let cancelled = false;
 
-    const querySuffix = scope === "ALL" ? "" : `?scope=${scope}`;
+    const params = new URLSearchParams();
+    if (scope !== "ALL") params.set("scope", scope);
+    if (contractStatus !== "ALL") params.set("contractStatus", contractStatus);
+    const querySuffix = params.toString() ? `?${params.toString()}` : "";
 
     apiClient
       .get<DiscoveryCohortsResponse>(`/players/discovery${querySuffix}`)
@@ -106,7 +119,7 @@ export function DiscoveryView() {
     return () => {
       cancelled = true;
     };
-  }, [requestKey, scope, t]);
+  }, [requestKey, scope, contractStatus, t]);
 
   const loading = requestKey !== null && resolvedKey !== requestKey;
 
@@ -133,6 +146,27 @@ export function DiscoveryView() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-md border border-border bg-secondary p-1">
+              {DISCOVERY_CONTRACT_FILTERS.map((contractOpt) => {
+                const active = contractStatus === contractOpt;
+                return (
+                  <button
+                    key={contractOpt}
+                    type="button"
+                    onClick={() => setContractStatus(contractOpt)}
+                    className={cn(
+                      "rounded px-2.5 py-1 text-[11px] font-medium transition-colors",
+                      active
+                        ? "bg-signal-amber/15 text-signal-amber"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {tPlayers(`filters.contractOptions.${contractOpt}`)}
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="flex items-center gap-1 rounded-md border border-border bg-secondary p-1">
               {DISCOVERY_SCOPES.map((scopeValue) => {
                 const active = scope === scopeValue;
@@ -293,6 +327,27 @@ export function DiscoveryView() {
                                     {t("card.syntheticBadge")}
                                   </Badge>
                                 )}
+                                {(() => {
+                                  const contractBadge = getContractStatus(
+                                    player.contractExpiresAt
+                                  );
+                                  if (contractBadge === "ACTIVE") return null;
+                                  return (
+                                    <Badge
+                                      variant="outline"
+                                      className={cn(
+                                        "rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold",
+                                        contractBadge === "FREE_AGENT"
+                                          ? "border-signal-emerald/40 bg-signal-emerald/12 text-signal-emerald"
+                                          : "border-signal-amber/40 bg-signal-amber/12 text-signal-amber"
+                                      )}
+                                    >
+                                      {tPlayers(
+                                        `contractBadges.${contractBadge}`
+                                      )}
+                                    </Badge>
+                                  );
+                                })()}
                               </div>
 
                               {player.scoutIqRating !== null && (

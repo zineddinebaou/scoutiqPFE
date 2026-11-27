@@ -43,6 +43,7 @@ import { useCurrency } from "@/contexts/CurrencyContext";
 import { Link } from "@/i18n/navigation";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { extractSubscriptionLimitError } from "@/lib/billing-errors";
+import { getContractStatus } from "@/lib/contract-status";
 import { getPeerGroup, getRatingBadgeClass } from "@/lib/player-metrics";
 import { cn } from "@/lib/utils";
 import type {
@@ -403,6 +404,32 @@ export function PlayerProfileHeader({
                 {formattedContract && (
                   <span>· {t("contractUntil", { date: formattedContract })}</span>
                 )}
+                {(() => {
+                  const contractStatus = getContractStatus(
+                    player.contractExpiresAt
+                  );
+                  if (contractStatus === "FREE_AGENT") {
+                    return (
+                      <Badge
+                        variant="outline"
+                        className="rounded border-signal-emerald/40 bg-signal-emerald/12 px-1.5 py-0 font-mono text-[10px] font-semibold text-signal-emerald"
+                      >
+                        {tPlayers("contractBadges.FREE_AGENT")}
+                      </Badge>
+                    );
+                  }
+                  if (contractStatus === "EXPIRING_6M") {
+                    return (
+                      <Badge
+                        variant="outline"
+                        className="rounded border-signal-amber/40 bg-signal-amber/12 px-1.5 py-0 font-mono text-[10px] font-semibold text-signal-amber"
+                      >
+                        {tPlayers("contractBadges.EXPIRING_6M")}
+                      </Badge>
+                    );
+                  }
+                  return null;
+                })()}
               </div>
 
               <div className="grid grid-cols-2 gap-x-6 gap-y-2 pt-2 sm:grid-cols-4">

@@ -16,6 +16,8 @@ const KNOWN_ACTIONS = new Set<string>([
   "ASSIGNMENT_COMPLETED",
   "REPORT_CREATED",
   "MATCH_LOG_CREATED",
+  "SCORECARD_CREATED",
+  "LINEUP_SAVED",
   "PIPELINE_MOVED",
   "MEMBER_ADDED",
   "SUBSCRIPTION_UPDATED",
@@ -52,6 +54,8 @@ export function getActivityBadgeStyle(actionType: WorkspaceActivityAction): {
           "border-signal-emerald/35 bg-signal-emerald/12 text-signal-emerald",
       };
     case "MATCH_LOG_CREATED":
+    case "SCORECARD_CREATED":
+    case "LINEUP_SAVED":
       return {
         icon: Binoculars,
         colorClass: "border-signal-cyan/35 bg-signal-cyan/12 text-signal-cyan",

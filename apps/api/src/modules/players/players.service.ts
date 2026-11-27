@@ -5,6 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 import type { CreateClubPlayerDto } from './dto/create-player.dto.js';
 import type {
+  ContractStatusFilter,
   PlayerScopeFilter,
   QueryPlayersDto,
 } from './dto/query-players.dto.js';
@@ -37,9 +38,45 @@ export interface DiscoveryPlayerItem {
   clubName: string | null;
   minutesPlayed: number;
   marketValueEur: number | null;
+  contractExpiresAt: Date | null;
   scoutIqRating: number | null;
   isSynthetic: boolean;
   highlightMetric: DiscoveryHighlightMetric;
+}
+
+export interface SimilarPlayerMatch {
+  id: string;
+  workspaceId: string | null;
+  scope: PlayerScopeLabel;
+  fullName: string;
+  age: number | null;
+  nationality: string;
+  primaryPosition: string;
+  clubName: string | null;
+  marketValueEur: number | null;
+  contractExpiresAt: Date | null;
+  scoutIqRating: number | null;
+  minutesPlayed: number | null;
+  isSynthetic: boolean;
+  similarityScore: number;
+  marketValueDiffEur: number | null;
+  ageDiff: number | null;
+  isYounger: boolean;
+  isLowerValue: boolean;
+  isMoneyballBargain: boolean;
+}
+
+export interface SimilarPlayersResponse {
+  target: {
+    id: string;
+    fullName: string;
+    primaryPosition: string;
+    age: number | null;
+    marketValueEur: number | null;
+    contractExpiresAt: Date | null;
+    scoutIqRating: number | null;
+  };
+  similarPlayers: SimilarPlayerMatch[];
 }
 
 export interface DiscoveryCohortsResponse {
@@ -48,6 +85,93 @@ export interface DiscoveryCohortsResponse {
   progressivePassers: DiscoveryPlayerItem[];
   clinicalAttackers: DiscoveryPlayerItem[];
   ballWinners: DiscoveryPlayerItem[];
+}
+
+const COMPATIBLE_POSITION_MAP: Record<string, string[]> = {
+  GK: ['GK'],
+  CB: ['CB', 'LB', 'RB', 'CDM'],
+  LB: ['LB', 'RB', 'LWB', 'RWB', 'CB', 'LM', 'RM'],
+  RB: ['RB', 'LB', 'RWB', 'LWB', 'CB', 'RM', 'LM'],
+  LWB: ['LWB', 'RWB', 'LB', 'RB', 'LM', 'RM'],
+  RWB: ['RWB', 'LWB', 'RB', 'LB', 'RM', 'LM'],
+  CDM: ['CDM', 'CM', 'CB', 'CAM'],
+  CM: ['CM', 'CDM', 'CAM', 'LM', 'RM'],
+  CAM: ['CAM', 'CM', 'RW', 'LW', 'RM', 'LM', 'ST'],
+  LM: ['LM', 'LW', 'RM', 'RW', 'CAM', 'CM', 'LB'],
+  RM: ['RM', 'RW', 'LM', 'LW', 'CAM', 'CM', 'RB'],
+  LW: ['LW', 'RW', 'CAM', 'LM', 'RM', 'ST'],
+  RW: ['RW', 'LW', 'CAM', 'RM', 'LM', 'ST'],
+  ST: ['ST', 'CF', 'LW', 'RW', 'CAM'],
+  CF: ['CF', 'ST', 'CAM', 'LW', 'RW'],
+};
+
+function round1(n: number): number {
+  return Math.round(n * 10) / 10;
+}
+
+function extractSimilarityVector(player: PlayerWithRelations): number[] | null {
+  const latestStat = player.seasonStats[0];
+  if (!latestStat) return null;
+
+  const p90 = (latestStat.per90Metrics ?? {}) as Record<string, unknown>;
+  const minutes = latestStat.minutesPlayed ?? 0;
+  const nineties = minutes / 90;
+
+  const pickMetric = (
+    keys: string[],
+    rawFallback: number | null | undefined,
+  ): number => {
+    for (const k of keys) {
+      const val = p90[k];
+      if (typeof val === 'number' && Number.isFinite(val) && val >= 0) {
+        return val;
+      }
+    }
+    if (
+      typeof rawFallback === 'number' &&
+      Number.isFinite(rawFallback) &&
+      nineties > 0
+    ) {
+      return Math.max(0, rawFallback / nineties);
+    }
+    return 0;
+  };
+
+  return [
+    pickMetric(['goalsPer90'], latestStat.goals),
+    pickMetric(['xgPer90'], latestStat.expectedGoals),
+    pickMetric(['assistsPer90'], latestStat.assists),
+    pickMetric(['xaPer90'], latestStat.expectedAssists),
+    pickMetric(['progressivePassesPer90'], latestStat.progressivePasses),
+    pickMetric(['tacklesWonPer90', 'tacklesPer90'], latestStat.tacklesWon),
+    pickMetric(['interceptionsPer90'], latestStat.interceptions),
+  ];
+}
+
+function computeNormalizedCosineSimilarity(
+  targetVec: number[],
+  candidateVec: number[],
+  maxPerDim: number[],
+): number {
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+
+  for (let i = 0; i < targetVec.length; i += 1) {
+    const scale = maxPerDim[i] > 0 ? maxPerDim[i] : 1;
+    const a = maxPerDim[i] > 0 ? targetVec[i] / scale : 0;
+    const b = maxPerDim[i] > 0 ? candidateVec[i] / scale : 0;
+    dot += a * b;
+    normA += a * a;
+    normB += b * b;
+  }
+
+  if (normA === 0 || normB === 0) {
+    return 0;
+  }
+
+  const cosine = Math.max(0, Math.min(1, dot / (Math.sqrt(normA) * Math.sqrt(normB))));
+  return round1(cosine * 100);
 }
 
 function round2(n: number): number {
@@ -244,6 +368,9 @@ export class PlayersService {
           preferredFoot: dto.preferredFoot ?? null,
           currentClubId: clubId,
           marketValueEur: dto.marketValueEur ?? null,
+          contractExpiresAt: dto.contractExpiresAt
+            ? new Date(dto.contractExpiresAt)
+            : null,
           dataSource,
           isSynthetic,
           dataConfidence:
@@ -440,10 +567,168 @@ export class PlayersService {
     };
   }
 
+  async findSimilarPlayers(
+    id: string,
+    workspaceId: string,
+    limit = 5,
+  ): Promise<SimilarPlayersResponse> {
+    const target = await this.prisma.player.findFirst({
+      where: {
+        AND: [{ id }, this.buildVisibilityWhere(workspaceId)],
+      },
+      include: PLAYER_INCLUDE,
+    });
+
+    if (!target) {
+      throw new NotFoundException(`Player with id "${id}" not found.`);
+    }
+
+    const targetAge = computeAge(target.dateOfBirth);
+    const targetLatestStat = target.seasonStats[0] ?? null;
+    const targetVec = extractSimilarityVector(target);
+
+    if (!targetVec) {
+      return {
+        target: {
+          id: target.id,
+          fullName: target.fullName,
+          primaryPosition: target.primaryPosition,
+          age: targetAge,
+          marketValueEur: target.marketValueEur,
+          contractExpiresAt: target.contractExpiresAt,
+          scoutIqRating: targetLatestStat?.scoutIqRating ?? null,
+        },
+        similarPlayers: [],
+      };
+    }
+
+    const targetPos = target.primaryPosition.trim().toUpperCase();
+    const compatiblePositions =
+      COMPATIBLE_POSITION_MAP[targetPos] ?? [targetPos];
+
+    const candidates = await this.prisma.player.findMany({
+      where: {
+        AND: [
+          { id: { not: target.id } },
+          { primaryPosition: { in: compatiblePositions } },
+          { seasonStats: { some: { minutesPlayed: { gte: 1 } } } },
+          this.buildVisibilityWhere(workspaceId),
+        ],
+      },
+      include: PLAYER_INCLUDE,
+    });
+
+    const vectorized = candidates
+      .map((candidate) => {
+        const vector = extractSimilarityVector(candidate);
+        return vector ? { candidate, vector } : null;
+      })
+      .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
+    if (vectorized.length === 0) {
+      return {
+        target: {
+          id: target.id,
+          fullName: target.fullName,
+          primaryPosition: target.primaryPosition,
+          age: targetAge,
+          marketValueEur: target.marketValueEur,
+          contractExpiresAt: target.contractExpiresAt,
+          scoutIqRating: targetLatestStat?.scoutIqRating ?? null,
+        },
+        similarPlayers: [],
+      };
+    }
+
+    const maxPerDim = targetVec.map((val, dimIdx) => {
+      let maxVal = val;
+      for (const entry of vectorized) {
+        if (entry.vector[dimIdx] > maxVal) {
+          maxVal = entry.vector[dimIdx];
+        }
+      }
+      return maxVal;
+    });
+
+    const scored: SimilarPlayerMatch[] = vectorized
+      .map(({ candidate, vector }) => {
+        const similarityScore = computeNormalizedCosineSimilarity(
+          targetVec,
+          vector,
+          maxPerDim,
+        );
+        const candidateAge = computeAge(candidate.dateOfBirth);
+        const candidateStat = candidate.seasonStats[0] ?? null;
+        const marketValueDiffEur =
+          candidate.marketValueEur !== null && target.marketValueEur !== null
+            ? candidate.marketValueEur - target.marketValueEur
+            : null;
+        const ageDiff =
+          candidateAge !== null && targetAge !== null
+            ? candidateAge - targetAge
+            : null;
+        const isYounger = ageDiff !== null && ageDiff < 0;
+        const isLowerValue =
+          marketValueDiffEur !== null && marketValueDiffEur < 0;
+        const isMoneyballBargain =
+          similarityScore >= 70 && (isLowerValue || isYounger);
+
+        return {
+          id: candidate.id,
+          workspaceId: candidate.workspaceId ?? null,
+          scope: candidate.workspaceId
+            ? ('CLUB_PRIVATE' as const)
+            : ('GLOBAL_CATALOG' as const),
+          fullName: candidate.fullName,
+          age: candidateAge,
+          nationality: candidate.nationality,
+          primaryPosition: candidate.primaryPosition,
+          clubName: candidate.currentClub?.name ?? null,
+          marketValueEur: candidate.marketValueEur,
+          contractExpiresAt: candidate.contractExpiresAt,
+          scoutIqRating: candidateStat?.scoutIqRating ?? null,
+          minutesPlayed: candidateStat?.minutesPlayed ?? null,
+          isSynthetic: candidate.isSynthetic,
+          similarityScore,
+          marketValueDiffEur,
+          ageDiff,
+          isYounger,
+          isLowerValue,
+          isMoneyballBargain,
+        };
+      })
+      .sort((a, b) => {
+        const scoreDiff = b.similarityScore - a.similarityScore;
+        if (scoreDiff !== 0) return scoreDiff;
+        const aExactPos = a.primaryPosition === target.primaryPosition ? 1 : 0;
+        const bExactPos = b.primaryPosition === target.primaryPosition ? 1 : 0;
+        if (bExactPos !== aExactPos) return bExactPos - aExactPos;
+        const ratingDiff = (b.scoutIqRating ?? 0) - (a.scoutIqRating ?? 0);
+        if (ratingDiff !== 0) return ratingDiff;
+        return a.fullName.localeCompare(b.fullName);
+      })
+      .slice(0, limit);
+
+    return {
+      target: {
+        id: target.id,
+        fullName: target.fullName,
+        primaryPosition: target.primaryPosition,
+        age: targetAge,
+        marketValueEur: target.marketValueEur,
+        contractExpiresAt: target.contractExpiresAt,
+        scoutIqRating: targetLatestStat?.scoutIqRating ?? null,
+      },
+      similarPlayers: scored,
+    };
+  }
+
   async getDiscoveryCohorts(
     workspaceId: string,
     scope: PlayerScopeFilter = 'ALL',
+    contractStatus: ContractStatusFilter = 'ALL',
   ): Promise<DiscoveryCohortsResponse> {
+    const contractWhere = this.buildContractStatusWhere(contractStatus);
     const players = await this.prisma.player.findMany({
       where: {
         AND: [
@@ -452,6 +737,7 @@ export class PlayersService {
               some: { minutesPlayed: { gte: DISCOVERY_MIN_MINUTES } },
             },
           },
+          ...(contractWhere ? [contractWhere] : []),
           this.buildScopeWhere(workspaceId, scope),
         ],
       },
@@ -494,6 +780,7 @@ export class PlayersService {
       clubName: entry.player.currentClub?.name ?? null,
       minutesPlayed: entry.minutesPlayed,
       marketValueEur: entry.player.marketValueEur ?? null,
+      contractExpiresAt: entry.player.contractExpiresAt ?? null,
       scoutIqRating: entry.latestStat.scoutIqRating,
       isSynthetic: entry.player.isSynthetic,
       highlightMetric,
@@ -705,6 +992,30 @@ export class PlayersService {
     };
   }
 
+  private buildContractStatusWhere(
+    contractStatus: ContractStatusFilter = 'ALL',
+  ): Prisma.PlayerWhereInput | null {
+    if (contractStatus === 'ALL') {
+      return null;
+    }
+    const now = new Date();
+    if (contractStatus === 'FREE_AGENT') {
+      return {
+        OR: [
+          { contractExpiresAt: null },
+          { contractExpiresAt: { lte: now } },
+        ],
+      };
+    }
+    const sixMonthsOut = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000);
+    return {
+      contractExpiresAt: {
+        gt: now,
+        lte: sixMonthsOut,
+      },
+    };
+  }
+
   private buildScopeWhere(
     workspaceId: string,
     scope: PlayerScopeFilter = 'ALL',
@@ -802,6 +1113,11 @@ export class PlayersService {
           },
         },
       });
+    }
+
+    const contractWhere = this.buildContractStatusWhere(query.contractStatus);
+    if (contractWhere) {
+      andConditions.push(contractWhere);
     }
 
     const existingFilters: Prisma.PlayerWhereInput =

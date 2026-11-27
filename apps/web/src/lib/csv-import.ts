@@ -75,12 +75,17 @@ function normalizeRecord(
     raw.age !== undefined && raw.age !== ""
       ? Number.parseInt(String(raw.age), 10)
       : undefined;
+  const contractExpiresAt =
+    typeof raw.contractExpiresAt === "string" && raw.contractExpiresAt.trim() !== ""
+      ? raw.contractExpiresAt.trim()
+      : undefined;
 
   return {
     fullName,
     ...(parsedAge !== undefined && !Number.isNaN(parsedAge)
       ? { age: parsedAge }
       : {}),
+    ...(contractExpiresAt ? { contractExpiresAt } : {}),
     nationality,
     primaryPosition,
     clubName,

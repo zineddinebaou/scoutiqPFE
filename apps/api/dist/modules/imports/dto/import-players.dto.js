@@ -8,7 +8,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min, ValidateNested, } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsDateString, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min, ValidateNested, } from 'class-validator';
 export const IMPORTABLE_POSITIONS = [
     'CB',
     'LB',
@@ -42,6 +42,7 @@ export class ImportPlayerRecordDto {
     aerialsWon;
     aerialsTotal;
     pressures;
+    contractExpiresAt;
 }
 __decorate([
     IsString(),
@@ -155,6 +156,11 @@ __decorate([
     Min(0),
     __metadata("design:type", Number)
 ], ImportPlayerRecordDto.prototype, "pressures", void 0);
+__decorate([
+    IsOptional(),
+    IsDateString(),
+    __metadata("design:type", String)
+], ImportPlayerRecordDto.prototype, "contractExpiresAt", void 0);
 export class ImportPlayersDto {
     dataSource;
     sourceUrl;

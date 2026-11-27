@@ -11,6 +11,7 @@ export declare class CreateAdminPlayerDto {
     leagueName?: string;
     country?: string;
     marketValueEur?: number;
+    contractExpiresAt?: string;
     dataSource?: string;
     isSynthetic?: boolean;
     seasonLabel?: string;

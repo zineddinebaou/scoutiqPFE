@@ -11,6 +11,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 import { Injectable, Optional } from '@nestjs/common';
+import { parseOptionalCsvDate } from '../../common/utils/csv.util.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 const TEMPLATE_HEADERS = [
@@ -35,6 +36,7 @@ const TEMPLATE_HEADERS = [
     'aerialsWon',
     'aerialsTotal',
     'pressures',
+    'contractExpiresAt',
 ];
 const SAMPLE_TEMPLATE_ROW = {
     fullName: 'Sofiane Demo Prospect',
@@ -58,6 +60,7 @@ const SAMPLE_TEMPLATE_ROW = {
     aerialsWon: 29,
     aerialsTotal: 46,
     pressures: 342,
+    contractExpiresAt: '2027-06-30',
 };
 const SAMPLE_MIN_MINUTES_SUFFICIENT = 450;
 export function toPeerGroup(position) {
@@ -328,6 +331,7 @@ let ImportsService = class ImportsService {
                 const sampleSizeSufficient = record.minutesPlayed >= SAMPLE_MIN_MINUTES_SUFFICIENT;
                 const dataConfidence = computeDataConfidence(record.minutesPlayed);
                 const estimatedDob = estimateDateOfBirth(record.age);
+                const parsedContractExpiry = parseOptionalCsvDate(record.contractExpiresAt);
                 const existingPlayer = await tx.player.findFirst({
                     where: {
                         workspaceId,
@@ -352,6 +356,10 @@ let ImportsService = class ImportsService {
                             primaryPosition: record.primaryPosition,
                             currentClubId: clubId,
                             dateOfBirth: existingPlayer.dateOfBirth ?? estimatedDob,
+                            ...(parsedContractExpiry !== undefined &&
+                                parsedContractExpiry !== null
+                                ? { contractExpiresAt: parsedContractExpiry }
+                                : {}),
                             dataSource,
                             sourceUrl,
                             isSynthetic,
@@ -373,6 +381,9 @@ let ImportsService = class ImportsService {
                             primaryPosition: record.primaryPosition,
                             secondaryPositions: [],
                             currentClubId: clubId,
+                            contractExpiresAt: parsedContractExpiry instanceof Date
+                                ? parsedContractExpiry
+                                : null,
                             dataSource,
                             sourceUrl,
                             isSynthetic,

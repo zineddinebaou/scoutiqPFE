@@ -9,7 +9,9 @@ import { PlayerMatchLogsSection } from "@/components/players/PlayerMatchLogsSect
 import { PlayerProfileHeader } from "@/components/players/PlayerProfileHeader";
 import { PlayerRadarChart } from "@/components/players/PlayerRadarChart";
 import { PlayerReportsSection } from "@/components/players/PlayerReportsSection";
+import { PlayerScorecardsSection } from "@/components/players/PlayerScorecardsSection";
 import { PlayerStatsTable } from "@/components/players/PlayerStatsTable";
+import { SimilarPlayersSection } from "@/components/players/SimilarPlayersSection";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -28,9 +30,14 @@ import { cn } from "@/lib/utils";
 import type {
   PlayerProfile,
   PlayerScoutingReport,
+  SimilarPlayerMatch,
+  SimilarPlayersResponse,
   WorkspaceShortlistSummary,
 } from "@/types/players";
-import type { MatchScoutingLogItem } from "@/types/scouting";
+import type {
+  MatchScoutingLogItem,
+  MatchScorecardItem,
+} from "@/types/scouting";
 
 interface PlayerProfileViewProps {
   playerId: string;
@@ -48,7 +55,9 @@ export function PlayerProfileView({ playerId }: PlayerProfileViewProps) {
 
   const requestedTab = searchParams.get("tab");
   const initialTab =
-    requestedTab === "statistics" || requestedTab === "reports"
+    requestedTab === "statistics" ||
+    requestedTab === "reports" ||
+    requestedTab === "scorecards"
       ? requestedTab
       : "overview";
 
@@ -56,9 +65,13 @@ export function PlayerProfileView({ playerId }: PlayerProfileViewProps) {
   const [resolvedKey, setResolvedKey] = React.useState<string | null>(null);
   const [player, setPlayer] = React.useState<PlayerProfile | null>(null);
   const [reports, setReports] = React.useState<PlayerScoutingReport[]>([]);
+  const [scorecards, setScorecards] = React.useState<MatchScorecardItem[]>([]);
   const [matchLogs, setMatchLogs] = React.useState<MatchScoutingLogItem[]>([]);
   const [shortlists, setShortlists] = React.useState<
     WorkspaceShortlistSummary[]
+  >([]);
+  const [similarPlayers, setSimilarPlayers] = React.useState<
+    SimilarPlayerMatch[]
   >([]);
   const [inPipeline, setInPipeline] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -77,9 +90,11 @@ export function PlayerProfileView({ playerId }: PlayerProfileViewProps) {
         const [
           profileData,
           reportsData,
+          scorecardsData,
           matchLogsData,
           shortlistsData,
           pipelineData,
+          similarData,
         ] = await Promise.all([
           apiClient.get<PlayerProfile>(`/players/${playerId}`),
           apiClient
@@ -87,6 +102,11 @@ export function PlayerProfileView({ playerId }: PlayerProfileViewProps) {
               `/scouting/reports?playerId=${encodeURIComponent(playerId)}`
             )
             .catch(() => [] as PlayerScoutingReport[]),
+          apiClient
+            .get<MatchScorecardItem[]>(
+              `/scouting/scorecards?playerId=${encodeURIComponent(playerId)}`
+            )
+            .catch(() => [] as MatchScorecardItem[]),
           apiClient
             .get<MatchScoutingLogItem[]>(
               `/scouting/match-logs?playerId=${encodeURIComponent(playerId)}`
@@ -98,13 +118,20 @@ export function PlayerProfileView({ playerId }: PlayerProfileViewProps) {
           apiClient
             .get<PipelineSummaryItem[]>("/scouting/pipeline")
             .catch(() => [] as PipelineSummaryItem[]),
+          apiClient
+            .get<SimilarPlayersResponse>(
+              `/players/${encodeURIComponent(playerId)}/similar?limit=5`
+            )
+            .catch(() => null),
         ]);
 
         if (cancelled) return;
         setPlayer(profileData);
         setReports(reportsData);
+        setScorecards(scorecardsData);
         setMatchLogs(matchLogsData);
         setShortlists(shortlistsData);
+        setSimilarPlayers(similarData?.similarPlayers ?? []);
         setInPipeline(
           pipelineData.some((entry) => entry.playerId === profileData.id)
         );
@@ -239,6 +266,18 @@ export function PlayerProfileView({ playerId }: PlayerProfileViewProps) {
                     {reports.length}
                   </Badge>
                 </TabsTrigger>
+                <TabsTrigger
+                  value="scorecards"
+                  className="gap-2 rounded-none px-4 py-2.5 text-xs font-semibold after:bg-primary data-active:text-primary"
+                >
+                  {t("tabs.liveScorecards")}
+                  <Badge
+                    variant="outline"
+                    className="border-border bg-secondary px-1.5 py-0 font-mono text-[10px]"
+                  >
+                    {scorecards.length}
+                  </Badge>
+                </TabsTrigger>
               </TabsList>
 
               <TabsContent value="overview" className="space-y-5 pt-1">
@@ -364,7 +403,22 @@ export function PlayerProfileView({ playerId }: PlayerProfileViewProps) {
                   onReportCreated={handleReportCreated}
                 />
               </TabsContent>
+
+              <TabsContent value="scorecards" className="pt-1">
+                <PlayerScorecardsSection
+                  playerId={player.id}
+                  playerName={player.fullName}
+                  scorecards={scorecards}
+                />
+              </TabsContent>
             </Tabs>
+
+            <SimilarPlayersSection
+              targetPlayerId={player.id}
+              targetPlayerName={player.fullName}
+              similarPlayers={similarPlayers}
+              loading={loading}
+            />
 
             <PlayerMatchLogsSection
               player={player}

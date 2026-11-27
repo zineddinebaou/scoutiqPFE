@@ -3,7 +3,7 @@ import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 import type { CreateClubPlayerDto } from './dto/create-player.dto.js';
-import type { PlayerScopeFilter, QueryPlayersDto } from './dto/query-players.dto.js';
+import type { ContractStatusFilter, PlayerScopeFilter, QueryPlayersDto } from './dto/query-players.dto.js';
 export interface DiscoveryHighlightMetric {
     key: 'scoutIqRating' | 'progressivePassesPer90' | 'xgPlusXaPer90' | 'tacklesPlusInterceptionsPer90';
     value: number;
@@ -21,9 +21,43 @@ export interface DiscoveryPlayerItem {
     clubName: string | null;
     minutesPlayed: number;
     marketValueEur: number | null;
+    contractExpiresAt: Date | null;
     scoutIqRating: number | null;
     isSynthetic: boolean;
     highlightMetric: DiscoveryHighlightMetric;
+}
+export interface SimilarPlayerMatch {
+    id: string;
+    workspaceId: string | null;
+    scope: PlayerScopeLabel;
+    fullName: string;
+    age: number | null;
+    nationality: string;
+    primaryPosition: string;
+    clubName: string | null;
+    marketValueEur: number | null;
+    contractExpiresAt: Date | null;
+    scoutIqRating: number | null;
+    minutesPlayed: number | null;
+    isSynthetic: boolean;
+    similarityScore: number;
+    marketValueDiffEur: number | null;
+    ageDiff: number | null;
+    isYounger: boolean;
+    isLowerValue: boolean;
+    isMoneyballBargain: boolean;
+}
+export interface SimilarPlayersResponse {
+    target: {
+        id: string;
+        fullName: string;
+        primaryPosition: string;
+        age: number | null;
+        marketValueEur: number | null;
+        contractExpiresAt: Date | null;
+        scoutIqRating: number | null;
+    };
+    similarPlayers: SimilarPlayerMatch[];
 }
 export interface DiscoveryCohortsResponse {
     minMinutesThreshold: number;
@@ -379,12 +413,14 @@ export declare class PlayersService {
             positionsRepresented: string[];
         };
     }>;
-    getDiscoveryCohorts(workspaceId: string, scope?: PlayerScopeFilter): Promise<DiscoveryCohortsResponse>;
+    findSimilarPlayers(id: string, workspaceId: string, limit?: number): Promise<SimilarPlayersResponse>;
+    getDiscoveryCohorts(workspaceId: string, scope?: PlayerScopeFilter, contractStatus?: ContractStatusFilter): Promise<DiscoveryCohortsResponse>;
     exportPlayerPdfDossier(playerId: string, workspaceMember: WorkspaceMemberContext, actorUserId?: string): Promise<{
         buffer: Buffer;
         filename: string;
     }>;
     private buildVisibilityWhere;
+    private buildContractStatusWhere;
     private buildScopeWhere;
     private buildWhereClause;
     private buildSqlOrderBy;

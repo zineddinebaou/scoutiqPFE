@@ -3,6 +3,7 @@ import { Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
+  IsDateString,
   IsEnum,
   IsInt,
   IsNumber,
@@ -12,6 +13,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 
 export class UpdateAdminPlayerDto {
@@ -76,6 +78,11 @@ export class UpdateAdminPlayerDto {
   @IsInt()
   @Min(0)
   marketValueEur?: number;
+
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsDateString()
+  contractExpiresAt?: string | null;
 
   @IsOptional()
   @IsString()

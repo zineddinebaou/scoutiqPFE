@@ -111,11 +111,11 @@ export function PlayerRadarChart({
     <div dir="ltr" className="w-full" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>
         <RadarChart cx="50%" cy="50%" outerRadius="72%" data={data}>
-          <PolarGrid stroke="#334155" strokeDasharray="3 3" />
+          <PolarGrid stroke="var(--border-elevated)" strokeDasharray="3 3" />
           <PolarAngleAxis
             dataKey="axisLabel"
             tick={{
-              fill: "#94A3B8",
+              fill: "var(--muted-foreground)",
               fontSize: 11,
               fontWeight: 500,
             }}

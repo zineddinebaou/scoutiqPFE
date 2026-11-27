@@ -25,6 +25,7 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
   const shortlistPlayerCount = vi.fn();
   const shortlistPlayerFindMany = vi.fn();
   const playerFindFirst = vi.fn();
+  const playerFindMany = vi.fn();
   const playerCount = vi.fn();
   const reportCreate = vi.fn();
   const reportFindMany = vi.fn();
@@ -44,6 +45,13 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
   const matchLogFindFirst = vi.fn();
   const matchLogCreate = vi.fn();
   const matchLogDeleteMany = vi.fn();
+  const matchScorecardFindMany = vi.fn();
+  const matchScorecardCreate = vi.fn();
+  const tacticalLineupFindMany = vi.fn();
+  const tacticalLineupFindFirst = vi.fn();
+  const tacticalLineupCreate = vi.fn();
+  const tacticalLineupUpdate = vi.fn();
+  const workspaceActivityCreate = vi.fn();
 
   const prismaMock = {
     shortlist: {
@@ -61,6 +69,7 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
     },
     player: {
       findFirst: playerFindFirst,
+      findMany: playerFindMany,
       count: playerCount,
     },
     scoutingReport: {
@@ -92,6 +101,19 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
       findFirst: matchLogFindFirst,
       create: matchLogCreate,
       deleteMany: matchLogDeleteMany,
+    },
+    matchScorecard: {
+      findMany: matchScorecardFindMany,
+      create: matchScorecardCreate,
+    },
+    tacticalLineup: {
+      findMany: tacticalLineupFindMany,
+      findFirst: tacticalLineupFindFirst,
+      create: tacticalLineupCreate,
+      update: tacticalLineupUpdate,
+    },
+    workspaceActivity: {
+      create: workspaceActivityCreate,
     },
   } as unknown as PrismaService;
 
@@ -364,5 +386,82 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
       '"Top target, ""box-to-box"" profile · لاعب وسط"',
     );
     expect(result.csv).toContain('8.3,HIGH');
+  });
+
+  it('creates a live match scorecard scoped by workspaceId with auto-computed overallRating', async () => {
+    playerFindFirst.mockResolvedValueOnce({ id: 'pl-1' });
+    matchScorecardCreate.mockResolvedValueOnce({
+      id: 'sc-1',
+      workspaceId: 'ws-a',
+      playerId: 'pl-1',
+      authorId: 'usr-1',
+      matchTitle: 'Arsenal vs Chelsea',
+      opponent: 'Chelsea FC',
+      matchDate: new Date('2026-11-27T00:00:00Z'),
+      minutesObserved: 85,
+      technicalRating: 8,
+      tacticalRating: 7,
+      physicalRating: 9,
+      mentalRating: 8,
+      overallRating: 8,
+      strengths: 'Clean First Touch, Press Resistant',
+      weaknesses: 'Late Tracking Back',
+      verdict: 'SIGN',
+      createdAt: new Date('2026-11-27T12:00:00Z'),
+      player: {
+        id: 'pl-1',
+        fullName: 'Rayan Cherki',
+        primaryPosition: 'AM',
+        isSynthetic: true,
+        currentClub: { name: 'Olympique Lyonnais' },
+      },
+      author: { id: 'usr-1', fullName: 'Lead Scout' },
+    });
+    workspaceActivityCreate.mockResolvedValueOnce({ id: 'act-1' });
+
+    const created = await service.createMatchScorecard('ws-a', 'usr-1', {
+      playerId: 'pl-1',
+      matchTitle: 'Arsenal vs Chelsea',
+      opponent: 'Chelsea FC',
+      matchDate: '2026-11-27',
+      minutesObserved: 85,
+      technicalRating: 8,
+      tacticalRating: 7,
+      physicalRating: 9,
+      mentalRating: 8,
+      strengths: 'Clean First Touch, Press Resistant',
+      weaknesses: 'Late Tracking Back',
+      verdict: 'SIGN',
+    });
+
+    expect(matchScorecardCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          workspaceId: 'ws-a',
+          authorId: 'usr-1',
+          playerId: 'pl-1',
+          overallRating: 8,
+          verdict: 'SIGN',
+        }),
+      }),
+    );
+    expect(created.overallRating).toBe(8);
+    expect(created.player.clubName).toBe('Olympique Lyonnais');
+  });
+
+  it('rejects saving a tactical lineup referencing players outside the workspace visibility scope', async () => {
+    playerFindMany.mockResolvedValueOnce([{ id: 'pl-visible' }]);
+
+    await expect(
+      service.saveTacticalLineup('ws-a', 'usr-1', {
+        name: 'Summer XI',
+        formation: '4-3-3',
+        slots: {
+          ST: { primaryPlayerId: 'pl-visible', backupPlayerId: 'pl-foreign' },
+        },
+      }),
+    ).rejects.toThrow(NotFoundException);
+
+    expect(tacticalLineupCreate).not.toHaveBeenCalled();
   });
 });

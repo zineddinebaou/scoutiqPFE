@@ -1,3 +1,26 @@
+export function parseOptionalCsvDate(raw) {
+    const trimmed = raw?.trim() ?? '';
+    if (!trimmed)
+        return null;
+    const ymdMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (ymdMatch) {
+        const year = Number.parseInt(ymdMatch[1], 10);
+        const month = Number.parseInt(ymdMatch[2], 10);
+        const day = Number.parseInt(ymdMatch[3], 10);
+        const date = new Date(Date.UTC(year, month - 1, day));
+        if (date.getUTCFullYear() !== year ||
+            date.getUTCMonth() !== month - 1 ||
+            date.getUTCDate() !== day) {
+            return undefined;
+        }
+        return date;
+    }
+    const parsed = new Date(trimmed);
+    if (Number.isNaN(parsed.getTime())) {
+        return undefined;
+    }
+    return parsed;
+}
 function parseCsvMatrix(rawCsv) {
     const text = rawCsv.replace(/^\uFEFF/, '');
     const matrix = [];

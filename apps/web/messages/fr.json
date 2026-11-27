@@ -56,6 +56,10 @@
         "EUR": "EUR €",
         "DZD": "DZD DA"
       }
+    },
+    "theme": {
+      "switchToLight": "Passer au thème clair",
+      "switchToDark": "Passer au thème sombre"
     }
   },
   "Navigation": {
@@ -74,8 +78,10 @@
       "assignments": "Missions",
       "reports": "Rapports de scouting",
       "matchLogs": "Fiches de match",
+      "liveScout": "Scorecard en direct",
       "analytics": "Analytique du département",
       "shortlists": "Shortlists",
+      "lineup": "Compo tactique",
       "pipeline": "Pipeline",
       "assistant": "Assistant IA",
       "notifications": "Notifications",
@@ -254,8 +260,19 @@
       "GLOBAL_CATALOG": "Catalogue mondial",
       "CLUB_PRIVATE": "Privé du club"
     },
+    "contractBadges": {
+      "FREE_AGENT": "Joueur libre",
+      "EXPIRING_6M": "Fin de contrat",
+      "ACTIVE": "Sous contrat"
+    },
     "filters": {
       "searchPlaceholder": "Rechercher un joueur, un club ou une nationalité...",
+      "contractStatusLabel": "Statut contractuel",
+      "contractOptions": {
+        "ALL": "Tous les contrats",
+        "EXPIRING_6M": "Expire < 6 mois",
+        "FREE_AGENT": "Joueurs libres"
+      },
       "scopeLabel": "Portée",
       "scopes": {
         "ALL": "Tous les joueurs",
@@ -303,6 +320,7 @@
       "assistsPer90": "P.D. / 90",
       "progPassesPer90": "Passes prog. / 90",
       "marketValue": "Valeur",
+      "contract": "Contrat",
       "rating": "ScoutIQ"
     },
     "pagination": {
@@ -392,7 +410,14 @@
     "tabs": {
       "overview": "Vue d'ensemble",
       "statistics": "Statistiques",
-      "reports": "Rapports de scouting"
+      "reports": "Rapports de scouting",
+      "liveScorecards": "Évaluations match"
+    },
+    "scorecards": {
+      "title": "Scorecards d'observation en direct",
+      "subtitle": "Historique chronologique des évaluations stade enregistrées pour {name}",
+      "logButton": "Saisir un scorecard",
+      "empty": "Aucun scorecard de match en direct enregistré pour ce joueur."
     },
     "radarTitle": "Radar des percentiles par poste",
     "radarSubtitle": "Évaluation de {name} par rapport au groupe {group} (0–100)",
@@ -480,7 +505,18 @@
     "submittingReport": "Enregistrement...",
     "reportCreated": "Rapport de scouting enregistré.",
     "reportError": "Impossible d'enregistrer le rapport.",
-    "validationRatingRange": "Les notes doivent être comprises entre 1 et 10."
+    "validationRatingRange": "Les notes doivent être comprises entre 1 et 10.",
+    "similar": {
+      "title": "Profils similaires (Moneyball Finder)",
+      "subtitle": "Meilleures alternatives statistiques classées par similarité cosinus normalisée sur 7 indicateurs avec {name}",
+      "cosineBadge": "SIMILARITÉ COSINUS · 7 MÉTRIQUES",
+      "empty": "Aucun profil comparable trouvé sur des postes compatibles.",
+      "matchPct": "Similarité {pct}%",
+      "moneyballBadge": "Opportunité Moneyball",
+      "ageLabel": "Âge",
+      "minutesShort": "Minutes",
+      "view": "Profil"
+    }
   },
   "Comparison": {
     "title": "Comparaison de joueurs",
@@ -566,6 +602,7 @@
       "club": "Club",
       "position": "Poste",
       "marketValue": "Valeur",
+      "contract": "Contrat",
       "rating": "ScoutIQ",
       "priority": "Priorité",
       "notes": "Notes",
@@ -1327,6 +1364,8 @@
       "ASSIGNMENT_COMPLETED": "Mission terminée",
       "REPORT_CREATED": "Rapport enregistré",
       "MATCH_LOG_CREATED": "Observation match enregistrée",
+      "SCORECARD_CREATED": "Scorecard match enregistré",
+      "LINEUP_SAVED": "Compo tactique enregistrée",
       "PIPELINE_MOVED": "Étape pipeline modifiée",
       "MEMBER_ADDED": "Membre ajouté",
       "SUBSCRIPTION_UPDATED": "Abonnement mis à jour",
@@ -1636,6 +1675,125 @@
       "importButton": "Importer dans le catalogue mondial",
       "uploadingButton": "Importation...",
       "toastSuccess": "Import CSV mondial terminé : {created} créés, {updated} mis à jour."
+    }
+  },
+  "Lineup": {
+    "title": "Constructeur tactique sur terrain",
+    "subtitle": "Associez vos cibles prioritaires et doublures directement sur un schéma tactique",
+    "printSheet": "Imprimer / Exporter la fiche tactique",
+    "saving": "Enregistrement...",
+    "saveButton": "Enregistrer la compo",
+    "savedSuccess": "Compo tactique « {name} » enregistrée.",
+    "saveError": "Impossible d'enregistrer la compo tactique.",
+    "savedLineupsLabel": "Compos enregistrées",
+    "newLineupOption": "Nouvelle compo tactique",
+    "defaultName": "XI Mercato Estival",
+    "nameLabel": "Nom de la compo",
+    "namePlaceholder": "ex. Plan Équipe Première 2026",
+    "formationLabel": "Système tactique",
+    "kpi": {
+      "startersAssigned": "Titulaires assignés",
+      "totalSquadValue": "Valeur projetée du XI",
+      "meanRating": "Note ScoutIQ moyenne"
+    },
+    "pitchHint": "Cliquez sur un poste pour assigner un titulaire cible et sa doublure",
+    "backupPrefix": "Doublure",
+    "assignSlot": "Assigner joueur",
+    "modal": {
+      "title": "Assigner le poste : {slot}",
+      "description": "Choisissez une cible principale ou une doublure depuis votre catalogue et vos shortlists.",
+      "close": "Fermer",
+      "primaryTarget": "Cible principale",
+      "backupTarget": "Option doublure",
+      "unassigned": "Non assigné",
+      "clear": "Retirer du poste",
+      "searchPlaceholder": "Rechercher par nom, club ou poste...",
+      "filters": {
+        "ALL": "Tous les joueurs",
+        "POSITION": "Même poste",
+        "SHORTLISTS": "En shortlist"
+      },
+      "empty": "Aucun joueur ne correspond au filtre actif.",
+      "shortlistBadge": "Shortlist",
+      "setPrimary": "Titulaire",
+      "setBackup": "Doublure",
+      "done": "Terminer"
+    }
+  },
+  "LiveScout": {
+    "title": "Scorecard Match en Direct",
+    "stadiumBadge": "Mode Stade",
+    "subtitle": "Saisie mobile rapide en tribune avec notes sur 4 piliers, tags tactiques et verdict immédiat",
+    "viewPlayerProfile": "Onglet Scorecards du joueur",
+    "loadError": "Impossible de charger les données d'observation.",
+    "viewerNotice": "Les comptes Lecteur peuvent consulter les scorecards mais pas en soumettre de nouveaux.",
+    "validationMissing": "Sélectionnez un joueur et renseignez le match, l'adversaire, les forces et les faiblesses.",
+    "submitSuccess": "Scorecard enregistré pour {player} ({rating} note globale).",
+    "submitError": "Impossible d'enregistrer le scorecard.",
+    "form": {
+      "title": "Évaluation en tribune",
+      "overallLabel": "Note globale",
+      "playerLabel": "Joueur observé",
+      "playerPlaceholder": "Sélectionner un joueur...",
+      "matchTitleLabel": "Intitulé du match",
+      "matchTitlePlaceholder": "ex. Arsenal vs Chelsea",
+      "opponentLabel": "Adversaire",
+      "opponentPlaceholder": "ex. Chelsea FC",
+      "matchDateLabel": "Date du match",
+      "minutesLabel": "Minutes observées",
+      "pillarsTitle": "Notes sur 4 piliers",
+      "strengthsLabel": "Points forts clés",
+      "quickTapHint": "Appuyez pour ajouter",
+      "strengthsPlaceholder": "Sélectionnez des tags ou rédigez vos notes...",
+      "weaknessesLabel": "Axes de vigilance / Faiblesses",
+      "weaknessesPlaceholder": "Sélectionnez des tags ou ajoutez des observations...",
+      "verdictLabel": "Verdict de recrutement",
+      "submitButton": "Enregistrer le scorecard",
+      "submitting": "Enregistrement..."
+    },
+    "pillars": {
+      "technical": "Technique",
+      "tactical": "Tactique",
+      "physical": "Physique",
+      "mental": "Mental"
+    },
+    "pillarsShort": {
+      "technical": "TECH",
+      "tactical": "TACT",
+      "physical": "PHYS",
+      "mental": "MENT"
+    },
+    "verdicts": {
+      "SIGN": "SIGNER",
+      "MONITOR": "SUIVRE",
+      "PASS": "ÉCARTER"
+    },
+    "strengthTags": {
+      "firstTouch": "Première touche propre",
+      "pressResistance": "Résistance au pressing",
+      "lineBreaking": "Passes cassant les lignes",
+      "defending1v1": "Solide en 1c1 défensif",
+      "aerialDominance": "Domination aérienne",
+      "transitionPace": "Vitesse en transition",
+      "spatialAwareness": "Lecture des espaces",
+      "workRate": "Volume de courses"
+    },
+    "weaknessTags": {
+      "weakFoot": "Dépendance pied fort",
+      "decisionSpeed": "Prise de décision lente",
+      "trackingBack": "Repli défensif tardif",
+      "aerialTiming": "Timing aérien",
+      "lateFatigue": "Baisse physique en fin de match",
+      "positionalDiscipline": "Indiscipline de placement",
+      "finalBall": "Dernier geste irrégulier",
+      "foulRisk": "Prise de fautes risquées"
+    },
+    "feed": {
+      "title": "Scorecards récents",
+      "selectedOnly": "Joueur sélectionné",
+      "allPlayers": "Tous les joueurs",
+      "empty": "Aucun scorecard de match enregistré pour le moment.",
+      "vsOpponent": "contre {opponent}"
     }
   }
 }

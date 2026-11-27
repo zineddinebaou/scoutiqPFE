@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import { PreferredFoot } from '@prisma/client';
 import { Type } from 'class-transformer';
-import { IsArray, IsBoolean, IsEnum, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min, MinLength, } from 'class-validator';
+import { IsArray, IsBoolean, IsDateString, IsEnum, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateIf, } from 'class-validator';
 export class UpdateAdminPlayerDto {
     fullName;
     age;
@@ -22,6 +22,7 @@ export class UpdateAdminPlayerDto {
     leagueName;
     country;
     marketValueEur;
+    contractExpiresAt;
     dataSource;
     isSynthetic;
     seasonLabel;
@@ -115,6 +116,12 @@ __decorate([
     Min(0),
     __metadata("design:type", Number)
 ], UpdateAdminPlayerDto.prototype, "marketValueEur", void 0);
+__decorate([
+    IsOptional(),
+    ValidateIf((_, value) => value !== null),
+    IsDateString(),
+    __metadata("design:type", Object)
+], UpdateAdminPlayerDto.prototype, "contractExpiresAt", void 0);
 __decorate([
     IsOptional(),
     IsString(),

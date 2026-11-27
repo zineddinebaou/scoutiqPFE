@@ -562,6 +562,9 @@ let AdminService = class AdminService {
                     preferredFoot: dto.preferredFoot ?? null,
                     currentClubId: clubId,
                     marketValueEur: dto.marketValueEur ?? null,
+                    contractExpiresAt: dto.contractExpiresAt
+                        ? new Date(dto.contractExpiresAt)
+                        : null,
                     dataSource,
                     isSynthetic,
                     dataConfidence: dto.minutesPlayed
@@ -701,6 +704,13 @@ let AdminService = class AdminService {
                         : {}),
                     ...(dto.marketValueEur !== undefined
                         ? { marketValueEur: dto.marketValueEur }
+                        : {}),
+                    ...(dto.contractExpiresAt !== undefined
+                        ? {
+                            contractExpiresAt: dto.contractExpiresAt
+                                ? new Date(dto.contractExpiresAt)
+                                : null,
+                        }
                         : {}),
                     ...(clubId !== existing.currentClubId
                         ? { currentClubId: clubId }
@@ -888,6 +898,7 @@ let AdminService = class AdminService {
             heightCm: player.heightCm,
             preferredFoot: player.preferredFoot,
             marketValueEur: player.marketValueEur,
+            contractExpiresAt: player.contractExpiresAt,
             dataSource: player.dataSource,
             isSynthetic: player.isSynthetic,
             clubId: player.currentClub?.id ?? null,

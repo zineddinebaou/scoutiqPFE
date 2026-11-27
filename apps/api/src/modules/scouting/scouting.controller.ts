@@ -22,12 +22,15 @@ import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { AddShortlistPlayerDto } from './dto/add-shortlist-player.dto.js';
 import { CreateAssignmentDto } from './dto/create-assignment.dto.js';
 import { CreateMatchLogDto } from './dto/create-match-log.dto.js';
+import { CreateMatchScorecardDto } from './dto/create-match-scorecard.dto.js';
 import { CreatePipelineEntryDto } from './dto/create-pipeline-entry.dto.js';
 import { CreateScoutingReportDto } from './dto/create-scouting-report.dto.js';
 import { CreateShortlistDto } from './dto/create-shortlist.dto.js';
 import { QueryAssignmentsDto } from './dto/query-assignments.dto.js';
 import { QueryMatchLogsDto } from './dto/query-match-logs.dto.js';
+import { QueryMatchScorecardsDto } from './dto/query-match-scorecards.dto.js';
 import { QueryReportsDto } from './dto/query-reports.dto.js';
+import { SaveTacticalLineupDto } from './dto/save-tactical-lineup.dto.js';
 import { UpdateAssignmentStatusDto } from './dto/update-assignment-status.dto.js';
 import { UpdatePipelineStageDto } from './dto/update-pipeline-stage.dto.js';
 import { ScoutingService } from './scouting.service.js';
@@ -225,6 +228,59 @@ export class ScoutingController {
     @Param('id') matchLogId: string,
   ) {
     return this.scoutingService.deleteMatchLog(workspaceMember, matchLogId);
+  }
+
+  // -------------------------------------------------------------------------
+  // Live Match Scorecards (Mobile Stadium Mode)
+  // -------------------------------------------------------------------------
+
+  @Get('scorecards')
+  listMatchScorecards(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @Query() query: QueryMatchScorecardsDto,
+  ) {
+    return this.scoutingService.listMatchScorecards(workspaceId, query);
+  }
+
+  @Post('scorecards')
+  @Roles(
+    WorkspaceRole.CLUB_ADMIN,
+    WorkspaceRole.SPORTING_DIRECTOR,
+    WorkspaceRole.HEAD_SCOUT,
+    WorkspaceRole.SCOUT,
+    WorkspaceRole.ANALYST,
+  )
+  createMatchScorecard(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: CreateMatchScorecardDto,
+  ) {
+    return this.scoutingService.createMatchScorecard(workspaceId, userId, dto);
+  }
+
+  // -------------------------------------------------------------------------
+  // Tactical Pitch Lineups
+  // -------------------------------------------------------------------------
+
+  @Get('lineups')
+  listTacticalLineups(@CurrentWorkspace('workspaceId') workspaceId: string) {
+    return this.scoutingService.listTacticalLineups(workspaceId);
+  }
+
+  @Post('lineups')
+  @Roles(
+    WorkspaceRole.CLUB_ADMIN,
+    WorkspaceRole.SPORTING_DIRECTOR,
+    WorkspaceRole.HEAD_SCOUT,
+    WorkspaceRole.SCOUT,
+    WorkspaceRole.ANALYST,
+  )
+  saveTacticalLineup(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @CurrentUser('id') userId: string,
+    @Body() dto: SaveTacticalLineupDto,
+  ) {
+    return this.scoutingService.saveTacticalLineup(workspaceId, userId, dto);
   }
 
   // -------------------------------------------------------------------------

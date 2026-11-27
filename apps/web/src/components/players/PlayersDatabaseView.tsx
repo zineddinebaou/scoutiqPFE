@@ -41,6 +41,7 @@ const INITIAL_FILTERS: PlayerFiltersState = {
   search: "",
   position: "ALL",
   scope: "ALL",
+  contractStatus: "ALL",
   maxAge: "",
   minMinutes: "",
   sortBy: "scoutIqRating",
@@ -80,6 +81,9 @@ export function PlayersDatabaseView() {
     if (filters.search.trim()) params.set("search", filters.search.trim());
     if (filters.position !== "ALL") params.set("position", filters.position);
     if (filters.scope !== "ALL") params.set("scope", filters.scope);
+    if (filters.contractStatus !== "ALL") {
+      params.set("contractStatus", filters.contractStatus);
+    }
     if (filters.maxAge) params.set("maxAge", filters.maxAge);
     if (filters.minMinutes) params.set("minMinutes", filters.minMinutes);
     params.set("sortBy", filters.sortBy);
@@ -151,6 +155,7 @@ export function PlayersDatabaseView() {
     filters.search.trim().length > 0 ||
     filters.position !== "ALL" ||
     filters.scope !== "ALL" ||
+    filters.contractStatus !== "ALL" ||
     filters.maxAge !== "" ||
     filters.minMinutes !== "" ||
     filters.sortBy !== "scoutIqRating";

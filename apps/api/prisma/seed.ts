@@ -63,6 +63,7 @@ interface PlayerSeedSpec {
   competitionId: string;
   marketValueEur: number;
   contractYear: number;
+  contractOffsetDays?: number | null;
   stats: RawStatSeed;
 }
 
@@ -333,6 +334,7 @@ const PLAYERS: PlayerSeedSpec[] = [
     competitionId: 'seed-comp-alg-l1',
     marketValueEur: 780000,
     contractYear: 2027,
+    contractOffsetDays: 75,
     stats: {
       appearances: 19,
       starts: 18,
@@ -883,6 +885,7 @@ const PLAYERS: PlayerSeedSpec[] = [
     competitionId: 'seed-comp-caf-cl',
     marketValueEur: 1320000,
     contractYear: 2027,
+    contractOffsetDays: 120,
     stats: {
       appearances: 20,
       starts: 18,
@@ -947,6 +950,7 @@ const PLAYERS: PlayerSeedSpec[] = [
     competitionId: 'seed-comp-alg-l1',
     marketValueEur: 740000,
     contractYear: 2027,
+    contractOffsetDays: null,
     stats: {
       appearances: 21,
       starts: 19,
@@ -1038,13 +1042,20 @@ async function main() {
       peerBuckets.set(group, list);
     }
 
-    const now = new Date('2026-11-25T12:00:00Z');
+    const now = new Date();
 
     for (const p of PLAYERS) {
       const sampleSizeSufficient = p.stats.minutesPlayed >= 900;
       const dataConfidence = sampleSizeSufficient
         ? round2(Math.min(0.98, 0.72 + (p.stats.minutesPlayed / 2200) * 0.26))
         : round2(Math.max(0.35, (p.stats.minutesPlayed / 900) * 0.65));
+
+      const resolvedContractExpiresAt =
+        p.contractOffsetDays === null
+          ? null
+          : p.contractOffsetDays !== undefined
+            ? new Date(now.getTime() + p.contractOffsetDays * 24 * 60 * 60 * 1000)
+            : new Date(Date.UTC(p.contractYear, 5, 30));
 
       await prisma.player.upsert({
         where: { id: p.id },
@@ -1058,7 +1069,7 @@ async function main() {
           preferredFoot: p.preferredFoot,
           currentClubId: p.clubId,
           marketValueEur: p.marketValueEur,
-          contractExpiresAt: new Date(Date.UTC(p.contractYear, 5, 30)),
+          contractExpiresAt: resolvedContractExpiresAt,
           dataSource: DATA_SOURCE,
           isSynthetic: true,
           dataConfidence,
@@ -1075,7 +1086,7 @@ async function main() {
           preferredFoot: p.preferredFoot,
           currentClubId: p.clubId,
           marketValueEur: p.marketValueEur,
-          contractExpiresAt: new Date(Date.UTC(p.contractYear, 5, 30)),
+          contractExpiresAt: resolvedContractExpiresAt,
           dataSource: DATA_SOURCE,
           isSynthetic: true,
           dataConfidence,
