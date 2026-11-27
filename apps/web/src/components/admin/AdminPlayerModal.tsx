@@ -172,7 +172,7 @@ export function AdminPlayerModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="max-h-[90vh] overflow-y-auto border border-border-elevated bg-[#111921] text-card-foreground sm:max-w-2xl"
+        className="max-h-[90vh] overflow-y-auto border border-slate-200 bg-white text-slate-900 shadow-xl dark:border-border-elevated dark:bg-[#111921] dark:text-card-foreground sm:max-w-2xl"
       >
         <DialogHeader>
           <div className="flex items-start justify-between gap-3">

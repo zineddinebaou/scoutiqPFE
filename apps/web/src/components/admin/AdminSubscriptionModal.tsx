@@ -114,7 +114,7 @@ export function AdminSubscriptionModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="border border-border-elevated bg-[#111921] text-card-foreground sm:max-w-md"
+        className="border border-slate-200 bg-white text-slate-900 shadow-xl dark:border-border-elevated dark:bg-[#111921] dark:text-card-foreground sm:max-w-md"
       >
         <DialogHeader>
           <div className="flex items-start justify-between gap-3">

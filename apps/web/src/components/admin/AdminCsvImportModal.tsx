@@ -148,7 +148,7 @@ export function AdminCsvImportModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="max-h-[90vh] overflow-y-auto border border-border-elevated bg-[#111921] text-card-foreground sm:max-w-xl"
+        className="max-h-[90vh] overflow-y-auto border border-slate-200 bg-white text-slate-900 shadow-xl dark:border-border-elevated dark:bg-[#111921] dark:text-card-foreground sm:max-w-xl"
       >
         <DialogHeader className="flex flex-row items-start justify-between gap-4 border-b border-[#1E293B] pb-3">
           <div className="space-y-1 text-start">
@@ -179,8 +179,8 @@ export function AdminCsvImportModal({
 
         <div className="space-y-4 py-1">
           {/* Global SaaS Scope Notice */}
-          <div className="flex items-start gap-2.5 rounded-md border border-[#0EA5E9]/30 bg-[#0EA5E9]/10 p-3 text-xs text-[#E2E8F0]">
-            <Globe className="mt-0.5 size-4 shrink-0 text-[#0EA5E9]" />
+          <div className="flex items-start gap-2.5 rounded-md border border-sky-200 bg-sky-50/80 p-3 text-xs text-slate-800 dark:border-[#0EA5E9]/30 dark:bg-[#0EA5E9]/10 dark:text-[#E2E8F0]">
+            <Globe className="mt-0.5 size-4 shrink-0 text-sky-700 dark:text-[#0EA5E9]" />
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold text-foreground">
@@ -188,7 +188,7 @@ export function AdminCsvImportModal({
                 </span>
                 <Badge
                   variant="outline"
-                  className="rounded-[4px] border-[#0EA5E9]/40 bg-[#0B1116] font-mono text-[10px] text-[#0EA5E9]"
+                  className="rounded-[4px] border-sky-200 bg-white font-mono text-[10px] text-sky-700 dark:border-[#0EA5E9]/40 dark:bg-[#0B1116] dark:text-[#0EA5E9]"
                 >
                   workspaceId = null
                 </Badge>

@@ -206,8 +206,8 @@ export function PricingView() {
                   className={cn(
                     "rounded-xs px-2 py-1 font-mono text-[11px] font-semibold uppercase transition-colors",
                     locale === code
-                      ? "bg-[#1E293B] text-[#F1F5F9]"
-                      : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                      ? "bg-emerald-50 text-emerald-700 dark:bg-[#1E293B] dark:text-[#F1F5F9]"
+                      : "text-slate-600 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]"
                   )}
                 >
                   {code}

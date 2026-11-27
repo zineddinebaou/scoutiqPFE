@@ -299,7 +299,7 @@ export function AdminDashboardView() {
 
   return (
     <AppShell>
-      <div className="space-y-5 bg-[#0B1116]">
+      <div className="space-y-5">
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
@@ -559,8 +559,8 @@ export function AdminDashboardView() {
             <div className="overflow-hidden rounded-md border border-[#1E293B] bg-[#111921]">
               <div className="overflow-x-auto">
                 <Table>
-                  <TableHeader className="bg-[#0B1116]">
-                    <TableRow className="border-[#1E293B] hover:bg-transparent">
+                  <TableHeader className="bg-slate-50 dark:bg-[#0B1116]">
+                    <TableRow className="border-slate-200 hover:bg-transparent dark:border-[#1E293B]">
                       <TableHead className="text-start text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                         {t("workspaces.columns.club")}
                       </TableHead>
@@ -822,8 +822,8 @@ export function AdminDashboardView() {
             <div className="overflow-hidden rounded-md border border-[#1E293B] bg-[#111921]">
               <div className="overflow-x-auto">
                 <Table>
-                  <TableHeader className="bg-[#0B1116]">
-                    <TableRow className="border-[#1E293B] hover:bg-transparent">
+                  <TableHeader className="bg-slate-50 dark:bg-[#0B1116]">
+                    <TableRow className="border-slate-200 hover:bg-transparent dark:border-[#1E293B]">
                       <TableHead className="text-start text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                         {t("players.columns.player")}
                       </TableHead>
@@ -1065,7 +1065,7 @@ export function AdminDashboardView() {
         >
           <DialogContent
             showCloseButton={false}
-            className="border border-border-elevated bg-[#111921] text-card-foreground sm:max-w-md"
+            className="border border-slate-200 bg-white text-slate-900 shadow-xl dark:border-border-elevated dark:bg-[#111921] dark:text-card-foreground sm:max-w-md"
           >
             <DialogHeader>
               <DialogTitle className="text-base font-semibold text-foreground">

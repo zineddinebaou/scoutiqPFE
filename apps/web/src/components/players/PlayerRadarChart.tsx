@@ -45,7 +45,7 @@ function CustomRadarTooltip({
   if (!active || !payload || payload.length === 0) return null;
 
   return (
-    <div className="rounded-lg border border-border bg-secondary/95 px-3 py-2 text-xs shadow-xl backdrop-blur-xs">
+    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg dark:border-border dark:bg-secondary/95 dark:shadow-xl dark:backdrop-blur-xs">
       <p className="mb-1.5 font-semibold text-foreground">{label}</p>
       <div className="space-y-1">
         {payload.map((entry) => {
@@ -115,7 +115,7 @@ export function PlayerRadarChart({
           <PolarAngleAxis
             dataKey="axisLabel"
             tick={{
-              fill: "var(--muted-foreground)",
+              fill: "var(--text-secondary)",
               fontSize: 11,
               fontWeight: 500,
             }}
@@ -125,7 +125,7 @@ export function PlayerRadarChart({
             domain={[0, 100]}
             tickCount={5}
             tick={{
-              fill: "#64748B",
+              fill: "var(--text-muted)",
               fontSize: 10,
             }}
             axisLine={false}

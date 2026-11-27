@@ -33,12 +33,12 @@ export function CurrencySwitcher({
           : tCommon("currency.label")
       }
       className={cn(
-        "flex h-8 items-center gap-0.5 rounded-[6px] border border-[#1E293B] bg-[#0F1623] p-0.5",
+        "flex h-8 items-center gap-0.5 rounded-[6px] border border-slate-200 bg-slate-100/80 p-0.5 dark:border-[#1E293B] dark:bg-[#0F1623]",
         className
       )}
     >
       {!compact && (
-        <Coins className="ms-1.5 me-0.5 hidden size-3.5 text-[#10B981] sm:block" />
+        <Coins className="ms-1.5 me-0.5 hidden size-3.5 text-[#059669] dark:text-[#10B981] sm:block" />
       )}
       {CURRENCIES.map((code) => {
         const active = currency === code;
@@ -51,8 +51,8 @@ export function CurrencySwitcher({
             className={cn(
               "cursor-pointer rounded-[4px] px-2 py-1 font-mono text-[11px] font-semibold transition-colors",
               active
-                ? "bg-[#10B981]/15 text-[#10B981]"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-emerald-50 text-emerald-700 shadow-xs dark:bg-[#10B981]/15 dark:text-[#10B981] dark:shadow-none"
+                : "text-slate-600 hover:text-slate-900 dark:text-muted-foreground dark:hover:text-foreground"
             )}
           >
             {tCommon(`currency.short.${code}`)}

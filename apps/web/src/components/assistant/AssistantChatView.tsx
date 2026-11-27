@@ -197,7 +197,7 @@ export function AssistantChatView() {
         </header>
 
         {/* Scrollable Conversation Thread */}
-        <div className="flex-1 space-y-5 overflow-y-auto rounded-xl border border-border bg-secondary/35 p-4 sm:p-6">
+        <div className="flex-1 space-y-5 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-border dark:bg-secondary/35 sm:p-6">
           {messages.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center py-8 text-center">
               <div className="mb-4 flex size-12 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
@@ -274,10 +274,10 @@ export function AssistantChatView() {
                       className={cn(
                         "max-w-3xl rounded-xl border px-4 py-3 text-sm leading-relaxed",
                         isUser
-                          ? "border-primary/35 bg-primary/15 text-foreground"
+                          ? "border-[#059669] bg-[#059669] text-white shadow-xs dark:border-primary/35 dark:bg-primary/15 dark:text-foreground"
                           : msg.isError
-                            ? "border-signal-crimson/40 bg-signal-crimson/10 text-signal-crimson"
-                            : "border-border bg-card text-foreground"
+                            ? "border-red-200 bg-red-50 text-red-700 dark:border-signal-crimson/40 dark:bg-signal-crimson/10 dark:text-signal-crimson"
+                            : "border-slate-200 bg-white text-slate-900 shadow-xs dark:border-border dark:bg-card dark:text-foreground"
                       )}
                     >
                       <div className="whitespace-pre-wrap text-start">
@@ -402,7 +402,7 @@ export function AssistantChatView() {
               onKeyDown={handleKeyDown}
               placeholder={t("inputPlaceholder")}
               aria-label={t("inputPlaceholder")}
-              className="min-h-12 flex-1 resize-none border-border bg-secondary text-sm text-foreground placeholder:text-muted-foreground/70"
+              className="min-h-12 flex-1 resize-none border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-[#059669] dark:border-border dark:bg-secondary dark:text-foreground dark:placeholder:text-muted-foreground/70"
             />
             <Button
               type="submit"

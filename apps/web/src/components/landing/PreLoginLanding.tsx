@@ -487,7 +487,7 @@ export function PreLoginLanding() {
                             )
                           ).join(" ")}
                           fill="none"
-                          stroke="#1E293B"
+                          stroke="var(--border-elevated)"
                           strokeWidth="1"
                         />
                       ))}
@@ -507,7 +507,7 @@ export function PreLoginLanding() {
                             y1="100"
                             x2={end[0]}
                             y2={end[1]}
-                            stroke="#1E293B"
+                            stroke="var(--border-elevated)"
                             strokeWidth="1"
                           />
                         );

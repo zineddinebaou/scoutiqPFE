@@ -110,7 +110,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 w-full shrink-0 items-center justify-between gap-4 border-b border-[#1E293B] bg-[#090D16] px-4 lg:px-6">
+    <header className="sticky top-0 z-40 flex h-14 w-full shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 dark:border-[#1E293B] dark:bg-[#090D16] lg:px-6">
       {/* Start Cluster: Mobile Menu + Breadcrumbs + Command Search */}
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <Button
@@ -144,9 +144,9 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
             type="search"
             placeholder={tCommon("searchPlaceholder")}
             aria-label={tCommon("searchPlaceholder")}
-            className="h-8 w-full rounded-[6px] border border-[#1E293B] bg-[#0F1623] ps-8 pe-11 text-xs text-foreground placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
+            className="h-8 w-full rounded-[6px] border border-slate-200 bg-slate-100/80 ps-8 pe-11 text-xs text-slate-900 placeholder:text-slate-500 focus-visible:border-emerald-600 focus-visible:ring-1 focus-visible:ring-emerald-600/30 dark:border-[#1E293B] dark:bg-[#0F1623] dark:text-foreground dark:placeholder:text-muted-foreground/70 dark:focus-visible:border-ring dark:focus-visible:ring-ring"
           />
-          <kbd className="pointer-events-none absolute end-2 rounded-[4px] border border-[#1E293B] bg-[#151E2E] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+          <kbd className="pointer-events-none absolute end-2 rounded-[4px] border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:border-[#1E293B] dark:bg-[#151E2E] dark:text-muted-foreground">
             {tCommon("shortcutSearch")}
           </kbd>
         </div>
@@ -157,7 +157,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
         {activeWorkspace && (
           <Badge
             variant="outline"
-            className="hidden h-8 items-center gap-1.5 rounded-[6px] border-[#1E293B] bg-[#0F1623] px-2.5 text-xs font-medium text-foreground xl:inline-flex"
+            className="hidden h-8 items-center gap-1.5 rounded-[6px] border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-900 dark:border-[#1E293B] dark:bg-[#0F1623] dark:text-foreground xl:inline-flex"
           >
             <Shield className="size-3.5 text-primary" />
             <span className="max-w-44 truncate">{activeWorkspace.name}</span>
@@ -166,7 +166,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
 
         <Badge
           variant="outline"
-          className="hidden h-8 items-center gap-1.5 rounded-[6px] border-[#1E293B] bg-[#0F1623] px-2.5 font-sans text-xs font-medium text-foreground md:inline-flex"
+          className="hidden h-8 items-center gap-1.5 rounded-[6px] border-slate-200 bg-slate-50 px-2.5 font-sans text-xs font-medium text-slate-900 dark:border-[#1E293B] dark:bg-[#0F1623] dark:text-foreground md:inline-flex"
         >
           <CalendarRange className="size-3.5 text-signal-cyan" />
           <span>{tCommon("activeWindow")}</span>
@@ -204,7 +204,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
           >
             <Bell className="size-4" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -end-0.5 inline-flex min-w-4 items-center justify-center rounded-full bg-signal-amber px-1 font-mono text-[9px] leading-4 font-bold text-slate-950 tabular-nums">
+              <span className="absolute -top-0.5 -end-0.5 inline-flex min-w-4 items-center justify-center rounded-full bg-amber-600 px-1 font-mono text-[9px] leading-4 font-bold text-white tabular-nums dark:bg-signal-amber dark:text-slate-950">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
@@ -331,7 +331,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
                 variant="ghost"
                 size="sm"
                 aria-label={tCommon("language")}
-                className="h-8 gap-1.5 rounded-[6px] border border-[#1E293B] bg-[#0F1623] px-2.5 text-foreground hover:border-[#334155] hover:bg-[#151E2E]"
+                className="h-8 gap-1.5 rounded-[6px] border border-slate-200 bg-slate-50 px-2.5 text-slate-900 hover:border-slate-300 hover:bg-slate-100 dark:border-[#1E293B] dark:bg-[#0F1623] dark:text-foreground dark:hover:border-[#334155] dark:hover:bg-[#151E2E]"
               />
             }
           >

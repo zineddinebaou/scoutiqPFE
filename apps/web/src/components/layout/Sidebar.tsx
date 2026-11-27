@@ -69,7 +69,7 @@ export function Sidebar({
     <aside
       aria-label={tCommon("primaryNavigationAria")}
       className={cn(
-        "fixed inset-y-0 start-0 z-50 flex flex-col justify-between border-e border-[#1E293B] bg-[#090D16] transition-[width] duration-200",
+        "fixed inset-y-0 start-0 z-50 flex flex-col justify-between border-e border-slate-200 bg-white transition-[width] duration-200 dark:border-[#1E293B] dark:bg-[#090D16]",
         collapsed ? "lg:w-16" : "lg:w-60",
         mobileOpen ? "flex w-64" : "hidden lg:flex"
       )}
@@ -78,7 +78,7 @@ export function Sidebar({
         {/* Brand Header */}
         <div
           className={cn(
-            "flex h-14 shrink-0 items-center border-b border-[#1E293B] px-3",
+            "flex h-14 shrink-0 items-center border-b border-slate-200 px-3 dark:border-[#1E293B]",
             collapsed ? "lg:justify-center lg:px-2" : "justify-between"
           )}
         >
@@ -125,7 +125,7 @@ export function Sidebar({
 
         {/* Expand Trigger when Collapsed */}
         {collapsed && (
-          <div className="hidden justify-center border-b border-[#1E293B] py-2 lg:flex">
+          <div className="hidden justify-center border-b border-slate-200 py-2 dark:border-[#1E293B] lg:flex">
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -157,7 +157,7 @@ export function Sidebar({
                     type="button"
                     aria-label={tCommon("switchWorkspace")}
                     className={cn(
-                      "flex w-full cursor-pointer items-center gap-2.5 rounded-[6px] border border-[#1E293B] bg-[#0F1623] p-2 text-start transition-colors hover:border-[#334155] hover:bg-[#151E2E]",
+                      "flex w-full cursor-pointer items-center gap-2.5 rounded-[6px] border border-slate-200 bg-slate-50/90 p-2 text-start transition-colors hover:border-slate-300 hover:bg-slate-100 dark:border-[#1E293B] dark:bg-[#0F1623] dark:hover:border-[#334155] dark:hover:bg-[#151E2E]",
                       collapsed ? "lg:justify-center lg:p-1.5" : "justify-between"
                     )}
                   />
@@ -287,16 +287,16 @@ export function Sidebar({
                           "group flex items-center gap-2.5 rounded-s-none rounded-e-[6px] border-s-2 px-2.5 py-1.5 text-[13px] transition-colors",
                           collapsed && "lg:justify-center lg:rounded-[6px] lg:border-s-0 lg:px-0 lg:py-2",
                           active
-                            ? "border-primary bg-[#151E2E] font-medium text-foreground"
-                            : "border-transparent text-muted-foreground hover:bg-[#0F1623] hover:text-foreground"
+                            ? "border-[#059669] bg-emerald-50 font-semibold text-emerald-700 dark:border-primary dark:bg-[#151E2E] dark:font-medium dark:text-foreground"
+                            : "border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-muted-foreground dark:hover:bg-[#0F1623] dark:hover:text-foreground"
                         )}
                       >
                         <Icon
                           className={cn(
                             "size-4 shrink-0",
                             active
-                              ? "text-primary"
-                              : item.accentIcon && "text-primary"
+                              ? "text-emerald-700 dark:text-primary"
+                              : item.accentIcon && "text-[#059669] dark:text-primary"
                           )}
                         />
                         {(!collapsed || mobileOpen) && (
@@ -312,7 +312,7 @@ export function Sidebar({
                         {(!collapsed || mobileOpen) && badgeText && (
                           <span
                             className={cn(
-                              "tabular-metric rounded-[4px] border border-[#1E293B] bg-[#0F1623] px-1.5 py-0.5 font-mono text-[10px] font-medium text-primary",
+                              "tabular-metric rounded-[4px] border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:border-[#1E293B] dark:bg-[#0F1623] dark:text-primary",
                               collapsed && "lg:hidden"
                             )}
                           >
@@ -344,7 +344,7 @@ export function Sidebar({
       </div>
 
       {/* Bottom Connection Footer */}
-      <div className="shrink-0 space-y-2 border-t border-[#1E293B] p-3">
+      <div className="shrink-0 space-y-2 border-t border-slate-200 p-3 dark:border-[#1E293B]">
         {isSuperAdmin &&
           (!collapsed || mobileOpen ? (
             <Link
@@ -354,11 +354,11 @@ export function Sidebar({
               className={cn(
                 "flex items-center gap-2 rounded-[6px] border px-2.5 py-1.5 text-xs font-medium transition-colors",
                 isRouteActive("/admin")
-                  ? "border-primary/40 bg-primary/15 text-primary"
-                  : "border-[#1E293B] bg-[#0F1623] text-muted-foreground hover:border-[#334155] hover:text-foreground"
+                  ? "border-emerald-200 bg-emerald-50 font-semibold text-emerald-700 dark:border-primary/40 dark:bg-primary/15 dark:text-primary"
+                  : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-[#1E293B] dark:bg-[#0F1623] dark:text-muted-foreground dark:hover:border-[#334155] dark:hover:text-foreground"
               )}
             >
-              <ShieldCheck className="size-3.5 shrink-0 text-[#10B981]" />
+              <ShieldCheck className="size-3.5 shrink-0 text-[#059669] dark:text-[#10B981]" />
               <span className="truncate">{tNav("items.platformAdmin")}</span>
             </Link>
           ) : (
@@ -372,13 +372,13 @@ export function Sidebar({
                       className={cn(
                         "flex size-8 items-center justify-center rounded-md border transition-colors",
                         isRouteActive("/admin")
-                          ? "border-primary/40 bg-primary/15 text-primary"
-                          : "border-[#1E293B] bg-[#0F1623] text-muted-foreground hover:border-[#334155] hover:text-foreground"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-primary/40 dark:bg-primary/15 dark:text-primary"
+                          : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-[#1E293B] dark:bg-[#0F1623] dark:text-muted-foreground dark:hover:border-[#334155] dark:hover:text-foreground"
                       )}
                     />
                   }
                 >
-                  <ShieldCheck className="size-4 text-[#10B981]" />
+                  <ShieldCheck className="size-4 text-[#059669] dark:text-[#10B981]" />
                 </TooltipTrigger>
                 <TooltipContent side={isRtl ? "left" : "right"}>
                   {tNav("items.platformAdmin")}
@@ -390,7 +390,7 @@ export function Sidebar({
         {!collapsed || mobileOpen ? (
           <div
             className={cn(
-              "flex items-center justify-between rounded-[6px] border border-[#1E293B] bg-[#0F1623] px-2.5 py-1.5",
+              "flex items-center justify-between rounded-[6px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#1E293B] dark:bg-[#0F1623]",
               collapsed && "lg:hidden"
             )}
           >

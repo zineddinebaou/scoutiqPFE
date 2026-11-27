@@ -45,15 +45,15 @@ interface PlayersDataTableProps {
 
 function getRatingPillClass(rating: number | null): string {
   if (rating === null) {
-    return "border-border bg-secondary text-muted-foreground";
+    return "border-slate-200 bg-slate-100 text-slate-600 dark:border-border dark:bg-secondary dark:text-muted-foreground";
   }
   if (rating >= 85) {
-    return "border-signal-emerald/35 bg-signal-emerald/15 text-signal-emerald";
+    return "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-signal-emerald/35 dark:bg-signal-emerald/15 dark:text-signal-emerald";
   }
   if (rating >= 75) {
-    return "border-signal-cyan/35 bg-signal-cyan/15 text-signal-cyan";
+    return "border-sky-200 bg-sky-50 text-sky-700 dark:border-signal-cyan/35 dark:bg-signal-cyan/15 dark:text-signal-cyan";
   }
-  return "border-signal-amber/35 bg-signal-amber/15 text-signal-amber";
+  return "border-amber-200 bg-amber-50 text-amber-800 dark:border-signal-amber/35 dark:bg-signal-amber/15 dark:text-signal-amber";
 }
 
 function formatPer90(value: number | undefined): string {
@@ -355,7 +355,7 @@ export function PlayersDataTable({
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow
               key={headerGroup.id}
-              className="border-b border-border bg-secondary hover:bg-secondary"
+              className="border-b border-slate-200 bg-slate-50 hover:bg-slate-50 dark:border-border dark:bg-secondary dark:hover:bg-secondary"
             >
               {headerGroup.headers.map((header) => {
                 const isNumeric = numericColumns.has(header.id);
@@ -364,7 +364,7 @@ export function PlayersDataTable({
                   <TableHead
                     key={header.id}
                     className={cn(
-                      "h-8 px-3 font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase",
+                      "h-8 px-3 font-mono text-[11px] font-semibold tracking-wider text-slate-600 uppercase dark:font-medium dark:text-muted-foreground",
                       isSelect
                         ? "w-12 ps-4 text-center"
                         : isNumeric
@@ -391,9 +391,12 @@ export function PlayersDataTable({
                 key={row.id}
                 data-state={isSelected ? "selected" : undefined}
                 className={cn(
-                  "h-11 border-b border-border/60 text-[13px] transition-colors hover:bg-accent/70",
-                  index % 2 === 1 && !isSelected && "bg-surface-table-alt/70",
-                  isSelected && "bg-primary/10 hover:bg-primary/15"
+                  "h-11 border-b border-slate-200/80 text-[13px] transition-colors hover:bg-slate-50 dark:border-border/60 dark:hover:bg-accent/70",
+                  index % 2 === 1 &&
+                    !isSelected &&
+                    "bg-slate-50/45 dark:bg-surface-table-alt/70",
+                  isSelected &&
+                    "bg-emerald-50/70 hover:bg-emerald-50 dark:bg-primary/10 dark:hover:bg-primary/15"
                 )}
               >
                 {row.getAllCells().map((cell) => {

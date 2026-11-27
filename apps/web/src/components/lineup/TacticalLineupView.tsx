@@ -599,7 +599,7 @@ export function TacticalLineupView() {
           ) : (
             <div
               dir="ltr"
-              className="relative mx-auto h-[620px] w-full max-w-5xl overflow-hidden rounded-xl border border-emerald-500/30 bg-[#0A261D] shadow-inner sm:h-[680px]"
+              className="relative mx-auto h-[620px] w-full max-w-5xl overflow-hidden rounded-xl border border-emerald-700/40 bg-gradient-to-b from-[#15803D] to-[#166534] shadow-inner dark:border-emerald-500/30 dark:bg-none dark:bg-[#0A261D] sm:h-[680px]"
             >
               {/* Pitch SVG Markings */}
               <svg
@@ -616,7 +616,7 @@ export function TacticalLineupView() {
                     y={band * 90}
                     width={1000}
                     height={45}
-                    fill="rgba(16, 185, 129, 0.045)"
+                    fill="rgba(255, 255, 255, 0.05)"
                   />
                 ))}
                 {/* Outer Pitch Boundary */}
@@ -626,7 +626,7 @@ export function TacticalLineupView() {
                   width={952}
                   height={680}
                   fill="none"
-                  stroke="rgba(226, 232, 240, 0.28)"
+                  stroke="rgba(255, 255, 255, 0.42)"
                   strokeWidth={2}
                 />
                 {/* Halfway Line */}
@@ -635,7 +635,7 @@ export function TacticalLineupView() {
                   y1={360}
                   x2={976}
                   y2={360}
-                  stroke="rgba(226, 232, 240, 0.28)"
+                  stroke="rgba(255, 255, 255, 0.42)"
                   strokeWidth={2}
                 />
                 {/* Center Circle & Spot */}
@@ -644,14 +644,14 @@ export function TacticalLineupView() {
                   cy={360}
                   r={72}
                   fill="none"
-                  stroke="rgba(226, 232, 240, 0.28)"
+                  stroke="rgba(255, 255, 255, 0.42)"
                   strokeWidth={2}
                 />
                 <circle
                   cx={500}
                   cy={360}
                   r={4}
-                  fill="rgba(226, 232, 240, 0.45)"
+                  fill="rgba(255, 255, 255, 0.65)"
                 />
                 {/* Attacking Penalty Box */}
                 <rect
@@ -660,7 +660,7 @@ export function TacticalLineupView() {
                   width={420}
                   height={112}
                   fill="none"
-                  stroke="rgba(226, 232, 240, 0.28)"
+                  stroke="rgba(255, 255, 255, 0.42)"
                   strokeWidth={2}
                 />
                 <rect
@@ -669,7 +669,7 @@ export function TacticalLineupView() {
                   width={190}
                   height={42}
                   fill="none"
-                  stroke="rgba(226, 232, 240, 0.25)"
+                  stroke="rgba(255, 255, 255, 0.36)"
                   strokeWidth={2}
                 />
                 {/* Defending Penalty Box */}
@@ -679,7 +679,7 @@ export function TacticalLineupView() {
                   width={420}
                   height={112}
                   fill="none"
-                  stroke="rgba(226, 232, 240, 0.28)"
+                  stroke="rgba(255, 255, 255, 0.42)"
                   strokeWidth={2}
                 />
                 <rect
@@ -688,7 +688,7 @@ export function TacticalLineupView() {
                   width={190}
                   height={42}
                   fill="none"
-                  stroke="rgba(226, 232, 240, 0.25)"
+                  stroke="rgba(255, 255, 255, 0.36)"
                   strokeWidth={2}
                 />
               </svg>
@@ -718,19 +718,26 @@ export function TacticalLineupView() {
                       transform: "translate(-50%, -50%)",
                     }}
                     className={cn(
-                      "group absolute z-10 flex w-28 flex-col items-center rounded-lg border px-2 py-1.5 text-center shadow-lg transition-all hover:scale-105 focus-visible:ring-2 focus-visible:ring-[#10B981] focus-visible:outline-none sm:w-36",
+                      "group absolute z-10 flex w-28 flex-col items-center rounded-lg border px-2 py-1.5 text-center shadow-lg transition-all hover:scale-105 focus-visible:ring-2 focus-visible:ring-[#059669] focus-visible:outline-none dark:focus-visible:ring-[#10B981] sm:w-36",
                       primary
-                        ? "border-[#10B981]/60 bg-[#0F172A]/95 text-[#F1F5F9]"
-                        : "border-dashed border-[#94A3B8]/50 bg-[#0F172A]/80 text-[#CBD5E1] hover:border-[#10B981]"
+                        ? "border-emerald-200 bg-white/95 text-slate-900 dark:border-[#10B981]/60 dark:bg-[#0F172A]/95 dark:text-[#F1F5F9]"
+                        : "border-dashed border-white/65 bg-emerald-950/35 text-white hover:border-white dark:border-[#94A3B8]/50 dark:bg-[#0F172A]/80 dark:text-[#CBD5E1] dark:hover:border-[#10B981]"
                     )}
                   >
                     <div className="flex w-full items-center justify-between gap-1">
-                      <span className="rounded bg-[#10B981]/20 px-1 py-0.5 font-mono text-[9px] font-bold text-[#10B981]">
+                      <span
+                        className={cn(
+                          "rounded px-1 py-0.5 font-mono text-[9px] font-bold",
+                          primary
+                            ? "bg-emerald-50 text-emerald-700 dark:bg-[#10B981]/20 dark:text-[#10B981]"
+                            : "bg-white/20 text-white dark:bg-[#10B981]/20 dark:text-[#10B981]"
+                        )}
+                      >
                         {spec.label}
                       </span>
                       {primary?.scoutIqRating !== null &&
                         primary?.scoutIqRating !== undefined && (
-                          <span className="font-mono text-[10px] font-bold tabular-nums text-[#10B981]">
+                          <span className="font-mono text-[10px] font-bold tabular-nums text-emerald-700 dark:text-[#10B981]">
                             {primary.scoutIqRating.toFixed(1)}
                           </span>
                         )}
@@ -739,14 +746,14 @@ export function TacticalLineupView() {
                     {primary ? (
                       <>
                         <div className="mt-1 flex items-center gap-1.5">
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-[#10B981]/40 bg-[#10B981]/15 font-mono text-[9px] font-bold text-[#10B981]">
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 font-mono text-[9px] font-bold text-emerald-700 dark:border-[#10B981]/40 dark:bg-[#10B981]/15 dark:text-[#10B981]">
                             {getInitials(primary.fullName)}
                           </span>
-                          <span className="max-w-[78px] truncate text-[11px] font-semibold text-white sm:max-w-[96px]">
+                          <span className="max-w-[78px] truncate text-[11px] font-semibold text-slate-900 dark:text-white sm:max-w-[96px]">
                             {primary.fullName}
                           </span>
                         </div>
-                        <p className="mt-0.5 font-mono text-[9px] tabular-nums text-[#94A3B8]">
+                        <p className="mt-0.5 font-mono text-[9px] tabular-nums text-slate-500 dark:text-[#94A3B8]">
                           {primary.marketValueEur !== null
                             ? formatMoney(primary.marketValueEur, {
                                 compact: true,
@@ -754,14 +761,14 @@ export function TacticalLineupView() {
                             : "—"}
                         </p>
                         {backup && (
-                          <p className="mt-1 w-full truncate border-t border-white/10 pt-0.5 text-[9px] text-[#38BDF8]">
+                          <p className="mt-1 w-full truncate border-t border-slate-200 pt-0.5 text-[9px] text-sky-700 dark:border-white/10 dark:text-[#38BDF8]">
                             {t("backupPrefix")}: {backup.fullName}
                           </p>
                         )}
                       </>
                     ) : (
-                      <div className="flex flex-col items-center py-1.5 text-[10px] text-[#94A3B8]">
-                        <Plus className="mb-0.5 size-3.5 text-[#10B981]" />
+                      <div className="flex flex-col items-center py-1.5 text-[10px] text-white/90 dark:text-[#94A3B8]">
+                        <Plus className="mb-0.5 size-3.5 text-emerald-200 dark:text-[#10B981]" />
                         <span>{t("assignSlot")}</span>
                       </div>
                     )}
