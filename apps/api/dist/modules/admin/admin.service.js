@@ -14,6 +14,7 @@ import { Injectable, NotFoundException, Optional, } from '@nestjs/common';
 import { PlanTier, SubscriptionStatus, WorkspaceRole, } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { ActivityService } from '../workspaces/activity.service.js';
+import { AdminCsvImportService, } from './admin-csv-import.service.js';
 const SAMPLE_MIN_MINUTES = 450;
 function round2(value) {
     return Math.round(value * 100) / 100;
@@ -165,9 +166,23 @@ const ADMIN_PLAYER_INCLUDE = {
 let AdminService = class AdminService {
     prisma;
     activityService;
-    constructor(prisma, activityService) {
+    csvImportService;
+    constructor(prisma, activityService, csvImportService) {
         this.prisma = prisma;
         this.activityService = activityService;
+        this.csvImportService = csvImportService;
+    }
+    getGlobalPlayersCsvTemplate() {
+        if (!this.csvImportService) {
+            throw new NotFoundException('CSV import service unavailable.');
+        }
+        return this.csvImportService.getTemplate();
+    }
+    importGlobalPlayersCsv(file) {
+        if (!this.csvImportService) {
+            throw new NotFoundException('CSV import service unavailable.');
+        }
+        return this.csvImportService.importGlobalCsv(file);
     }
     async getOverview() {
         const [totalWorkspaces, subscriptions, plans, totalPlayers, totalGlobalPlayers, totalUsers,] = await Promise.all([
@@ -903,8 +918,10 @@ let AdminService = class AdminService {
 AdminService = __decorate([
     Injectable(),
     __param(1, Optional()),
+    __param(2, Optional()),
     __metadata("design:paramtypes", [PrismaService,
-        ActivityService])
+        ActivityService,
+        AdminCsvImportService])
 ], AdminService);
 export { AdminService };
 //# sourceMappingURL=admin.service.js.map

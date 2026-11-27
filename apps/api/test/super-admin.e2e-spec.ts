@@ -31,6 +31,8 @@ describe('Super Admin Governance Console (e2e)', () => {
   let clubWorkspaceId = '';
   let clubUserId = '';
   let createdGlobalPlayerId = '';
+  const createdCsvPlayerIds: string[] = [];
+  let clubPrivateShadowPlayerId = '';
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -73,9 +75,14 @@ describe('Super Admin Governance Console (e2e)', () => {
 
   afterAll(async () => {
     if (prisma) {
-      if (createdGlobalPlayerId) {
+      const cleanupIds = [
+        ...(createdGlobalPlayerId ? [createdGlobalPlayerId] : []),
+        ...(clubPrivateShadowPlayerId ? [clubPrivateShadowPlayerId] : []),
+        ...createdCsvPlayerIds,
+      ];
+      if (cleanupIds.length > 0) {
         await prisma.player.deleteMany({
-          where: { id: createdGlobalPlayerId },
+          where: { id: { in: cleanupIds } },
         });
       }
       if (clubWorkspaceId) {
@@ -248,5 +255,143 @@ describe('Super Admin Governance Console (e2e)', () => {
         expect.objectContaining({ id: createdGlobalPlayerId, scope: 'GLOBAL' }),
       ]),
     );
+  });
+
+  it('supports Super Admin CSV template download and idempotent global catalog import while blocking regular club admins', async () => {
+    expect(superAdminToken).toBeTruthy();
+
+    // 1. Regular club admin must receive 403 Forbidden on CSV import & template routes
+    await request(app.getHttpServer())
+      .get('/api/v1/admin/players/import/template')
+      .set('Authorization', `Bearer ${clubAdminToken}`)
+      .expect(403);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/admin/players/import')
+      .set('Authorization', `Bearer ${clubAdminToken}`)
+      .attach('file', Buffer.from('fullName,position,nationality\nTest,CM,Algeria\n'), {
+        filename: 'unauthorized.csv',
+        contentType: 'text/csv',
+      })
+      .expect(403);
+
+    // 2. Super Admin downloads template CSV with 16 headers and 2 sample rows
+    const templateRes = await request(app.getHttpServer())
+      .get('/api/v1/admin/players/import/template')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .expect(200);
+
+    expect(templateRes.headers['content-type']).toContain('text/csv');
+    expect(templateRes.headers['content-disposition']).toContain(
+      'scoutiq-global-players-template.csv',
+    );
+    const templateLines = templateRes.text.trim().split('\n');
+    expect(templateLines[0]).toBe(
+      'fullName,position,club,league,nationality,age,preferredFoot,marketValue,minutesPlayed,goalsPer90,xgPer90,assistsPer90,xaPer90,progressivePassesPer90,tacklesPer90,interceptionsPer90',
+    );
+    expect(templateLines.length).toBe(3);
+
+    // Create a club-private player sharing the exact (fullName, club) to guarantee zero tenant overwrite
+    const csvPlayerOne = `CSV Global Midfielder ${uniqueSuffix}`;
+    const csvPlayerTwo = `CSV Global Forward ${uniqueSuffix}`;
+    const sharedClubName = `CSV Isolation FC ${uniqueSuffix}`;
+
+    const shadowClub = await prisma.club.create({
+      data: {
+        name: sharedClubName,
+        country: 'Algeria',
+        dataSource: 'TEST_FIXTURE',
+      },
+    });
+    const privateShadow = await prisma.player.create({
+      data: {
+        workspaceId: clubWorkspaceId,
+        fullName: csvPlayerOne,
+        nationality: 'Tunisia',
+        primaryPosition: 'LB',
+        secondaryPositions: [],
+        currentClubId: shadowClub.id,
+        marketValueEur: 555000,
+        dataSource: 'CLUB_PRIVATE_ENTRY',
+      },
+    });
+    clubPrivateShadowPlayerId = privateShadow.id;
+
+    // 3. Super Admin imports CSV (2 valid global rows + 1 invalid row)
+    const initialCsv = [
+      'fullName,position,club,league,nationality,age,preferredFoot,marketValue,minutesPlayed,goalsPer90,xgPer90,assistsPer90,xaPer90,progressivePassesPer90,tacklesPer90,interceptionsPer90',
+      `${csvPlayerOne},CM,${sharedClubName},Ligue 1 Pro,Algeria,22,RIGHT,1800000,1440,0.19,0.16,0.25,0.22,6.40,2.10,1.65`,
+      `${csvPlayerTwo},ST,CSV Rovers ${uniqueSuffix},Botola Pro,Morocco,20,LEFT,2500000,1260,0.57,0.50,0.14,0.12,2.15,0.70,0.45`,
+      `Invalid Row ${uniqueSuffix},INVALID_POS,Nowhere FC,Test League,,12,BOTH,-100,900,0,0,0,0,0,0,0`,
+    ].join('\n');
+
+    const importRes = await request(app.getHttpServer())
+      .post('/api/v1/admin/players/import')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .attach('file', Buffer.from(initialCsv, 'utf-8'), {
+        filename: 'global-import.csv',
+        contentType: 'text/csv',
+      })
+      .expect(201);
+
+    expect(importRes.body).toMatchObject({
+      totalRows: 3,
+      created: 2,
+      updated: 0,
+      skipped: 1,
+    });
+    expect(
+      (importRes.body as { errors: Array<{ row: number }> }).errors,
+    ).toEqual(expect.arrayContaining([expect.objectContaining({ row: 4 })]));
+
+    const globalRows = await prisma.player.findMany({
+      where: {
+        workspaceId: null,
+        fullName: { in: [csvPlayerOne, csvPlayerTwo] },
+      },
+    });
+    expect(globalRows).toHaveLength(2);
+    for (const p of globalRows) {
+      expect(p.workspaceId).toBeNull();
+      createdCsvPlayerIds.push(p.id);
+    }
+
+    // Verify club-private player was NOT touched
+    const intactPrivate = await prisma.player.findUnique({
+      where: { id: clubPrivateShadowPlayerId },
+    });
+    expect(intactPrivate?.workspaceId).toBe(clubWorkspaceId);
+    expect(intactPrivate?.nationality).toBe('Tunisia');
+    expect(intactPrivate?.marketValueEur).toBe(555000);
+
+    // 4. Re-import updates existing global players idempotently without duplicating rows
+    const updateCsv = [
+      'fullName,position,club,league,nationality,age,preferredFoot,marketValue,minutesPlayed,goalsPer90,xgPer90,assistsPer90,xaPer90,progressivePassesPer90,tacklesPer90,interceptionsPer90',
+      `${csvPlayerOne},CM,${sharedClubName},Ligue 1 Pro,Algeria,22,BOTH,2400000,1620,0.22,0.18,0.28,0.24,6.90,2.30,1.75`,
+      `${csvPlayerTwo},ST,CSV Rovers ${uniqueSuffix},Botola Pro,Morocco,20,LEFT,2950000,1350,0.60,0.52,0.15,0.14,2.20,0.75,0.50`,
+    ].join('\n');
+
+    const reimportRes = await request(app.getHttpServer())
+      .post('/api/v1/admin/players/import')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .attach('file', Buffer.from(updateCsv, 'utf-8'), {
+        filename: 'global-reimport.csv',
+        contentType: 'text/csv',
+      })
+      .expect(201);
+
+    expect(reimportRes.body).toEqual({
+      totalRows: 2,
+      created: 0,
+      updated: 2,
+      skipped: 0,
+      errors: [],
+    });
+
+    const updatedPlayerOne = await prisma.player.findFirst({
+      where: { workspaceId: null, fullName: csvPlayerOne },
+    });
+    expect(updatedPlayerOne?.marketValueEur).toBe(2400000);
+    expect(updatedPlayerOne?.preferredFoot).toBe('BOTH');
   });
 });

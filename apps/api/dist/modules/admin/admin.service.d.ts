@@ -1,5 +1,6 @@
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { ActivityService } from '../workspaces/activity.service.js';
+import { AdminCsvImportService, type GlobalCsvImportSummary, type GlobalCsvTemplateResult, type UploadedCsvFile } from './admin-csv-import.service.js';
 import type { CreateAdminPlayerDto } from './dto/create-admin-player.dto.js';
 import type { QueryAdminPlayersDto } from './dto/query-admin-players.dto.js';
 import type { QueryAdminWorkspacesDto } from './dto/query-admin-workspaces.dto.js';
@@ -8,7 +9,10 @@ import type { UpdateWorkspaceSubscriptionDto } from './dto/update-workspace-subs
 export declare class AdminService {
     private readonly prisma;
     private readonly activityService?;
-    constructor(prisma: PrismaService, activityService?: ActivityService | undefined);
+    private readonly csvImportService?;
+    constructor(prisma: PrismaService, activityService?: ActivityService | undefined, csvImportService?: AdminCsvImportService | undefined);
+    getGlobalPlayersCsvTemplate(): GlobalCsvTemplateResult;
+    importGlobalPlayersCsv(file: UploadedCsvFile | undefined): Promise<GlobalCsvImportSummary>;
     getOverview(): Promise<{
         totalWorkspaces: number;
         activeSubscriptions: number;

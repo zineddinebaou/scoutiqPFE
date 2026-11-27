@@ -11,6 +11,12 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { ActivityService } from '../workspaces/activity.service.js';
+import {
+  AdminCsvImportService,
+  type GlobalCsvImportSummary,
+  type GlobalCsvTemplateResult,
+  type UploadedCsvFile,
+} from './admin-csv-import.service.js';
 import type { CreateAdminPlayerDto } from './dto/create-admin-player.dto.js';
 import type { QueryAdminPlayersDto } from './dto/query-admin-players.dto.js';
 import type { QueryAdminWorkspacesDto } from './dto/query-admin-workspaces.dto.js';
@@ -227,7 +233,25 @@ export class AdminService {
     private readonly prisma: PrismaService,
     @Optional()
     private readonly activityService?: ActivityService,
+    @Optional()
+    private readonly csvImportService?: AdminCsvImportService,
   ) {}
+
+  getGlobalPlayersCsvTemplate(): GlobalCsvTemplateResult {
+    if (!this.csvImportService) {
+      throw new NotFoundException('CSV import service unavailable.');
+    }
+    return this.csvImportService.getTemplate();
+  }
+
+  importGlobalPlayersCsv(
+    file: UploadedCsvFile | undefined,
+  ): Promise<GlobalCsvImportSummary> {
+    if (!this.csvImportService) {
+      throw new NotFoundException('CSV import service unavailable.');
+    }
+    return this.csvImportService.importGlobalCsv(file);
+  }
 
   // -------------------------------------------------------------------------
   // SaaS Overview & Revenue

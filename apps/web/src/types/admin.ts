@@ -130,3 +130,17 @@ export interface UpsertAdminPlayerPayload {
   tacklesWonPer90?: number;
   interceptionsPer90?: number;
 }
+
+export interface AdminGlobalCsvImportError {
+  row: number;
+  fullName?: string;
+  message: string;
+}
+
+export interface AdminGlobalCsvImportResult {
+  totalRows: number;
+  created: number;
+  updated: number;
+  skipped: number;
+  errors: AdminGlobalCsvImportError[];
+}

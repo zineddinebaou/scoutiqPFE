@@ -1,3 +1,4 @@
+import type { UploadedCsvFile } from './admin-csv-import.service.js';
 import { AdminService } from './admin.service.js';
 import { CreateAdminPlayerDto } from './dto/create-admin-player.dto.js';
 import { QueryAdminPlayersDto } from './dto/query-admin-players.dto.js';
@@ -112,6 +113,8 @@ export declare class AdminController {
             totalPages: number;
         };
     }>;
+    downloadGlobalPlayersCsvTemplate(): string;
+    importGlobalPlayersCsv(file: UploadedCsvFile | undefined): Promise<import("./admin-csv-import.service.js").GlobalCsvImportSummary>;
     createPlayer(dto: CreateAdminPlayerDto): Promise<{
         id: string;
         workspaceId: string | null;

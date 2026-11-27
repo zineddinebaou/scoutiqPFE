@@ -63,8 +63,10 @@ async function executeFetch(
 
   const auth = readAuthStorage();
   const headers = new Headers(customHeaders);
+  const isFormData =
+    typeof FormData !== "undefined" && body instanceof FormData;
 
-  if (body !== undefined && !headers.has("Content-Type")) {
+  if (body !== undefined && !isFormData && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -82,10 +84,17 @@ async function executeFetch(
   }
 
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const requestBody: BodyInit | undefined =
+    body === undefined
+      ? undefined
+      : isFormData
+        ? body
+        : JSON.stringify(body);
+
   const response = await fetch(`${getApiBaseUrl()}${normalizedPath}`, {
     ...rest,
     headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: requestBody,
   });
 
   if (response.status === 401 && !skipAuthRedirect) {
@@ -158,6 +167,11 @@ export const apiClient = {
     requestBlob(path, options),
   post: <T>(path: string, body?: unknown, options?: ApiRequestOptions) =>
     request<T>(path, { ...options, method: "POST", body }),
+  postFormData: <T>(
+    path: string,
+    formData: FormData,
+    options?: ApiRequestOptions
+  ) => request<T>(path, { ...options, method: "POST", body: formData }),
   patch: <T>(path: string, body?: unknown, options?: ApiRequestOptions) =>
     request<T>(path, { ...options, method: "PATCH", body }),
   delete: <T>(path: string, options?: ApiRequestOptions) =>

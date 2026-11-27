@@ -22,8 +22,10 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
+import { AdminCsvImportModal } from "@/components/admin/AdminCsvImportModal";
 import { AdminPlayerModal } from "@/components/admin/AdminPlayerModal";
 import { AdminSubscriptionModal } from "@/components/admin/AdminSubscriptionModal";
 import { AppShell } from "@/components/layout/AppShell";
@@ -121,6 +123,7 @@ export function AdminDashboardView() {
   const [playerModalTarget, setPlayerModalTarget] =
     React.useState<AdminPlayerItem | null>(null);
   const [playerModalOpen, setPlayerModalOpen] = React.useState(false);
+  const [csvModalOpen, setCsvModalOpen] = React.useState(false);
 
   const [deleteTarget, setDeleteTarget] = React.useState<AdminPlayerItem | null>(
     null
@@ -754,18 +757,31 @@ export function AdminDashboardView() {
                   />
                 </div>
 
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => {
-                    setPlayerModalTarget(null);
-                    setPlayerModalOpen(true);
-                  }}
-                  className="h-8 gap-1.5 self-start rounded-md bg-[#10B981] px-3 text-xs font-semibold text-[#06281E] hover:bg-[#059669] lg:self-auto"
-                >
-                  <Plus className="size-3.5" />
-                  {t("players.addButton")}
-                </Button>
+                <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCsvModalOpen(true)}
+                    className="h-8 gap-1.5 rounded-md border-[#1E293B] bg-[#0B1116] px-3 text-xs font-medium text-foreground hover:border-[#334155]"
+                  >
+                    <Upload className="size-3.5 text-[#10B981]" />
+                    {t("players.importCsvButton")}
+                  </Button>
+
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      setPlayerModalTarget(null);
+                      setPlayerModalOpen(true);
+                    }}
+                    className="h-8 gap-1.5 rounded-md bg-[#10B981] px-3 text-xs font-semibold text-[#06281E] hover:bg-[#059669]"
+                  >
+                    <Plus className="size-3.5" />
+                    {t("players.addButton")}
+                  </Button>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 border-t border-[#1E293B] pt-2.5">
@@ -1008,6 +1024,24 @@ export function AdminDashboardView() {
               type: "success",
               text: t("playerModal.success"),
             });
+            setReloadNonce((n) => n + 1);
+          }}
+        />
+
+        {/* Global CSV Bulk Import Modal */}
+        <AdminCsvImportModal
+          key={csvModalOpen ? "csv-open" : "csv-closed"}
+          open={csvModalOpen}
+          onOpenChange={setCsvModalOpen}
+          onImported={(summary) => {
+            setFeedback({
+              type: "success",
+              text: t("csvImportModal.toastSuccess", {
+                created: summary.created,
+                updated: summary.updated,
+              }),
+            });
+            setPlayerPage(1);
             setReloadNonce((n) => n + 1);
           }}
         />

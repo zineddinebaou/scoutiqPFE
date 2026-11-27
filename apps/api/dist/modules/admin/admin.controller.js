@@ -10,7 +10,8 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards, } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Header, Param, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors, } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { SuperAdminGuard } from '../../common/guards/super-admin.guard.js';
@@ -20,6 +21,14 @@ import { QueryAdminPlayersDto } from './dto/query-admin-players.dto.js';
 import { QueryAdminWorkspacesDto } from './dto/query-admin-workspaces.dto.js';
 import { UpdateAdminPlayerDto } from './dto/update-admin-player.dto.js';
 import { UpdateWorkspaceSubscriptionDto } from './dto/update-workspace-subscription.dto.js';
+const MAX_CSV_BYTES = 5 * 1024 * 1024;
+const ALLOWED_CSV_MIME_TYPES = new Set([
+    'text/csv',
+    'application/csv',
+    'application/vnd.ms-excel',
+    'text/plain',
+    'application/octet-stream',
+]);
 let AdminController = class AdminController {
     adminService;
     constructor(adminService) {
@@ -36,6 +45,12 @@ let AdminController = class AdminController {
     }
     listPlayers(query) {
         return this.adminService.listPlayers(query);
+    }
+    downloadGlobalPlayersCsvTemplate() {
+        return this.adminService.getGlobalPlayersCsvTemplate().csv;
+    }
+    importGlobalPlayersCsv(file) {
+        return this.adminService.importGlobalPlayersCsv(file);
     }
     createPlayer(dto) {
         return this.adminService.createPlayer(dto);
@@ -76,6 +91,34 @@ __decorate([
     __metadata("design:paramtypes", [QueryAdminPlayersDto]),
     __metadata("design:returntype", void 0)
 ], AdminController.prototype, "listPlayers", null);
+__decorate([
+    Get('players/import/template'),
+    Header('Content-Type', 'text/csv; charset=utf-8'),
+    Header('Content-Disposition', 'attachment; filename="scoutiq-global-players-template.csv"'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", String)
+], AdminController.prototype, "downloadGlobalPlayersCsvTemplate", null);
+__decorate([
+    Post('players/import'),
+    UseInterceptors(FileInterceptor('file', {
+        limits: { fileSize: MAX_CSV_BYTES },
+        fileFilter: (_req, file, cb) => {
+            const lowerName = (file.originalname || '').toLowerCase();
+            const isCsvExtension = lowerName.endsWith('.csv');
+            const isCsvMime = ALLOWED_CSV_MIME_TYPES.has((file.mimetype || '').toLowerCase());
+            if (!isCsvExtension && !isCsvMime) {
+                cb(new BadRequestException('Only .csv files up to 5MB are allowed.'), false);
+                return;
+            }
+            cb(null, true);
+        },
+    })),
+    __param(0, UploadedFile()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], AdminController.prototype, "importGlobalPlayersCsv", null);
 __decorate([
     Post('players'),
     __param(0, Body()),
