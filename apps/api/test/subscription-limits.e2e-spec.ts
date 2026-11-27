@@ -87,7 +87,7 @@ describe('Subscription Plan Limits & Upgrade Flow (e2e)', () => {
     ).toBe(true);
   });
 
-  it('enforces SCOUT maxShortlists=3 and unlocks the 4th shortlist immediately after upgrading to CLUB_STARTER', async () => {
+  it('enforces SCOUT maxShortlists=3 and unlocks the 4th shortlist immediately after upgrading to CLUB_PRO', async () => {
     // 1. Register a new club on the SCOUT plan
     const registerRes = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
@@ -135,7 +135,7 @@ describe('Subscription Plan Limits & Upgrade Flow (e2e)', () => {
         .expect(201);
     }
 
-    // 4. 4th shortlist creation MUST be rejected with 403 SUBSCRIPTION_LIMIT_REACHED
+    // 4. 4th shortlist creation MUST be rejected with 403 PLAN_LIMIT_EXCEEDED
     const limitRes = await request(app.getHttpServer())
       .post('/api/v1/scouting/shortlists')
       .set('Authorization', `Bearer ${accessToken}`)
@@ -147,25 +147,25 @@ describe('Subscription Plan Limits & Upgrade Flow (e2e)', () => {
       .expect(403);
 
     expect(limitRes.body).toMatchObject({
-      code: 'SUBSCRIPTION_LIMIT_REACHED',
+      code: 'PLAN_LIMIT_EXCEEDED',
       metric: 'SHORTLISTS',
       currentUsage: 3,
       limit: 3,
     });
 
-    // 5. Upgrade subscription to CLUB_STARTER (maxShortlists: 15)
+    // 5. Upgrade subscription to CLUB_PRO (unlimited shortlists)
     const upgradeRes = await request(app.getHttpServer())
       .post('/api/v1/billing/subscribe')
       .set('Authorization', `Bearer ${accessToken}`)
       .set('x-workspace-id', workspaceId)
-      .send({ planCode: 'CLUB_STARTER' })
+      .send({ planCode: 'CLUB_PRO' })
       .expect(201);
 
     expect(upgradeRes.body).toMatchObject({
       subscription: { status: 'ACTIVE' },
-      plan: { code: 'CLUB_STARTER' },
+      plan: { code: 'CLUB_PRO' },
       usage: {
-        shortlists: { used: 3, limit: 15 },
+        shortlists: { used: 3, limit: null },
       },
     });
 
@@ -181,7 +181,7 @@ describe('Subscription Plan Limits & Upgrade Flow (e2e)', () => {
       .expect(201);
   });
 
-  it('blocks adding workspace members beyond plan limits.maxMembers with SUBSCRIPTION_LIMIT_REACHED', async () => {
+  it('blocks adding workspace members beyond plan limits.maxMembers with PLAN_LIMIT_EXCEEDED', async () => {
     // 1. Register a club on SCOUT (maxMembers: 1 -> owner already occupies 1/1 seat)
     const scoutEmail = `member-cap-owner-${uniqueSuffix}@scoutiq.test`;
     const regRes = await request(app.getHttpServer())
@@ -201,7 +201,7 @@ describe('Subscription Plan Limits & Upgrade Flow (e2e)', () => {
     const wsId = regBody.workspaces[0]?.id ?? '';
     extraUserIds.push(regBody.user.id);
 
-    // 2. Attempting to add a 2nd member under SCOUT MUST fail with 403 SUBSCRIPTION_LIMIT_REACHED
+    // 2. Attempting to add a 2nd member under SCOUT MUST fail with 403 PLAN_LIMIT_EXCEEDED
     const blockedRes = await request(app.getHttpServer())
       .post('/api/v1/workspaces/members')
       .set('Authorization', `Bearer ${ownerToken}`)
@@ -214,7 +214,7 @@ describe('Subscription Plan Limits & Upgrade Flow (e2e)', () => {
       .expect(403);
 
     expect(blockedRes.body).toMatchObject({
-      code: 'SUBSCRIPTION_LIMIT_REACHED',
+      code: 'PLAN_LIMIT_EXCEEDED',
       metric: 'WORKSPACE_MEMBERS',
       currentUsage: 1,
       limit: 1,
@@ -256,7 +256,7 @@ describe('Subscription Plan Limits & Upgrade Flow (e2e)', () => {
       .expect(403);
 
     expect(overAgentLimitRes.body).toMatchObject({
-      code: 'SUBSCRIPTION_LIMIT_REACHED',
+      code: 'PLAN_LIMIT_EXCEEDED',
       metric: 'WORKSPACE_MEMBERS',
       currentUsage: 3,
       limit: 3,
@@ -327,7 +327,7 @@ describe('Subscription Plan Limits & Upgrade Flow (e2e)', () => {
       },
     });
 
-    // 5. 13th export MUST be rejected with 403 SUBSCRIPTION_LIMIT_REACHED
+    // 5. 13th export MUST be rejected with 403 PLAN_LIMIT_EXCEEDED
     const blockedExportRes = await request(app.getHttpServer())
       .get(`/api/v1/players/${playerId}/export/pdf`)
       .set('Authorization', `Bearer ${token}`)
@@ -335,12 +335,226 @@ describe('Subscription Plan Limits & Upgrade Flow (e2e)', () => {
       .expect(403);
 
     expect(blockedExportRes.body).toMatchObject({
-      code: 'SUBSCRIPTION_LIMIT_REACHED',
+      code: 'PLAN_LIMIT_EXCEEDED',
       metric: 'DATA_EXPORT',
       currentUsage: 12,
       limit: 12,
     });
 
+    await prisma.workspace.deleteMany({ where: { id: wsId } });
+  });
+
+  it('enforces B2B CLUB_STARTER limits (3 members, 50 private players, 2 compare, no PDF export) and unlocks on CLUB_PRO upgrade', async () => {
+    const starterEmail = `b2b-starter-${uniqueSuffix}@scoutiq.test`;
+    const regRes = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        email: starterEmail,
+        password: 'StrongPassword123!',
+        fullName: 'Starter Club Admin',
+        clubName: `B2B Starter Test ${uniqueSuffix}`,
+        preferredLocale: 'en',
+        planCode: 'CLUB_STARTER',
+      })
+      .expect(201);
+
+    const regBody = regRes.body as AuthRegisterResponse;
+    const token = regBody.accessToken;
+    const wsId = regBody.workspaces[0]?.id ?? '';
+    extraUserIds.push(regBody.user.id);
+
+    // 1. Live usage endpoint reflects STARTER quotas
+    const initialUsageRes = await request(app.getHttpServer())
+      .get('/api/v1/workspaces/current/usage')
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-workspace-id', wsId)
+      .expect(200);
+
+    expect(initialUsageRes.body).toMatchObject({
+      plan: { code: 'CLUB_STARTER', canonicalTier: 'STARTER' },
+      limits: {
+        maxMembers: 3,
+        maxPrivatePlayers: 50,
+        maxShortlists: 3,
+        maxComparePlayers: 2,
+        monthlyAiQueries: 50,
+        canExportPdf: false,
+      },
+      usage: {
+        membersUsed: 1,
+        privatePlayersUsed: 0,
+        canExportPdf: false,
+      },
+    });
+
+    // 2. PDF export is gated with 403 PLAN_LIMIT_EXCEEDED on CLUB_STARTER
+    const globalPlayer = await prisma.player.findFirst({
+      where: { workspaceId: null },
+      select: { id: true },
+      orderBy: { id: 'asc' },
+    });
+    expect(globalPlayer?.id).toBeTruthy();
+
+    const blockedPdfRes = await request(app.getHttpServer())
+      .get(`/api/v1/players/${globalPlayer!.id}/export/pdf`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-workspace-id', wsId)
+      .expect(403);
+
+    expect(blockedPdfRes.body).toMatchObject({
+      code: 'PLAN_LIMIT_EXCEEDED',
+      metric: 'PDF_EXPORT',
+    });
+
+    // 3. Adding 2nd & 3rd members succeeds, 4th member is blocked with 403 PLAN_LIMIT_EXCEEDED
+    for (const idx of [2, 3]) {
+      const mRes = await request(app.getHttpServer())
+        .post('/api/v1/workspaces/members')
+        .set('Authorization', `Bearer ${token}`)
+        .set('x-workspace-id', wsId)
+        .send({
+          email: `starter-seat-${idx}-${uniqueSuffix}@scoutiq.test`,
+          fullName: `Starter Scout ${idx}`,
+          role: 'SCOUT',
+        })
+        .expect(201);
+      extraUserIds.push((mRes.body as { userId: string }).userId);
+    }
+
+    const fourthSeatRes = await request(app.getHttpServer())
+      .post('/api/v1/workspaces/members')
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-workspace-id', wsId)
+      .send({
+        email: `starter-seat-4-${uniqueSuffix}@scoutiq.test`,
+        fullName: 'Blocked 4th Seat',
+        role: 'SCOUT',
+      })
+      .expect(403);
+
+    expect(fourthSeatRes.body).toMatchObject({
+      code: 'PLAN_LIMIT_EXCEEDED',
+      metric: 'WORKSPACE_MEMBERS',
+      currentUsage: 3,
+      limit: 3,
+    });
+
+    // 4. Bulk importing 51 private players exceeds maxPrivatePlayers: 50 -> 403 PLAN_LIMIT_EXCEEDED
+    const fiftyOneRecords = Array.from({ length: 51 }, (_, i) => ({
+      fullName: `Private Import ${i + 1} ${uniqueSuffix}`,
+      age: 20,
+      nationality: 'Algeria',
+      primaryPosition: 'CM',
+      clubName: 'Academy Private FC',
+      competitionName: 'Regional U21',
+      seasonLabel: '2025/2026',
+      appearances: 12,
+      starts: 10,
+      minutesPlayed: 900,
+      goals: 2,
+      assists: 2,
+      xg: 1.5,
+      xa: 1.8,
+      progressivePasses: 50,
+      progressiveCarries: 25,
+      tacklesWon: 15,
+      interceptions: 12,
+      aerialsWon: 10,
+      aerialsTotal: 18,
+      pressures: 150,
+    }));
+
+    const blockedImportRes = await request(app.getHttpServer())
+      .post('/api/v1/imports/players')
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-workspace-id', wsId)
+      .send({
+        dataSource: 'STARTER_CLUB_IMPORT',
+        isSynthetic: true,
+        records: fiftyOneRecords,
+      })
+      .expect(403);
+
+    expect(blockedImportRes.body).toMatchObject({
+      code: 'PLAN_LIMIT_EXCEEDED',
+      metric: 'PRIVATE_PLAYERS',
+      limit: 50,
+    });
+
+    // 5. Compare > 2 players is blocked on CLUB_STARTER
+    const threePlayers = await prisma.player.findMany({
+      where: { workspaceId: null },
+      select: { id: true },
+      take: 3,
+    });
+    if (threePlayers.length === 3) {
+      const blockedCompare = await request(app.getHttpServer())
+        .get(
+          `/api/v1/players/compare?ids=${threePlayers.map((p) => p.id).join(',')}`,
+        )
+        .set('Authorization', `Bearer ${token}`)
+        .set('x-workspace-id', wsId)
+        .expect(403);
+
+      expect(blockedCompare.body).toMatchObject({
+        code: 'PLAN_LIMIT_EXCEEDED',
+        metric: 'COMPARE_PLAYERS',
+        limit: 2,
+      });
+    }
+
+    // 6. Upgrade to CLUB_PRO -> 4th seat, PDF export, 51 private players, and 3-player compare all succeed!
+    await request(app.getHttpServer())
+      .post('/api/v1/billing/subscribe')
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-workspace-id', wsId)
+      .send({ planCode: 'CLUB_PRO' })
+      .expect(201);
+
+    const fourthSeatUnlocked = await request(app.getHttpServer())
+      .post('/api/v1/workspaces/members')
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-workspace-id', wsId)
+      .send({
+        email: `pro-seat-4-${uniqueSuffix}@scoutiq.test`,
+        fullName: 'Pro 4th Seat',
+        role: 'SCOUT',
+      })
+      .expect(201);
+    extraUserIds.push((fourthSeatUnlocked.body as { userId: string }).userId);
+
+    const proPdfRes = await request(app.getHttpServer())
+      .get(`/api/v1/players/${globalPlayer!.id}/export/pdf`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-workspace-id', wsId)
+      .expect(200);
+    expect(proPdfRes.headers['content-type']).toContain('application/pdf');
+
+    const proImportRes = await request(app.getHttpServer())
+      .post('/api/v1/imports/players')
+      .set('Authorization', `Bearer ${token}`)
+      .set('x-workspace-id', wsId)
+      .send({
+        dataSource: 'PRO_CLUB_IMPORT',
+        isSynthetic: true,
+        records: fiftyOneRecords,
+      })
+      .expect(201);
+    expect((proImportRes.body as { createdPlayers: number }).createdPlayers).toBe(
+      51,
+    );
+
+    if (threePlayers.length === 3) {
+      await request(app.getHttpServer())
+        .get(
+          `/api/v1/players/compare?ids=${threePlayers.map((p) => p.id).join(',')}`,
+        )
+        .set('Authorization', `Bearer ${token}`)
+        .set('x-workspace-id', wsId)
+        .expect(200);
+    }
+
+    await prisma.player.deleteMany({ where: { workspaceId: wsId } });
     await prisma.workspace.deleteMany({ where: { id: wsId } });
   });
 });

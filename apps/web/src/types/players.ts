@@ -39,8 +39,13 @@ export interface PlayerLatestStat {
   dataConfidence: number | null;
 }
 
+export type PlayerScope = "GLOBAL_CATALOG" | "CLUB_PRIVATE";
+export type PlayerScopeFilter = "ALL" | "GLOBAL" | "PRIVATE";
+
 export interface PlayerListItem {
   id: string;
+  workspaceId?: string | null;
+  scope?: PlayerScope;
   fullName: string;
   age: number | null;
   dateOfBirth: string | null;
@@ -83,6 +88,7 @@ export type PlayerSortBy =
 export interface PlayerFiltersState {
   search: string;
   position: string;
+  scope: PlayerScopeFilter;
   maxAge: string;
   minMinutes: string;
   sortBy: PlayerSortBy;
@@ -216,6 +222,8 @@ export type DiscoveryMetricKey =
 
 export interface DiscoveryPlayerItem {
   id: string;
+  workspaceId?: string | null;
+  scope?: PlayerScope;
   fullName: string;
   age: number | null;
   nationality: string;

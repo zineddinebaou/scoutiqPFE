@@ -7,6 +7,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Shield,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import { ScoutIqLogo } from "@/components/brand/ScoutIqLogo";
@@ -51,7 +52,9 @@ export function Sidebar({
   const isRtl = isRtlLocale(locale);
   const tCommon = useTranslations("Common");
   const tNav = useTranslations("Navigation");
-  const { activeWorkspace, workspaces, setActiveWorkspaceId } = useAuth();
+  const { user, activeWorkspace, workspaces, setActiveWorkspaceId } = useAuth();
+  const isSuperAdmin = user?.isSuperAdmin === true;
+  const isStandaloneSuperAdmin = isSuperAdmin && workspaces.length === 0;
   const activityStore = useWorkspaceActivityStore();
   const unreadCount = activityStore.data?.unreadCount ?? 0;
 
@@ -144,88 +147,91 @@ export function Sidebar({
           </div>
         )}
 
-        {/* Active Club Workspace Switcher */}
-        <div className={cn("px-3 py-2.5", collapsed && "lg:px-2")}>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <button
-                  type="button"
-                  aria-label={tCommon("switchWorkspace")}
-                  className={cn(
-                    "flex w-full cursor-pointer items-center gap-2.5 rounded-[6px] border border-[#1E293B] bg-[#0F1623] p-2 text-start transition-colors hover:border-[#334155] hover:bg-[#151E2E]",
-                    collapsed ? "lg:justify-center lg:p-1.5" : "justify-between"
+        {/* Active Club Workspace Switcher (hidden for standalone Super Admin) */}
+        {!isStandaloneSuperAdmin && (
+          <div className={cn("px-3 py-2.5", collapsed && "lg:px-2")}>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-label={tCommon("switchWorkspace")}
+                    className={cn(
+                      "flex w-full cursor-pointer items-center gap-2.5 rounded-[6px] border border-[#1E293B] bg-[#0F1623] p-2 text-start transition-colors hover:border-[#334155] hover:bg-[#151E2E]",
+                      collapsed ? "lg:justify-center lg:p-1.5" : "justify-between"
+                    )}
+                  />
+                }
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-signal-cyan/15 text-signal-cyan">
+                    <Shield className="size-4" />
+                  </div>
+                  {(!collapsed || mobileOpen) && (
+                    <div className={cn("min-w-0 flex-1", collapsed && "lg:hidden")}>
+                      <p className="truncate text-xs leading-tight font-semibold text-foreground">
+                        {activeWorkspace?.name ?? tCommon("workspaceName")}
+                      </p>
+                      <p className="mt-0.5 truncate font-mono text-[10px] text-primary uppercase">
+                        {activeWorkspace
+                          ? tCommon(`roles.${activeWorkspace.role}`)
+                          : tCommon("roleLabel")}
+                      </p>
+                    </div>
                   )}
-                />
-              }
-            >
-              <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-signal-cyan/15 text-signal-cyan">
-                  <Shield className="size-4" />
                 </div>
                 {(!collapsed || mobileOpen) && (
-                  <div className={cn("min-w-0 flex-1", collapsed && "lg:hidden")}>
-                    <p className="truncate text-xs leading-tight font-semibold text-foreground">
-                      {activeWorkspace?.name ?? tCommon("workspaceName")}
-                    </p>
-                    <p className="mt-0.5 truncate font-mono text-[10px] text-primary uppercase">
-                      {activeWorkspace
-                        ? tCommon(`roles.${activeWorkspace.role}`)
-                        : tCommon("roleLabel")}
-                    </p>
-                  </div>
+                  <ChevronsUpDown
+                    className={cn(
+                      "size-3.5 shrink-0 text-muted-foreground",
+                      collapsed && "lg:hidden"
+                    )}
+                  />
                 )}
-              </div>
-              {(!collapsed || mobileOpen) && (
-                <ChevronsUpDown
-                  className={cn(
-                    "size-3.5 shrink-0 text-muted-foreground",
-                    collapsed && "lg:hidden"
-                  )}
-                />
-              )}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              side={isRtl ? "left" : "right"}
-              className="w-60 border border-border-elevated bg-popover text-popover-foreground"
-            >
-              <DropdownMenuGroup>
-                <DropdownMenuLabel className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
-                  {tCommon("switchWorkspace")}
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {workspaces.map((ws) => (
-                  <DropdownMenuItem
-                    key={ws.id}
-                    onClick={() => setActiveWorkspaceId(ws.id)}
-                    className="flex items-center justify-between gap-2"
-                  >
-                    <div className="flex min-w-0 items-center gap-2">
-                      {ws.id === activeWorkspace?.id ? (
-                        <Check className="size-3.5 shrink-0 text-primary" />
-                      ) : (
-                        <span className="size-3.5 shrink-0" />
-                      )}
-                      <span className="truncate text-xs font-medium">
-                        {ws.name}
-                      </span>
-                    </div>
-                    <Badge
-                      variant="outline"
-                      className="rounded border-border bg-secondary px-1.5 py-0 font-mono text-[9px] text-muted-foreground"
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                side={isRtl ? "left" : "right"}
+                className="w-60 border border-border-elevated bg-popover text-popover-foreground"
+              >
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                    {tCommon("switchWorkspace")}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {workspaces.map((ws) => (
+                    <DropdownMenuItem
+                      key={ws.id}
+                      onClick={() => setActiveWorkspaceId(ws.id)}
+                      className="flex items-center justify-between gap-2"
                     >
-                      {tCommon(`roles.${ws.role}`)}
-                    </Badge>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+                      <div className="flex min-w-0 items-center gap-2">
+                        {ws.id === activeWorkspace?.id ? (
+                          <Check className="size-3.5 shrink-0 text-primary" />
+                        ) : (
+                          <span className="size-3.5 shrink-0" />
+                        )}
+                        <span className="truncate text-xs font-medium">
+                          {ws.name}
+                        </span>
+                      </div>
+                      <Badge
+                        variant="outline"
+                        className="rounded border-border bg-secondary px-1.5 py-0 font-mono text-[9px] text-muted-foreground"
+                      >
+                        {tCommon(`roles.${ws.role}`)}
+                      </Badge>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
 
-        {/* Section 24 Grouped Navigation */}
-        <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-1">
+        {/* Section 24 Grouped Navigation (hidden for standalone Super Admin with no club workspace) */}
+        {!isStandaloneSuperAdmin && (
+          <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-1">
           {NAV_SECTIONS.map((section) => {
             const visibleItems = section.items.filter((item) => {
               if (!item.allowedRoles || item.allowedRoles.length === 0) {
@@ -333,11 +339,54 @@ export function Sidebar({
               </div>
             );
           })}
-        </nav>
+          </nav>
+        )}
       </div>
 
       {/* Bottom Connection Footer */}
-      <div className="shrink-0 border-t border-[#1E293B] p-3">
+      <div className="shrink-0 space-y-2 border-t border-[#1E293B] p-3">
+        {isSuperAdmin &&
+          (!collapsed || mobileOpen ? (
+            <Link
+              href="/admin"
+              onClick={onCloseMobile}
+              aria-current={isRouteActive("/admin") ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-2 rounded-[6px] border px-2.5 py-1.5 text-xs font-medium transition-colors",
+                isRouteActive("/admin")
+                  ? "border-primary/40 bg-primary/15 text-primary"
+                  : "border-[#1E293B] bg-[#0F1623] text-muted-foreground hover:border-[#334155] hover:text-foreground"
+              )}
+            >
+              <ShieldCheck className="size-3.5 shrink-0 text-[#10B981]" />
+              <span className="truncate">{tNav("items.platformAdmin")}</span>
+            </Link>
+          ) : (
+            <div className="hidden justify-center lg:flex">
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Link
+                      href="/admin"
+                      aria-label={tNav("items.platformAdmin")}
+                      className={cn(
+                        "flex size-8 items-center justify-center rounded-md border transition-colors",
+                        isRouteActive("/admin")
+                          ? "border-primary/40 bg-primary/15 text-primary"
+                          : "border-[#1E293B] bg-[#0F1623] text-muted-foreground hover:border-[#334155] hover:text-foreground"
+                      )}
+                    />
+                  }
+                >
+                  <ShieldCheck className="size-4 text-[#10B981]" />
+                </TooltipTrigger>
+                <TooltipContent side={isRtl ? "left" : "right"}>
+                  {tNav("items.platformAdmin")}
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          ))}
+
         {!collapsed || mobileOpen ? (
           <div
             className={cn(

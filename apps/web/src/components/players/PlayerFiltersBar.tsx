@@ -13,7 +13,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import type { PlayerFiltersState, PlayerSortBy } from "@/types/players";
+import type {
+  PlayerFiltersState,
+  PlayerScopeFilter,
+  PlayerSortBy,
+} from "@/types/players";
+
+const SCOPE_OPTIONS: PlayerScopeFilter[] = ["ALL", "GLOBAL", "PRIVATE"];
 
 const POSITIONS = [
   "ALL",
@@ -204,29 +210,55 @@ export function PlayerFiltersBar({
         </div>
       </div>
 
-      {/* Bottom Row: Tactical Position Chips */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-        <span className="me-1 shrink-0 font-mono text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-          {t("filters.positionLabel")}:
-        </span>
-        {POSITIONS.map((pos) => {
-          const active = filters.position === pos;
-          return (
-            <button
-              key={pos}
-              type="button"
-              onClick={() => onChange({ position: pos })}
-              className={cn(
-                "shrink-0 rounded border px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors",
-                active
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-secondary text-muted-foreground hover:border-border-elevated hover:text-foreground"
-              )}
-            >
-              {pos === "ALL" ? t("filters.allPositions") : pos}
-            </button>
-          );
-        })}
+      {/* Bottom Row: Scope Filter + Tactical Position Chips */}
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <span className="me-1 shrink-0 font-mono text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+            {t("filters.positionLabel")}:
+          </span>
+          {POSITIONS.map((pos) => {
+            const active = filters.position === pos;
+            return (
+              <button
+                key={pos}
+                type="button"
+                onClick={() => onChange({ position: pos })}
+                className={cn(
+                  "shrink-0 rounded border px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors",
+                  active
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-secondary text-muted-foreground hover:border-border-elevated hover:text-foreground"
+                )}
+              >
+                {pos === "ALL" ? t("filters.allPositions") : pos}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <span className="me-1 shrink-0 font-mono text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+            {t("filters.scopeLabel")}:
+          </span>
+          {SCOPE_OPTIONS.map((scopeValue) => {
+            const active = filters.scope === scopeValue;
+            return (
+              <button
+                key={scopeValue}
+                type="button"
+                onClick={() => onChange({ scope: scopeValue })}
+                className={cn(
+                  "shrink-0 rounded border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                  active
+                    ? "border-signal-emerald/50 bg-signal-emerald/15 text-signal-emerald"
+                    : "border-border bg-secondary text-muted-foreground hover:border-border-elevated hover:text-foreground"
+                )}
+              >
+                {t(`filters.scopes.${scopeValue}`)}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

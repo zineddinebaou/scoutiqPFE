@@ -73,7 +73,8 @@
       "notifications": "الإشعارات",
       "team": "فريق النادي",
       "billing": "الاشتراك والفوترة",
-      "settings": "الإعدادات"
+      "settings": "الإعدادات",
+      "platformAdmin": "إدارة المنصة"
     },
     "badges": {
       "assignmentsCount": "8",
@@ -241,8 +242,18 @@
     "emptyDescription": "حاول توسيع نطاق العمر أو تقليل الحد الأدنى لدقائق اللعب أو إعادة ضبط الفلاتر.",
     "syntheticTag": "بيانات اصطناعية",
     "lowSampleTag": "عينة محدودة",
+    "scopeBadges": {
+      "GLOBAL_CATALOG": "الكتالوج العالمي",
+      "CLUB_PRIVATE": "خاص بالنادي"
+    },
     "filters": {
       "searchPlaceholder": "ابحث باسم اللاعب أو النادي أو الجنسية...",
+      "scopeLabel": "النطاق",
+      "scopes": {
+        "ALL": "جميع اللاعبين",
+        "GLOBAL": "الكتالوج العالمي",
+        "PRIVATE": "لاعبو النادي الخاصون"
+      },
       "positionLabel": "المركز",
       "allPositions": "الكل",
       "maxAgeLabel": "العمر الأقصى",
@@ -329,6 +340,8 @@
     "dataTransparency": {
       "syntheticBadge": "بيانات تجريبية اصطناعية",
       "verifiedBadge": "مصدر موثق",
+      "globalCatalogBadge": "الكتالوج العالمي",
+      "clubPrivateBadge": "خاص بالنادي",
       "sourceLabel": "المصدر: {source}",
       "confidenceLabel": "موثوقية البيانات: {pct}%",
       "lowSampleBadge": "عينة محدودة (< 900 دقيقة)",
@@ -343,6 +356,8 @@
     "exportPdfSuccess": "تم تحميل الملف الاستكشافي للاعب {name}.",
     "exportPdfError": "تعذر تصدير ملف التقرير الاستكشافي PDF.",
     "exportPdfLimitReached": "تم بلوغ الحد السنوي للتصدير ({currentUsage}/{limit}). قم بترقية باقتك لتصدير المزيد من الملفات.",
+    "exportPdfProBadge": "PRO",
+    "exportPdfStarterHint": "تصدير ملفات PDF متاح في باقتي PRO و ENTERPRISE.",
     "shortlistDialogTitle": "إضافة {name} إلى قائمة مختصرة",
     "shortlistDialogDescription": "اختر القائمة المختصرة للنادي ومستوى الأولوية وملاحظة اختيارية.",
     "selectShortlistLabel": "القائمة المختصرة",
@@ -468,7 +483,9 @@
     "addPlayerPlaceholder": "ابحث أو اختر لاعباً للإضافة...",
     "addPlayerButton": "إضافة لاعب",
     "removePlayer": "إزالة {name}",
-    "maxPlayersReached": "تم بلوغ الحد الأقصى (4 لاعبين).",
+    "maxPlayersReached": "تم بلوغ الحد الأقصى ({max} لاعبين) في باقتك الحالية.",
+    "planCompareCapNotice": "تتيح باقتك الحالية مقارنة حتى {max} لاعبين. قم بالترقية إلى PRO لمقارنة 4 لاعبين.",
+    "upgradePlanButton": "ترقية الباقة",
     "needMoreTitle": "اختر لاعبين اثنين على الأقل للمقارنة",
     "needMoreDescription": "أضف لاعبين من القائمة أعلاه أو حددهم من قاعدة بيانات اللاعبين.",
     "noSearchResults": "لا يوجد لاعبون مطابقون.",
@@ -738,6 +755,43 @@
       "SCOUT": "كشاف",
       "ANALYST": "محلل بيانات",
       "VIEWER": "مشاهد"
+    },
+    "usage": {
+      "cardTitle": "الباقة وحصص الاستخدام",
+      "cardSubtitle": "استهلاك موارد مساحة العمل والصلاحيات المفعّلة للنادي",
+      "manageBillingButton": "إدارة / ترقية الباقة",
+      "unlimitedLabel": "غير محدود",
+      "usedOfLimit": "{used} / {limit}",
+      "resetsOn": "يتجدد في {date}",
+      "pdfFeatureLabel": "تصدير تقارير PDF",
+      "pdfEnabledBadge": "مفعّل",
+      "pdfLockedBadge": "PRO / ENTERPRISE",
+      "metrics": {
+        "members": "مقاعد الفريق",
+        "privatePlayers": "اللاعبون الخاصون بالنادي",
+        "shortlists": "القوائم المختصرة النشطة",
+        "aiQueries": "طلبات الذكاء الاصطناعي الشهرية"
+      },
+      "comparisonTitle": "مقارنة باقات الأندية B2B",
+      "columns": {
+        "feature": "الميزة",
+        "starter": "STARTER",
+        "pro": "PRO",
+        "enterprise": "ENTERPRISE"
+      },
+      "rows": {
+        "seats": "مقاعد الفريق",
+        "privatePlayers": "اللاعبون الخاصون بالنادي",
+        "shortlists": "القوائم المختصرة النشطة",
+        "compare": "المقارنة المتزامنة",
+        "ai": "طلبات الذكاء الاصطناعي / شهر",
+        "pdf": "تصدير ملف اللاعب PDF"
+      },
+      "values": {
+        "compareCount": "حتى {count}",
+        "enabled": "مشمول",
+        "disabled": "مقفول"
+      }
     }
   },
   "Imports": {
@@ -1028,15 +1082,19 @@
     "limitBanner": {
       "title": "تم بلوغ حد الاشتراك",
       "description": "تم استهلاك الحد المسموح لـ {metric} ({currentUsage}/{limit}) في باقتك الحالية.",
+      "pdfExportLocked": "يتطلب تصدير ملفات PDF الاشتراك في باقة PRO أو ENTERPRISE.",
       "resetsAt": "تتجدد الحصة في {date}.",
       "upgradeButton": "ترقية الاشتراك",
       "metricLabels": {
         "AI_REQUEST": "طلبات الذكاء الاصطناعي الشهرية",
         "SCOUTING_REPORT": "تقارير الكشافين السنوية",
         "DATA_EXPORT": "تصديرات PDF والبيانات السنوية",
+        "PDF_EXPORT": "تصدير ملفات PDF",
         "SHORTLISTS": "القوائم المختصرة النشطة",
         "SHORTLIST_PLAYERS": "اللاعبون المحفوظون في القوائم",
-        "WORKSPACE_MEMBERS": "أعضاء مساحة العمل"
+        "WORKSPACE_MEMBERS": "أعضاء مساحة العمل",
+        "PRIVATE_PLAYERS": "اللاعبون الخاصون بالنادي",
+        "COMPARE_PLAYERS": "الحد الأقصى للاعبين في المقارنة"
       }
     }
   },
@@ -1164,6 +1222,12 @@
     "title": "الاستكشاف الذكي للاعبين",
     "subtitle": "مجموعات استكشافية مدعومة بالبيانات لأبرز مواهب تحت 21 عاماً، صناع التقدم بالكرة، المهاجمين الحاسمين، ومستخلصي الكرة",
     "sampleFilterNotice": "الحد الأدنى للعينة الإحصائية: {minutes}+ دقيقة لعب",
+    "scopeLabel": "النطاق",
+    "scopes": {
+      "ALL": "جميع اللاعبين",
+      "GLOBAL": "الكتالوج العالمي",
+      "PRIVATE": "لاعبو النادي الخاصون"
+    },
     "loading": "جارٍ تحليل المجموعات الإحصائية للاعبين...",
     "errorTitle": "تعذر تحميل مجموعات الاستكشاف الذكي",
     "retry": "إعادة المحاولة",
@@ -1203,6 +1267,8 @@
       "rawTotal": "إجمالي الموسم: {value}",
       "ratingLabel": "ScoutIQ",
       "syntheticBadge": "SYNTHETIC",
+      "globalBadge": "الكتالوج العالمي",
+      "privateBadge": "خاص بالنادي",
       "viewProfile": "عرض الملف",
       "compare": "مقارنة",
       "unknownClub": "النادي غير محدد"
@@ -1398,6 +1464,128 @@
       "submitting": "جارٍ الحفظ...",
       "success": "تم تسجيل متابعة المباراة بنجاح.",
       "error": "تعذر حفظ سجل متابعة المباراة."
+    }
+  },
+  "Admin": {
+    "badge": "لوحة تحكم SaaS للمشرف العام",
+    "title": "لوحة المشرف العام للمنصة",
+    "subtitle": "متابعة الإيرادات السنوية المتكررة (ARR)، إدارة اشتراكات الأندية، وتحديث قاعدة بيانات اللاعبين العالمية",
+    "refresh": "تحديث",
+    "logout": "تسجيل الخروج",
+    "redirecting": "منطقة مقيدة. جارٍ التوجيه إلى لوحة النادي...",
+    "errorTitle": "تعذر تحميل لوحة المشرف العام",
+    "kpi": {
+      "totalClubs": "إجمالي الأندية",
+      "usersHint": "{count} مستخدم مسجل",
+      "activeSubscriptions": "الاشتراكات النشطة",
+      "inactiveHint": "{count} غير نشط / قيد الانتظار",
+      "arr": "الإيرادات السنوية المتكررة (ARR)",
+      "arrHint": "مجموع الباقات السنوية النشطة",
+      "totalPlayers": "قاعدة اللاعبين العالمية",
+      "playersHint": "إجمالي ملفات اللاعبين العالمية",
+      "globalPlayersHint": "{global} عالمي · {private} خاص بالأندية"
+    },
+    "tabs": {
+      "workspaces": "الأندية والاشتراكات",
+      "players": "قاعدة اللاعبين العالمية"
+    },
+    "workspaces": {
+      "searchPlaceholder": "ابحث باسم النادي أو المالك أو البريد...",
+      "countLabel": "{count} مساحة عمل",
+      "empty": "لا توجد مساحات عمل مطابقة.",
+      "noPlan": "بدون باقة",
+      "activateButton": "تفعيل الباقة السنوية",
+      "suspendButton": "تعليق",
+      "manageTierButton": "تغيير الباقة",
+      "subscriptionUpdated": "تم تحديث اشتراك {name}.",
+      "subscriptionUpdateError": "تعذر تحديث اشتراك مساحة العمل.",
+      "columns": {
+        "club": "مساحة النادي",
+        "owner": "المالك / المدير",
+        "members": "الأعضاء",
+        "plan": "الباقة",
+        "status": "الحالة",
+        "expires": "تاريخ الانتهاء",
+        "actions": "الإجراءات"
+      }
+    },
+    "subscriptionModal": {
+      "title": "إدارة اشتراك مساحة العمل",
+      "planLabel": "مستوى الباقة",
+      "statusLabel": "حالة الاشتراك",
+      "expiresAtLabel": "تاريخ انتهاء الصلاحية",
+      "paymentStatusLabel": "حالة الدفع",
+      "cancel": "إلغاء",
+      "save": "حفظ الاشتراك",
+      "saving": "جارٍ الحفظ...",
+      "success": "تم تحديث اشتراك مساحة العمل.",
+      "error": "تعذر حفظ اشتراك مساحة العمل."
+    },
+    "players": {
+      "searchPlaceholder": "ابحث باسم اللاعب أو النادي...",
+      "positionPlaceholder": "المركز (مثل CM, ST)",
+      "leaguePlaceholder": "تصفية حسب الدوري...",
+      "addButton": "إضافة لاعب",
+      "editButton": "تعديل",
+      "deleteButton": "حذف اللاعب",
+      "empty": "لا يوجد لاعبون مطابقون لمعايير التصفية.",
+      "pageInfo": "صفحة {page} من {totalPages} ({total} لاعب)",
+      "prevPage": "السابق",
+      "nextPage": "التالي",
+      "deletedSuccess": "تم حذف {name} من قاعدة البيانات العالمية.",
+      "deleteError": "تعذر حذف سجل اللاعب.",
+      "globalScope": "عالمي",
+      "scopes": {
+        "ALL": "جميع اللاعبين",
+        "GLOBAL": "الكتالوج العالمي",
+        "PRIVATE": "خاص بالأندية"
+      },
+      "columns": {
+        "player": "اللاعب",
+        "scope": "النطاق",
+        "pos": "المركز",
+        "clubLeague": "النادي والدوري",
+        "marketValue": "القيمة السوقية",
+        "minutes": "الدقائق",
+        "rating": "ScoutIQ",
+        "actions": "الإجراءات"
+      }
+    },
+    "playerModal": {
+      "addTitle": "إضافة لاعب عالمي",
+      "editTitle": "تعديل بيانات اللاعب",
+      "description": "إضافة أو تعديل البيانات الأساسية للاعب ومؤشرات الأداء لكل 90 دقيقة.",
+      "fullNameLabel": "الاسم الكامل",
+      "ageLabel": "العمر",
+      "nationalityLabel": "الجنسية",
+      "positionLabel": "المركز الأساسي",
+      "marketValueLabel": "القيمة السوقية (يورو)",
+      "clubLabel": "اسم النادي",
+      "leagueLabel": "الدوري / المسابقة",
+      "dataSourceLabel": "مصدر البيانات",
+      "statsSectionTitle": "إحصائيات الموسم ومعدلات كل 90 دقيقة",
+      "minutesLabel": "الدقائق الملعوبة",
+      "ratingLabel": "تقييم ScoutIQ",
+      "goalsPer90Label": "الأهداف / 90",
+      "assistsPer90Label": "التمريرات الحاسمة / 90",
+      "xgPer90Label": "xG / 90",
+      "xaPer90Label": "xA / 90",
+      "progPassesPer90Label": "تمريرات تقدمية / 90",
+      "tacklesPer90Label": "التدخلات / 90",
+      "interceptionsPer90Label": "الاعتراضات / 90",
+      "isSyntheticLabel": "وسم السجل كبيانات تجريبية / اصطناعية",
+      "cancel": "إلغاء",
+      "save": "حفظ اللاعب",
+      "saving": "جارٍ الحفظ...",
+      "success": "تم حفظ بيانات اللاعب في القاعدة العالمية.",
+      "error": "تعذر حفظ بيانات اللاعب."
+    },
+    "deleteDialog": {
+      "title": "حذف سجل اللاعب؟",
+      "description": "سيتم حذف {name} وجميع إحصائياته الموسمية المرتبطة نهائياً من القاعدة العالمية. لا يمكن التراجع عن هذا الإجراء.",
+      "cancel": "إلغاء",
+      "confirm": "حذف اللاعب",
+      "deleting": "جارٍ الحذف..."
     }
   }
 }

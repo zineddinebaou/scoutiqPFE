@@ -12,6 +12,7 @@ import { BadRequestException, ConflictException, Injectable, UnauthorizedExcepti
 import { JwtService } from '@nestjs/jwt';
 import { PlanTier, SubscriptionStatus, WorkspaceRole } from '@prisma/client';
 import bcrypt from 'bcrypt';
+import { isSuperAdminEmail } from '../../common/config/super-admin.config.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 const BCRYPT_SALT_ROUNDS = 12;
 function toWorkspaceSlug(clubName) {
@@ -114,10 +115,14 @@ let AuthService = class AuthService {
                 ],
             };
         });
-        const accessToken = await this.signToken(created.user);
+        const authenticatedUser = {
+            ...created.user,
+            isSuperAdmin: isSuperAdminEmail(created.user.email),
+        };
+        const accessToken = await this.signToken(authenticatedUser);
         return {
             accessToken,
-            user: created.user,
+            user: authenticatedUser,
             workspaces: created.workspaces,
         };
     }
@@ -162,6 +167,7 @@ let AuthService = class AuthService {
             fullName: record.fullName,
             preferredLocale: record.preferredLocale,
             isActive: record.isActive,
+            isSuperAdmin: isSuperAdminEmail(record.email),
         };
         const workspaces = record.memberships.map((m) => ({
             ...m.workspace,
@@ -203,7 +209,11 @@ let AuthService = class AuthService {
         if (!record || !record.isActive) {
             throw new UnauthorizedException('Account not found or inactive.');
         }
-        const { memberships, ...user } = record;
+        const { memberships, ...rawUser } = record;
+        const user = {
+            ...rawUser,
+            isSuperAdmin: isSuperAdminEmail(rawUser.email),
+        };
         const workspaces = memberships.map((m) => ({
             ...m.workspace,
             role: m.role,
@@ -251,7 +261,7 @@ let AuthService = class AuthService {
             }
             updateData.passwordHash = await bcrypt.hash(dto.newPassword, BCRYPT_SALT_ROUNDS);
         }
-        return this.prisma.user.update({
+        const updatedUser = await this.prisma.user.update({
             where: { id: userId },
             data: updateData,
             select: {
@@ -262,11 +272,16 @@ let AuthService = class AuthService {
                 isActive: true,
             },
         });
+        return {
+            ...updatedUser,
+            isSuperAdmin: isSuperAdminEmail(updatedUser.email),
+        };
     }
     signToken(user) {
         const payload = {
             sub: user.id,
             email: user.email,
+            isSuperAdmin: user.isSuperAdmin ?? isSuperAdminEmail(user.email),
         };
         return this.jwtService.signAsync(payload);
     }

@@ -13,6 +13,7 @@ import {
   ScoutingMode,
   SubscriptionStatus,
 } from '@prisma/client';
+import bcrypt from 'bcrypt';
 
 const DATA_SOURCE = 'SYNTHETIC_DEMO_SEED';
 
@@ -1248,21 +1249,24 @@ async function main() {
       {
         code: PlanTier.CLUB_STARTER,
         name: 'Club Starter',
-        targetSegment: 'Emerging-Market & Lower-Division Clubs',
+        targetSegment: 'Small Clubs & Youth Academies',
         annualPriceEur: 499,
         sortOrder: 3,
         limits: {
-          maxMembers: 5,
-          maxShortlists: 15,
-          maxShortlistPlayers: 150,
-          maxPipelineEntries: 75,
-          maxReportsPerYear: 300,
-          maxAiRequestsPerMonth: 150,
+          maxMembers: 3,
+          maxPrivatePlayers: 50,
+          maxShortlists: 3,
+          maxShortlistPlayers: 50,
+          maxPipelineEntries: 50,
+          maxReportsPerYear: 150,
+          maxAiRequestsPerMonth: 50,
           maxExportsPerYear: 60,
-          maxComparePlayers: 4,
+          maxComparePlayers: 2,
+          canExportPdf: false,
         },
         features: {
           csvImport: true,
+          pdfExport: false,
           aiAssistant: true,
           pipelineKanban: true,
           scoutingReports: true,
@@ -1278,16 +1282,19 @@ async function main() {
         sortOrder: 4,
         limits: {
           maxMembers: 15,
-          maxShortlists: 50,
+          maxPrivatePlayers: 500,
+          maxShortlists: null,
           maxShortlistPlayers: 500,
           maxPipelineEntries: 250,
           maxReportsPerYear: 1200,
           maxAiRequestsPerMonth: 500,
           maxExportsPerYear: 240,
           maxComparePlayers: 4,
+          canExportPdf: true,
         },
         features: {
           csvImport: true,
+          pdfExport: true,
           aiAssistant: true,
           pipelineKanban: true,
           scoutingReports: true,
@@ -1303,16 +1310,19 @@ async function main() {
         sortOrder: 5,
         limits: {
           maxMembers: null,
+          maxPrivatePlayers: null,
           maxShortlists: null,
           maxShortlistPlayers: null,
           maxPipelineEntries: null,
           maxReportsPerYear: null,
           maxAiRequestsPerMonth: null,
           maxExportsPerYear: null,
-          maxComparePlayers: 4,
+          maxComparePlayers: null,
+          canExportPdf: true,
         },
         features: {
           csvImport: true,
+          pdfExport: true,
           aiAssistant: true,
           pipelineKanban: true,
           scoutingReports: true,
@@ -1360,6 +1370,25 @@ async function main() {
     console.log(
       `Seeded ${subscriptionPlans.length} annual subscription plans (SCOUT -> CLUB_ENTERPRISE).`,
     );
+
+    // 4b. Platform Super Admin Account (idempotent upsert, no club workspace required)
+    const superAdminPasswordHash = await bcrypt.hash('Scoutiq123@', 10);
+    await prisma.user.upsert({
+      where: { email: 'admin@scoutiq.com' },
+      update: {
+        fullName: 'ScoutIQ Super Admin',
+        passwordHash: superAdminPasswordHash,
+        isActive: true,
+      },
+      create: {
+        email: 'admin@scoutiq.com',
+        fullName: 'ScoutIQ Super Admin',
+        passwordHash: superAdminPasswordHash,
+        preferredLocale: 'en',
+        isActive: true,
+      },
+    });
+    console.log('Seeded Super Admin account: admin@scoutiq.com');
 
     // 5. Optional Workspace-Private Demo Workflows (only if a workspace + member already exist)
     const existingWorkspace = await prisma.workspace.findFirst({

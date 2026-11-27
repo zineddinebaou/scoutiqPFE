@@ -33,6 +33,9 @@ let WorkspacesController = class WorkspacesController {
         this.activityService = activityService;
         this.analyticsService = analyticsService;
     }
+    getCurrentUsage(workspaceId) {
+        return this.workspacesService.getCurrentUsage(workspaceId);
+    }
     updateCurrentWorkspace(workspaceId, actorUserId, dto) {
         return this.workspacesService.updateCurrentWorkspace(workspaceId, dto, actorUserId);
     }
@@ -58,6 +61,13 @@ let WorkspacesController = class WorkspacesController {
         return this.activityService.markAllRead(workspaceId, userId);
     }
 };
+__decorate([
+    Get('current/usage'),
+    __param(0, CurrentWorkspace('workspaceId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], WorkspacesController.prototype, "getCurrentUsage", null);
 __decorate([
     Patch('current'),
     Roles(WorkspaceRole.CLUB_ADMIN, WorkspaceRole.SPORTING_DIRECTOR),

@@ -1,4 +1,5 @@
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 import type { ImportPlayerRecordDto, ImportPlayersDto } from './dto/import-players.dto.js';
 export type PeerGroup = 'CB' | 'FB' | 'DM_CM' | 'AM_W' | 'ST';
 export interface Per90MetricsRecord {
@@ -32,8 +33,9 @@ export declare function percentileRank(value: number, peerValues: number[]): num
 export declare function computeScoutIqRating(group: PeerGroup, percentiles: Record<keyof Per90MetricsRecord, number>, sampleSizeSufficient: boolean): number;
 export declare class ImportsService {
     private readonly prisma;
-    constructor(prisma: PrismaService);
+    private readonly subscriptionEnforcement?;
+    constructor(prisma: PrismaService, subscriptionEnforcement?: SubscriptionEnforcementService | undefined);
     getCsvTemplate(): CsvTemplateResponse;
-    importPlayers(dto: ImportPlayersDto): Promise<ImportPlayersSummary>;
+    importPlayers(workspaceId: string, dto: ImportPlayersDto): Promise<ImportPlayersSummary>;
     private recalculateCohortPercentiles;
 }

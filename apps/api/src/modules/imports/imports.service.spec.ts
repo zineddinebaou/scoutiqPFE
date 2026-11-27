@@ -114,7 +114,7 @@ describe('ImportsService & RolesGuard', () => {
     } as unknown as PrismaService;
 
     const service = new ImportsService(prisma);
-    const summary = await service.importPlayers({
+    const summary = await service.importPlayers('ws_club_a', {
       dataSource: 'FBref Open Data',
       sourceUrl: 'https://fbref.com/example',
       isSynthetic: false,
@@ -145,6 +145,20 @@ describe('ImportsService & RolesGuard', () => {
       ],
     });
 
+    expect(txMock.player.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          workspaceId: 'ws_club_a',
+        }),
+      }),
+    );
+    expect(txMock.player.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          workspaceId: 'ws_club_a',
+        }),
+      }),
+    );
     expect(summary).toMatchObject({
       createdPlayers: 1,
       updatedPlayers: 0,

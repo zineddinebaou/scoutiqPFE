@@ -60,6 +60,7 @@ describe('Multi-Tenant Workspace Isolation (e2e)', () => {
 
     // Ensure at least one global player exists for shortlist/report/pipeline isolation checks
     const existingPlayer = await prisma.player.findFirst({
+      where: { workspaceId: null },
       select: { id: true },
     });
 
@@ -211,6 +212,9 @@ describe('Multi-Tenant Workspace Isolation (e2e)', () => {
           where: { workspaceId: { in: workspaceIds } },
         });
         await prisma.pipelineEntry.deleteMany({
+          where: { workspaceId: { in: workspaceIds } },
+        });
+        await prisma.player.deleteMany({
           where: { workspaceId: { in: workspaceIds } },
         });
         await prisma.workspaceMember.deleteMany({
@@ -742,5 +746,196 @@ describe('Multi-Tenant Workspace Isolation (e2e)', () => {
       .post('/api/v1/auth/login')
       .send({ email: scoutEmail, password: newScoutPassword })
       .expect(200);
+  });
+
+  it('enforces Hybrid Multi-Tenant Player scope: Global players visible to both clubs while Club A private players are hidden from Club B and its AI Assistant', async () => {
+    // 1. Global player (workspaceId = null) is visible to BOTH Club A and Club B
+    const [globalForA, globalForB] = await Promise.all([
+      request(app.getHttpServer())
+        .get(`/api/v1/players/${testPlayerId}`)
+        .set('Authorization', `Bearer ${clubAToken}`)
+        .set('x-workspace-id', clubAWorkspaceId)
+        .expect(200),
+      request(app.getHttpServer())
+        .get(`/api/v1/players/${testPlayerId}`)
+        .set('Authorization', `Bearer ${clubBToken}`)
+        .set('x-workspace-id', clubBWorkspaceId)
+        .expect(200),
+    ]);
+
+    expect((globalForA.body as { id: string; scope: string }).id).toBe(
+      testPlayerId,
+    );
+    expect((globalForA.body as { scope: string }).scope).toBe(
+      'GLOBAL_CATALOG',
+    );
+    expect((globalForB.body as { id: string; scope: string }).id).toBe(
+      testPlayerId,
+    );
+    expect((globalForB.body as { scope: string }).scope).toBe(
+      'GLOBAL_CATALOG',
+    );
+
+    // 2. Club A imports a private player via CSV ingestion (POST /api/v1/imports/players)
+    const privatePlayerName = `ClubA Private Prospect ${uniqueSuffix}`;
+    const importRes = await request(app.getHttpServer())
+      .post('/api/v1/imports/players')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({
+        dataSource: 'CLUB_A_INTERNAL_CSV',
+        isSynthetic: true,
+        records: [
+          {
+            fullName: privatePlayerName,
+            age: 20,
+            nationality: 'Algeria',
+            primaryPosition: 'CM',
+            clubName: 'Paradou AC',
+            competitionName: 'Algerian Ligue Professionnelle 1',
+            seasonLabel: '2025/2026',
+            appearances: 18,
+            starts: 16,
+            minutesPlayed: 1350,
+            goals: 4,
+            assists: 5,
+            xg: 3.1,
+            xa: 4.2,
+            progressivePasses: 98,
+            progressiveCarries: 52,
+            tacklesWon: 29,
+            interceptions: 24,
+            aerialsWon: 18,
+            aerialsTotal: 30,
+            pressures: 260,
+          },
+        ],
+      })
+      .expect(201);
+
+    expect((importRes.body as { createdPlayers: number }).createdPlayers).toBe(
+      1,
+    );
+
+    const createdPrivate = await prisma.player.findFirst({
+      where: {
+        workspaceId: clubAWorkspaceId,
+        fullName: privatePlayerName,
+      },
+      select: { id: true, workspaceId: true },
+    });
+    expect(createdPrivate).toBeTruthy();
+    expect(createdPrivate?.workspaceId).toBe(clubAWorkspaceId);
+    const privatePlayerId = createdPrivate!.id;
+
+    // 3. Club A sees the private player in Players list (ALL & PRIVATE), Discovery, Profile, and AI Assistant
+    const clubAPrivateList = await request(app.getHttpServer())
+      .get(
+        `/api/v1/players?scope=PRIVATE&search=${encodeURIComponent(privatePlayerName)}`,
+      )
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(200);
+
+    const clubARows = (
+      clubAPrivateList.body as {
+        data: Array<{ id: string; scope: string; workspaceId: string | null }>;
+      }
+    ).data;
+    expect(clubARows.some((p) => p.id === privatePlayerId)).toBe(true);
+    expect(clubARows[0].scope).toBe('CLUB_PRIVATE');
+    expect(clubARows[0].workspaceId).toBe(clubAWorkspaceId);
+
+    const clubAProfileRes = await request(app.getHttpServer())
+      .get(`/api/v1/players/${privatePlayerId}`)
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .expect(200);
+    expect((clubAProfileRes.body as { scope: string }).scope).toBe(
+      'CLUB_PRIVATE',
+    );
+
+    const clubAAiRes = await request(app.getHttpServer())
+      .post('/api/v1/assistant/chat')
+      .set('Authorization', `Bearer ${clubAToken}`)
+      .set('x-workspace-id', clubAWorkspaceId)
+      .send({
+        message: `Summarize ${privatePlayerName}`,
+        locale: 'en',
+      })
+      .expect(201);
+
+    const clubAAiBody = clubAAiRes.body as {
+      reply: string;
+      referencedPlayers: Array<{ id: string; scope?: string }>;
+    };
+    expect(clubAAiBody.reply).toContain(privatePlayerName);
+    expect(
+      clubAAiBody.referencedPlayers.some(
+        (p) => p.id === privatePlayerId && p.scope === 'CLUB_PRIVATE',
+      ),
+    ).toBe(true);
+
+    // 4. Club B CANNOT see Club A's private player anywhere (404/excluded) or via AI Assistant
+    const clubBListRes = await request(app.getHttpServer())
+      .get(`/api/v1/players?search=${encodeURIComponent(privatePlayerName)}`)
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(200);
+
+    expect(
+      (clubBListRes.body as { data: Array<{ id: string }> }).data,
+    ).toHaveLength(0);
+
+    const clubBPrivateFilterRes = await request(app.getHttpServer())
+      .get('/api/v1/players?scope=PRIVATE')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(200);
+
+    expect(
+      (clubBPrivateFilterRes.body as { data: Array<{ id: string }> }).data.some(
+        (p) => p.id === privatePlayerId,
+      ),
+    ).toBe(false);
+
+    await request(app.getHttpServer())
+      .get(`/api/v1/players/${privatePlayerId}`)
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(404);
+
+    await request(app.getHttpServer())
+      .get(
+        `/api/v1/players/compare?ids=${encodeURIComponent(`${testPlayerId},${privatePlayerId}`)}`,
+      )
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(404);
+
+    await request(app.getHttpServer())
+      .get(`/api/v1/players/${privatePlayerId}/export/pdf`)
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .expect(404);
+
+    const clubBAiRes = await request(app.getHttpServer())
+      .post('/api/v1/assistant/chat')
+      .set('Authorization', `Bearer ${clubBToken}`)
+      .set('x-workspace-id', clubBWorkspaceId)
+      .send({
+        message: `Tell me about ${privatePlayerName}`,
+        locale: 'en',
+      })
+      .expect(201);
+
+    const clubBAiBody = clubBAiRes.body as {
+      reply: string;
+      referencedPlayers: Array<{ id: string; fullName: string }>;
+    };
+    expect(
+      clubBAiBody.referencedPlayers.some((p) => p.id === privatePlayerId),
+    ).toBe(false);
+    expect(clubBAiBody.reply).not.toContain(privatePlayerName);
   });
 });

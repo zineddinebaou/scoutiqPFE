@@ -123,8 +123,13 @@ let ScoutingService = class ScoutingService {
                 where: { id: shortlistId, workspaceId },
                 select: { id: true },
             }),
-            this.prisma.player.findUnique({
-                where: { id: dto.playerId },
+            this.prisma.player.findFirst({
+                where: {
+                    AND: [
+                        { id: dto.playerId },
+                        { OR: [{ workspaceId: null }, { workspaceId }] },
+                    ],
+                },
                 select: { id: true },
             }),
         ]);
@@ -277,8 +282,13 @@ let ScoutingService = class ScoutingService {
         };
     }
     async createReport(workspaceId, authorId, dto) {
-        const player = await this.prisma.player.findUnique({
-            where: { id: dto.playerId },
+        const player = await this.prisma.player.findFirst({
+            where: {
+                AND: [
+                    { id: dto.playerId },
+                    { OR: [{ workspaceId: null }, { workspaceId }] },
+                ],
+            },
             select: { id: true },
         });
         if (!player) {
@@ -368,8 +378,13 @@ let ScoutingService = class ScoutingService {
         }));
     }
     async createPipelineEntry(workspaceId, dto) {
-        const player = await this.prisma.player.findUnique({
-            where: { id: dto.playerId },
+        const player = await this.prisma.player.findFirst({
+            where: {
+                AND: [
+                    { id: dto.playerId },
+                    { OR: [{ workspaceId: null }, { workspaceId }] },
+                ],
+            },
             select: { id: true },
         });
         if (!player) {
@@ -479,8 +494,13 @@ let ScoutingService = class ScoutingService {
     }
     async createAssignment(workspaceId, assignedByUserId, dto) {
         const [player, assigneeMembership] = await Promise.all([
-            this.prisma.player.findUnique({
-                where: { id: dto.playerId },
+            this.prisma.player.findFirst({
+                where: {
+                    AND: [
+                        { id: dto.playerId },
+                        { OR: [{ workspaceId: null }, { workspaceId }] },
+                    ],
+                },
                 select: { id: true },
             }),
             this.prisma.workspaceMember.findUnique({
@@ -579,7 +599,9 @@ let ScoutingService = class ScoutingService {
     }
     async getDashboardSummary(workspaceId) {
         const [totalGlobalPlayersTracked, shortlistedCount, shortlistListsCount, reportsCount, pendingReviewReportsCount, activeAssignmentsCount, pipelineStageGroups, shortlistRows, recentReports,] = await Promise.all([
-            this.prisma.player.count(),
+            this.prisma.player.count({
+                where: { OR: [{ workspaceId: null }, { workspaceId }] },
+            }),
             this.prisma.shortlistPlayer.count({ where: { workspaceId } }),
             this.prisma.shortlist.count({ where: { workspaceId } }),
             this.prisma.scoutingReport.count({ where: { workspaceId } }),
@@ -719,8 +741,13 @@ let ScoutingService = class ScoutingService {
         return rows.map((row) => this.formatMatchLogRow(row));
     }
     async createMatchLog(workspaceId, scoutUserId, dto) {
-        const player = await this.prisma.player.findUnique({
-            where: { id: dto.playerId },
+        const player = await this.prisma.player.findFirst({
+            where: {
+                AND: [
+                    { id: dto.playerId },
+                    { OR: [{ workspaceId: null }, { workspaceId }] },
+                ],
+            },
             select: { id: true },
         });
         if (!player) {

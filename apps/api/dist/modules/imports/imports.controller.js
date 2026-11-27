@@ -12,6 +12,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { WorkspaceRole } from '@prisma/client';
+import { CurrentWorkspace } from '../../common/decorators/current-workspace.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
@@ -26,8 +27,8 @@ let ImportsController = class ImportsController {
     getTemplate() {
         return this.importsService.getCsvTemplate();
     }
-    importPlayers(dto) {
-        return this.importsService.importPlayers(dto);
+    importPlayers(workspaceId, dto) {
+        return this.importsService.importPlayers(workspaceId, dto);
     }
 };
 __decorate([
@@ -39,9 +40,10 @@ __decorate([
 __decorate([
     Post('players'),
     Roles(WorkspaceRole.CLUB_ADMIN, WorkspaceRole.SPORTING_DIRECTOR, WorkspaceRole.ANALYST),
-    __param(0, Body()),
+    __param(0, CurrentWorkspace('workspaceId')),
+    __param(1, Body()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [ImportPlayersDto]),
+    __metadata("design:paramtypes", [String, ImportPlayersDto]),
     __metadata("design:returntype", Promise)
 ], ImportsController.prototype, "importPlayers", null);
 ImportsController = __decorate([

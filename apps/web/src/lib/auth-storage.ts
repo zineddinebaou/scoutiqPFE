@@ -12,6 +12,7 @@ export interface AuthUser {
   fullName: string;
   preferredLocale: string;
   isActive: boolean;
+  isSuperAdmin?: boolean;
 }
 
 export interface AuthWorkspace {

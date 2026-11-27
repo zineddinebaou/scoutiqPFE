@@ -25,7 +25,10 @@ import { cn } from "@/lib/utils";
 import type {
   DiscoveryCohortsResponse,
   DiscoveryPlayerItem,
+  PlayerScopeFilter,
 } from "@/types/players";
+
+const DISCOVERY_SCOPES: PlayerScopeFilter[] = ["ALL", "GLOBAL", "PRIVATE"];
 
 type CohortKey =
   | "u21Talents"
@@ -65,6 +68,7 @@ export function DiscoveryView() {
   const t = useTranslations("Discovery");
   const { isHydrated, isAuthenticated, activeWorkspaceId } = useAuth();
 
+  const [scope, setScope] = React.useState<PlayerScopeFilter>("ALL");
   const [cohorts, setCohorts] =
     React.useState<DiscoveryCohortsResponse | null>(null);
   const [reloadNonce, setReloadNonce] = React.useState(0);
@@ -73,15 +77,17 @@ export function DiscoveryView() {
 
   const requestKey =
     isHydrated && isAuthenticated
-      ? `${activeWorkspaceId ?? "none"}:${reloadNonce}`
+      ? `${activeWorkspaceId ?? "none"}:${scope}:${reloadNonce}`
       : null;
 
   React.useEffect(() => {
     if (!requestKey) return;
     let cancelled = false;
 
+    const querySuffix = scope === "ALL" ? "" : `?scope=${scope}`;
+
     apiClient
-      .get<DiscoveryCohortsResponse>("/players/discovery")
+      .get<DiscoveryCohortsResponse>(`/players/discovery${querySuffix}`)
       .then((data) => {
         if (cancelled) return;
         setCohorts(data);
@@ -98,7 +104,7 @@ export function DiscoveryView() {
     return () => {
       cancelled = true;
     };
-  }, [requestKey, t]);
+  }, [requestKey, scope, t]);
 
   const loading = requestKey !== null && resolvedKey !== requestKey;
 
@@ -124,19 +130,42 @@ export function DiscoveryView() {
             <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
           </div>
 
-          <Badge
-            variant="outline"
-            className="inline-flex h-8 items-center gap-1.5 self-start rounded-md border-border bg-secondary px-3 font-mono text-[11px] text-muted-foreground sm:self-auto"
-          >
-            <Clock className="size-3.5 text-signal-cyan" />
-            <span className="tabular-nums">
-              {t("sampleFilterNotice", {
-                minutes: (cohorts?.minMinutesThreshold ?? 270).toLocaleString(
-                  locale
-                ),
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-md border border-border bg-secondary p-1">
+              {DISCOVERY_SCOPES.map((scopeValue) => {
+                const active = scope === scopeValue;
+                return (
+                  <button
+                    key={scopeValue}
+                    type="button"
+                    onClick={() => setScope(scopeValue)}
+                    className={cn(
+                      "rounded px-2.5 py-1 text-[11px] font-medium transition-colors",
+                      active
+                        ? "bg-primary/15 text-primary"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {t(`scopes.${scopeValue}`)}
+                  </button>
+                );
               })}
-            </span>
-          </Badge>
+            </div>
+
+            <Badge
+              variant="outline"
+              className="inline-flex h-8 items-center gap-1.5 self-start rounded-md border-border bg-secondary px-3 font-mono text-[11px] text-muted-foreground sm:self-auto"
+            >
+              <Clock className="size-3.5 text-signal-cyan" />
+              <span className="tabular-nums">
+                {t("sampleFilterNotice", {
+                  minutes: (cohorts?.minMinutesThreshold ?? 270).toLocaleString(
+                    locale
+                  ),
+                })}
+              </span>
+            </Badge>
+          </div>
         </div>
 
         {/* Loading */}
@@ -238,6 +267,21 @@ export function DiscoveryView() {
                                   className="rounded border-border bg-card px-2 py-0.5 font-mono text-[11px] font-semibold text-foreground"
                                 >
                                   {player.primaryPosition}
+                                </Badge>
+                                <Badge
+                                  variant="outline"
+                                  className={cn(
+                                    "rounded px-1.5 py-0.5 font-mono text-[10px]",
+                                    player.scope === "CLUB_PRIVATE" ||
+                                      Boolean(player.workspaceId)
+                                      ? "border-signal-emerald/35 bg-signal-emerald/10 text-signal-emerald"
+                                      : "border-signal-cyan/30 bg-signal-cyan/10 text-signal-cyan"
+                                  )}
+                                >
+                                  {player.scope === "CLUB_PRIVATE" ||
+                                  Boolean(player.workspaceId)
+                                    ? t("card.privateBadge")
+                                    : t("card.globalBadge")}
                                 </Badge>
                                 {player.isSynthetic && (
                                   <Badge

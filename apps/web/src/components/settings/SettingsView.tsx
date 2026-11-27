@@ -1,21 +1,24 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowUpRight,
   Building2,
   CheckCircle2,
   CreditCard,
   Download,
   FileSpreadsheet,
   KeyRound,
+  Lock,
   Save,
   Shield,
   Upload,
   UserCog,
 } from "lucide-react";
+import { SubscriptionLimitBanner } from "@/components/billing/SubscriptionLimitBanner";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,10 +34,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAuth } from "@/context/AuthContext";
+import { Link } from "@/i18n/navigation";
 import { apiClient, ApiError } from "@/lib/api-client";
+import { extractSubscriptionLimitError } from "@/lib/billing-errors";
 import { parseCsvOrJsonRecords } from "@/lib/csv-import";
 import { cn } from "@/lib/utils";
-import type { WorkspaceBillingResponse } from "@/types/billing";
+import type {
+  SubscriptionLimitErrorPayload,
+  WorkspaceUsageResponse,
+} from "@/types/billing";
 import type {
   CsvTemplateApiResponse,
   ImportPlayerRecordInput,
@@ -53,24 +61,61 @@ const IMPORT_ALLOWED_ROLES = new Set([
 const MAX_PREVIEW_ROWS = 25;
 
 export function SettingsView() {
+  const locale = useLocale();
   const tSettings = useTranslations("Settings");
   const tImports = useTranslations("Imports");
   const { user, activeWorkspace, activeWorkspaceId, isHydrated, isAuthenticated, refreshSession } =
     useAuth();
 
   // Workspace Profile Form State
-  const [clubNameDraft, setClubNameDraft] = React.useState(
-    activeWorkspace?.name ?? ""
-  );
-  const [countryDraft, setCountryDraft] = React.useState(
-    activeWorkspace?.country ?? ""
-  );
-  const [leagueDraft, setLeagueDraft] = React.useState(
-    activeWorkspace?.league ?? ""
-  );
-  const [activePlanName, setActivePlanName] = React.useState<string | null>(
-    null
-  );
+  const [workspaceOverrides, setWorkspaceOverrides] = React.useState<{
+    workspaceId?: string;
+    name?: string;
+    country?: string;
+    league?: string;
+  }>({});
+  const isSameWorkspaceOverride =
+    workspaceOverrides.workspaceId === activeWorkspace?.id;
+  const clubNameDraft =
+    (isSameWorkspaceOverride ? workspaceOverrides.name : undefined) ??
+    activeWorkspace?.name ??
+    "";
+  const countryDraft =
+    (isSameWorkspaceOverride ? workspaceOverrides.country : undefined) ??
+    activeWorkspace?.country ??
+    "";
+  const leagueDraft =
+    (isSameWorkspaceOverride ? workspaceOverrides.league : undefined) ??
+    activeWorkspace?.league ??
+    "";
+  const setClubNameDraft = (val: string) =>
+    setWorkspaceOverrides((prev) => ({
+      ...(prev.workspaceId === activeWorkspace?.id ? prev : {}),
+      workspaceId: activeWorkspace?.id,
+      name: val,
+    }));
+  const setCountryDraft = (val: string) =>
+    setWorkspaceOverrides((prev) => ({
+      ...(prev.workspaceId === activeWorkspace?.id ? prev : {}),
+      workspaceId: activeWorkspace?.id,
+      country: val,
+    }));
+  const setLeagueDraft = (val: string) =>
+    setWorkspaceOverrides((prev) => ({
+      ...(prev.workspaceId === activeWorkspace?.id ? prev : {}),
+      workspaceId: activeWorkspace?.id,
+      league: val,
+    }));
+
+  const [fetchedUsage, setFetchedUsage] =
+    React.useState<WorkspaceUsageResponse | null>(null);
+  const usageSummary =
+    activeWorkspaceId && fetchedUsage?.workspaceId === activeWorkspaceId
+      ? fetchedUsage
+      : null;
+  const activePlanName = usageSummary?.plan.name ?? null;
+  const [limitError, setLimitError] =
+    React.useState<SubscriptionLimitErrorPayload | null>(null);
   const [workspaceBusy, setWorkspaceBusy] = React.useState(false);
   const [workspaceFeedback, setWorkspaceFeedback] = React.useState<{
     type: "success" | "error";
@@ -78,9 +123,18 @@ export function SettingsView() {
   } | null>(null);
 
   // Personal Profile & Password State
-  const [fullNameDraft, setFullNameDraft] = React.useState(
-    user?.fullName ?? ""
-  );
+  const [profileOverride, setProfileOverride] = React.useState<{
+    userId?: string;
+    fullName?: string;
+  }>({});
+  const fullNameDraft =
+    (profileOverride.userId === user?.id
+      ? profileOverride.fullName
+      : undefined) ??
+    user?.fullName ??
+    "";
+  const setFullNameDraft = (val: string) =>
+    setProfileOverride({ userId: user?.id, fullName: val });
   const [profileBusy, setProfileBusy] = React.useState(false);
   const [profileFeedback, setProfileFeedback] = React.useState<{
     type: "success" | "error";
@@ -97,31 +151,20 @@ export function SettingsView() {
   } | null>(null);
 
   React.useEffect(() => {
-    setClubNameDraft(activeWorkspace?.name ?? "");
-    setCountryDraft(activeWorkspace?.country ?? "");
-    setLeagueDraft(activeWorkspace?.league ?? "");
-  }, [activeWorkspace?.id, activeWorkspace?.name, activeWorkspace?.country, activeWorkspace?.league]);
-
-  React.useEffect(() => {
-    setFullNameDraft(user?.fullName ?? "");
-  }, [user?.id, user?.fullName]);
-
-  React.useEffect(() => {
     if (!isHydrated || !isAuthenticated || !activeWorkspaceId) {
-      setActivePlanName(null);
       return;
     }
     let cancelled = false;
     apiClient
-      .get<WorkspaceBillingResponse>("/billing/workspace")
+      .get<WorkspaceUsageResponse>("/workspaces/current/usage")
       .then((res) => {
         if (!cancelled) {
-          setActivePlanName(res.plan.name);
+          setFetchedUsage(res);
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setActivePlanName(null);
+          setFetchedUsage(null);
         }
       });
 
@@ -346,6 +389,7 @@ export function SettingsView() {
 
     setImportBusy(true);
     setErrorMessage(null);
+    setLimitError(null);
     setImportResult(null);
 
     try {
@@ -354,8 +398,17 @@ export function SettingsView() {
         payload
       );
       setImportResult(summary);
+      apiClient
+        .get<WorkspaceUsageResponse>("/workspaces/current/usage")
+        .then((u) => setFetchedUsage(u))
+        .catch(() => undefined);
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 401) return;
+      const limitPayload = extractSubscriptionLimitError(err);
+      if (limitPayload) {
+        setLimitError(limitPayload);
+        return;
+      }
       setErrorMessage(
         err instanceof Error ? err.message : tImports("importError")
       );
@@ -378,6 +431,223 @@ export function SettingsView() {
             {tSettings("subtitle")}
           </p>
         </div>
+
+        {/* Plan & Usage Quota Card */}
+        {usageSummary && (
+          <section className="space-y-5 rounded-md border border-[#1E293B] bg-[#0F1623] p-5">
+            <div className="flex flex-col gap-3 border-b border-[#1E293B] pb-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <CreditCard className="size-4 text-[#10B981]" />
+                  <h2 className="text-sm font-semibold text-foreground">
+                    {tSettings("usage.cardTitle")}
+                  </h2>
+                  <Badge
+                    variant="outline"
+                    className="rounded-[4px] border-[#10B981]/35 bg-[#10B981]/10 font-mono text-[10px] font-semibold text-[#10B981]"
+                  >
+                    {usageSummary.plan.canonicalTier} · {usageSummary.plan.name}
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {tSettings("usage.cardSubtitle")}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    "gap-1 rounded-[4px] font-mono text-[10px]",
+                    usageSummary.usage.canExportPdf
+                      ? "border-[#10B981]/35 bg-[#10B981]/10 text-[#10B981]"
+                      : "border-[#F59E0B]/35 bg-[#F59E0B]/10 text-[#F59E0B]"
+                  )}
+                >
+                  {!usageSummary.usage.canExportPdf && (
+                    <Lock className="size-3" />
+                  )}
+                  {tSettings("usage.pdfFeatureLabel")}:{" "}
+                  {usageSummary.usage.canExportPdf
+                    ? tSettings("usage.pdfEnabledBadge")
+                    : tSettings("usage.pdfLockedBadge")}
+                </Badge>
+
+                <Link
+                  href="/billing"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  <span>{tSettings("usage.manageBillingButton")}</span>
+                  <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                {
+                  key: "members",
+                  used: usageSummary.usage.membersUsed,
+                  limit: usageSummary.limits.maxMembers,
+                  hint: null,
+                },
+                {
+                  key: "privatePlayers",
+                  used: usageSummary.usage.privatePlayersUsed,
+                  limit: usageSummary.limits.maxPrivatePlayers,
+                  hint: null,
+                },
+                {
+                  key: "shortlists",
+                  used: usageSummary.usage.shortlistsUsed,
+                  limit: usageSummary.limits.maxShortlists,
+                  hint: null,
+                },
+                {
+                  key: "aiQueries",
+                  used: usageSummary.usage.aiQueriesUsedThisMonth,
+                  limit: usageSummary.limits.monthlyAiQueries,
+                  hint: tSettings("usage.resetsOn", {
+                    date: new Intl.DateTimeFormat(locale, {
+                      dateStyle: "medium",
+                    }).format(new Date(usageSummary.usage.aiQuotaResetsAt)),
+                  }),
+                },
+              ].map((meter) => {
+                const pct =
+                  meter.limit && meter.limit > 0
+                    ? Math.min(100, Math.round((meter.used / meter.limit) * 100))
+                    : 15;
+                const nearCap =
+                  meter.limit !== null &&
+                  meter.limit > 0 &&
+                  meter.used >= meter.limit;
+
+                return (
+                  <div
+                    key={meter.key}
+                    className="space-y-2 rounded-md border border-[#1E293B] bg-[#090D16] p-3.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-medium text-muted-foreground">
+                        {tSettings(`usage.metrics.${meter.key}`)}
+                      </span>
+                      <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
+                        {meter.limit === null
+                          ? `${meter.used} / ${tSettings("usage.unlimitedLabel")}`
+                          : tSettings("usage.usedOfLimit", {
+                              used: meter.used,
+                              limit: meter.limit,
+                            })}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1E293B]">
+                      <div
+                        className={cn(
+                          "h-full rounded-full transition-all",
+                          nearCap ? "bg-[#F59E0B]" : "bg-[#10B981]"
+                        )}
+                        style={{ width: `${meter.limit === null ? 24 : pct}%` }}
+                      />
+                    </div>
+                    {meter.hint && (
+                      <p className="text-[10px] text-muted-foreground">
+                        {meter.hint}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="overflow-hidden rounded-md border border-[#1E293B] bg-[#090D16]">
+              <div className="border-b border-[#1E293B] px-3.5 py-2">
+                <p className="font-mono text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {tSettings("usage.comparisonTitle")}
+                </p>
+              </div>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-[#1E293B] hover:bg-transparent">
+                      <TableHead className="text-start text-[11px] text-muted-foreground">
+                        {tSettings("usage.columns.feature")}
+                      </TableHead>
+                      <TableHead className="text-center font-mono text-[11px] text-foreground">
+                        {tSettings("usage.columns.starter")}
+                      </TableHead>
+                      <TableHead className="text-center font-mono text-[11px] text-[#10B981]">
+                        {tSettings("usage.columns.pro")}
+                      </TableHead>
+                      <TableHead className="text-center font-mono text-[11px] text-[#0EA5E9]">
+                        {tSettings("usage.columns.enterprise")}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {[
+                      {
+                        row: "seats",
+                        starter: "3",
+                        pro: "15",
+                        ent: tSettings("usage.unlimitedLabel"),
+                      },
+                      {
+                        row: "privatePlayers",
+                        starter: "50",
+                        pro: "500",
+                        ent: tSettings("usage.unlimitedLabel"),
+                      },
+                      {
+                        row: "shortlists",
+                        starter: "3",
+                        pro: tSettings("usage.unlimitedLabel"),
+                        ent: tSettings("usage.unlimitedLabel"),
+                      },
+                      {
+                        row: "compare",
+                        starter: tSettings("usage.values.compareCount", {
+                          count: 2,
+                        }),
+                        pro: tSettings("usage.values.compareCount", {
+                          count: 4,
+                        }),
+                        ent: tSettings("usage.unlimitedLabel"),
+                      },
+                      {
+                        row: "ai",
+                        starter: "50",
+                        pro: "500",
+                        ent: tSettings("usage.unlimitedLabel"),
+                      },
+                      {
+                        row: "pdf",
+                        starter: tSettings("usage.values.disabled"),
+                        pro: tSettings("usage.values.enabled"),
+                        ent: tSettings("usage.values.enabled"),
+                      },
+                    ].map((tierRow) => (
+                      <TableRow key={tierRow.row} className="border-[#1E293B]">
+                        <TableCell className="text-xs font-medium text-foreground">
+                          {tSettings(`usage.rows.${tierRow.row}`)}
+                        </TableCell>
+                        <TableCell className="text-center font-mono text-xs tabular-nums text-muted-foreground">
+                          {tierRow.starter}
+                        </TableCell>
+                        <TableCell className="text-center font-mono text-xs font-semibold tabular-nums text-[#10B981]">
+                          {tierRow.pro}
+                        </TableCell>
+                        <TableCell className="text-center font-mono text-xs font-semibold tabular-nums text-[#0EA5E9]">
+                          {tierRow.ent}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Club Workspace & Personal Account Grid */}
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
@@ -851,7 +1121,14 @@ export function SettingsView() {
               )}
             </div>
 
-            {/* Error Banner */}
+            {/* Limit & Error Banners */}
+            {limitError && (
+              <SubscriptionLimitBanner
+                limitError={limitError}
+                onDismiss={() => setLimitError(null)}
+              />
+            )}
+
             {errorMessage && (
               <div
                 role="alert"

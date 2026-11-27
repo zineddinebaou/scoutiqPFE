@@ -6,10 +6,16 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
-import { WorkspaceRole } from '@prisma/client';
+import { SubscriptionStatus, UsageMetricType, WorkspaceRole } from '@prisma/client';
 import bcrypt from 'bcrypt';
+import {
+  isWithinTrialWindow,
+  PLAN_LIMITS,
+  toCanonicalPlanTier,
+} from '../../common/constants/plan-limits.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import {
+  getMonthlyPeriodKey,
   resolvePlanLimits,
   SubscriptionEnforcementService,
 } from '../billing/subscription-enforcement.service.js';
@@ -370,5 +376,116 @@ export class WorkspacesService {
     });
 
     return updated;
+  }
+
+  async getCurrentUsage(workspaceId: string) {
+    const monthly = getMonthlyPeriodKey();
+
+    const [subscription, membersUsed, privatePlayersUsed, shortlistsUsed] =
+      await Promise.all([
+        this.prisma.subscription.findUnique({
+          where: { workspaceId },
+          include: {
+            plan: {
+              select: {
+                code: true,
+                name: true,
+                annualPriceEur: true,
+                currency: true,
+                limits: true,
+              },
+            },
+          },
+        }),
+        this.prisma.workspaceMember.count({ where: { workspaceId } }),
+        this.prisma.player.count({ where: { workspaceId } }),
+        this.prisma.shortlist.count({ where: { workspaceId } }),
+      ]);
+
+    if (!subscription) {
+      const starter = PLAN_LIMITS.STARTER;
+      return {
+        workspaceId,
+        plan: {
+          code: null,
+          canonicalTier: 'STARTER' as const,
+          name: 'Starter',
+          annualPriceEur: null,
+          currency: 'EUR',
+        },
+        subscription: {
+          status: SubscriptionStatus.PENDING,
+          isTrial: false,
+          expiresAt: null,
+          renewalDate: null,
+        },
+        limits: starter,
+        usage: {
+          membersUsed,
+          privatePlayersUsed,
+          shortlistsUsed,
+          aiQueriesUsedThisMonth: 0,
+          aiQuotaResetsAt: monthly.resetsAt,
+          canExportPdf: false,
+        },
+      };
+    }
+
+    const aiUsageRow = await this.prisma.subscriptionUsage.findUnique({
+      where: {
+        subscriptionId_metricType_periodKey: {
+          subscriptionId: subscription.id,
+          metricType: UsageMetricType.AI_REQUEST,
+          periodKey: monthly.periodKey,
+        },
+      },
+      select: { usedCount: true },
+    });
+
+    const limits = resolvePlanLimits(
+      subscription.plan.limits,
+      subscription.plan.code,
+      subscription.status,
+    );
+    const isTrial = isWithinTrialWindow(
+      subscription.status,
+      subscription.startDate,
+      subscription.expiresAt,
+    );
+    const isEntitled = subscription.status === SubscriptionStatus.ACTIVE || isTrial;
+    const effectiveCanExportPdf = isEntitled && limits.canExportPdf;
+
+    return {
+      workspaceId,
+      plan: {
+        code: subscription.plan.code,
+        canonicalTier: toCanonicalPlanTier(subscription.plan.code),
+        name: subscription.plan.name,
+        annualPriceEur: subscription.plan.annualPriceEur,
+        currency: subscription.plan.currency,
+      },
+      subscription: {
+        status: subscription.status,
+        isTrial,
+        expiresAt: subscription.expiresAt,
+        renewalDate: subscription.renewalDate,
+      },
+      limits: {
+        maxMembers: limits.maxMembers,
+        maxPrivatePlayers: limits.maxPrivatePlayers,
+        maxShortlists: limits.maxShortlists,
+        maxComparePlayers: limits.maxComparePlayers,
+        monthlyAiQueries: limits.maxAiRequestsPerMonth,
+        canExportPdf: effectiveCanExportPdf,
+      },
+      usage: {
+        membersUsed,
+        privatePlayersUsed,
+        shortlistsUsed,
+        aiQueriesUsedThisMonth: aiUsageRow?.usedCount ?? 0,
+        aiQuotaResetsAt: monthly.resetsAt,
+        canExportPdf: effectiveCanExportPdf,
+      },
+    };
   }
 }

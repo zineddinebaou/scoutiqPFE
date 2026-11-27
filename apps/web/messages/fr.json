@@ -73,7 +73,8 @@
       "notifications": "Notifications",
       "team": "Équipe du club",
       "billing": "Abonnement & Facturation",
-      "settings": "Paramètres"
+      "settings": "Paramètres",
+      "platformAdmin": "Admin Plateforme"
     },
     "badges": {
       "assignmentsCount": "8",
@@ -241,8 +242,18 @@
     "emptyDescription": "Élargissez la tranche d'âge, réduisez le seuil de minutes ou réinitialisez les filtres.",
     "syntheticTag": "SYNTHÉTIQUE",
     "lowSampleTag": "Échantillon réduit",
+    "scopeBadges": {
+      "GLOBAL_CATALOG": "Catalogue mondial",
+      "CLUB_PRIVATE": "Privé du club"
+    },
     "filters": {
       "searchPlaceholder": "Rechercher un joueur, un club ou une nationalité...",
+      "scopeLabel": "Portée",
+      "scopes": {
+        "ALL": "Tous les joueurs",
+        "GLOBAL": "Catalogue mondial",
+        "PRIVATE": "Privés du club"
+      },
       "positionLabel": "Poste",
       "allPositions": "Tous",
       "maxAgeLabel": "Âge max",
@@ -329,6 +340,8 @@
     "dataTransparency": {
       "syntheticBadge": "DONNÉES DÉMO SYNTHÉTIQUES",
       "verifiedBadge": "SOURCE VÉRIFIÉE",
+      "globalCatalogBadge": "CATALOGUE MONDIAL",
+      "clubPrivateBadge": "PRIVÉ DU CLUB",
       "sourceLabel": "Source : {source}",
       "confidenceLabel": "Fiabilité : {pct}%",
       "lowSampleBadge": "Échantillon faible (< 900 min)",
@@ -343,6 +356,8 @@
     "exportPdfSuccess": "Dossier de recrutement pour {name} téléchargé.",
     "exportPdfError": "Impossible d'exporter le dossier de recrutement PDF.",
     "exportPdfLimitReached": "Quota annuel d'exportation atteint ({currentUsage}/{limit}). Mettez à niveau votre forfait pour exporter davantage de dossiers.",
+    "exportPdfProBadge": "PRO",
+    "exportPdfStarterHint": "L'export de dossiers PDF est réservé aux forfaits PRO et ENTERPRISE.",
     "shortlistDialogTitle": "Ajouter {name} à une shortlist",
     "shortlistDialogDescription": "Sélectionnez une shortlist du club, le niveau de priorité et une note optionnelle.",
     "selectShortlistLabel": "Shortlist cible",
@@ -468,7 +483,9 @@
     "addPlayerPlaceholder": "Rechercher ou choisir un joueur à ajouter...",
     "addPlayerButton": "Ajouter",
     "removePlayer": "Retirer {name}",
-    "maxPlayersReached": "Maximum de 4 joueurs atteint.",
+    "maxPlayersReached": "Maximum de {max} joueurs atteint pour votre forfait actuel.",
+    "planCompareCapNotice": "Votre forfait actuel permet de comparer jusqu'à {max} joueurs. Passez au forfait PRO pour comparer 4 joueurs.",
+    "upgradePlanButton": "Mettre à niveau",
     "needMoreTitle": "Sélectionnez au moins 2 joueurs à comparer",
     "needMoreDescription": "Ajoutez des joueurs via le sélecteur ci-dessus ou depuis la base de données joueurs.",
     "noSearchResults": "Aucun joueur correspondant.",
@@ -738,6 +755,43 @@
       "SCOUT": "Recruteur",
       "ANALYST": "Analyste",
       "VIEWER": "Observateur"
+    },
+    "usage": {
+      "cardTitle": "Forfait & Quotas d'utilisation",
+      "cardSubtitle": "Consommation en temps réel et droits de l'abonnement du club",
+      "manageBillingButton": "Gérer / Mettre à niveau",
+      "unlimitedLabel": "Illimité",
+      "usedOfLimit": "{used} / {limit}",
+      "resetsOn": "Réinitialisation {date}",
+      "pdfFeatureLabel": "Dossiers de scouting PDF",
+      "pdfEnabledBadge": "Activé",
+      "pdfLockedBadge": "PRO / ENTERPRISE",
+      "metrics": {
+        "members": "Membres d'équipe",
+        "privatePlayers": "Joueurs privés du club",
+        "shortlists": "Shortlists actives",
+        "aiQueries": "Requêtes IA mensuelles"
+      },
+      "comparisonTitle": "Comparatif des forfaits B2B",
+      "columns": {
+        "feature": "Fonctionnalité",
+        "starter": "STARTER",
+        "pro": "PRO",
+        "enterprise": "ENTERPRISE"
+      },
+      "rows": {
+        "seats": "Membres d'équipe",
+        "privatePlayers": "Joueurs privés du club",
+        "shortlists": "Shortlists actives",
+        "compare": "Comparaison simultanée",
+        "ai": "Requêtes IA / mois",
+        "pdf": "Export dossier PDF"
+      },
+      "values": {
+        "compareCount": "Jusqu'à {count}",
+        "enabled": "Inclus",
+        "disabled": "Verrouillé"
+      }
     }
   },
   "Imports": {
@@ -1028,15 +1082,19 @@
     "limitBanner": {
       "title": "Quota d'abonnement atteint",
       "description": "La limite de votre forfait pour {metric} ({currentUsage}/{limit}) est atteinte.",
+      "pdfExportLocked": "L'exportation des dossiers PDF requiert un forfait PRO ou ENTERPRISE.",
       "resetsAt": "Réinitialisation prévue le {date}.",
       "upgradeButton": "Mettre à niveau l'abonnement",
       "metricLabels": {
         "AI_REQUEST": "Requêtes IA mensuelles",
         "SCOUTING_REPORT": "Rapports annuels",
         "DATA_EXPORT": "Exports PDF & données annuels",
+        "PDF_EXPORT": "Exports de dossiers PDF",
         "SHORTLISTS": "Shortlists actives",
         "SHORTLIST_PLAYERS": "Joueurs en shortlist",
-        "WORKSPACE_MEMBERS": "Membres de l'espace"
+        "WORKSPACE_MEMBERS": "Membres de l'espace",
+        "PRIVATE_PLAYERS": "Joueurs privés du club",
+        "COMPARE_PLAYERS": "Joueurs comparés simultanément"
       }
     }
   },
@@ -1164,6 +1222,12 @@
     "title": "Découverte intelligente de joueurs",
     "subtitle": "Cohortes analytiques mettant en avant les profils U21, les passeurs progressifs, les finisseurs décisifs et les récupérateurs",
     "sampleFilterNotice": "Seuil d'échantillon minimum : {minutes}+ minutes jouées",
+    "scopeLabel": "Portée",
+    "scopes": {
+      "ALL": "Tous les joueurs",
+      "GLOBAL": "Catalogue mondial",
+      "PRIVATE": "Privés du club"
+    },
     "loading": "Analyse des cohortes statistiques...",
     "errorTitle": "Impossible de charger les cohortes de découverte",
     "retry": "Réessayer",
@@ -1203,6 +1267,8 @@
       "rawTotal": "Total saison : {value}",
       "ratingLabel": "ScoutIQ",
       "syntheticBadge": "SYNTHETIC",
+      "globalBadge": "Catalogue mondial",
+      "privateBadge": "Privé du club",
       "viewProfile": "Voir le profil",
       "compare": "Comparer",
       "unknownClub": "Club non renseigné"
@@ -1398,6 +1464,128 @@
       "submitting": "Enregistrement...",
       "success": "Observation de match enregistrée.",
       "error": "Impossible d'enregistrer l'observation de match."
+    }
+  },
+  "Admin": {
+    "badge": "CONSOLE SAAS SUPER ADMIN",
+    "title": "Console Super Admin Plateforme",
+    "subtitle": "Pilotez le revenu annuel récurrent (ARR), gérez les abonnements des clubs et administrez la base mondiale de joueurs",
+    "refresh": "Actualiser",
+    "logout": "Déconnexion",
+    "redirecting": "Zone restreinte. Redirection vers le tableau de bord...",
+    "errorTitle": "Impossible de charger la console d'administration",
+    "kpi": {
+      "totalClubs": "Clubs inscrits",
+      "usersHint": "{count} utilisateurs enregistrés",
+      "activeSubscriptions": "Abonnements actifs",
+      "inactiveHint": "{count} inactifs / en attente",
+      "arr": "Revenu annuel récurrent (ARR)",
+      "arrHint": "Total des abonnements annuels actifs",
+      "totalPlayers": "Base mondiale de joueurs",
+      "playersHint": "Fiches joueurs globales suivies",
+      "globalPlayersHint": "{global} mondiaux · {private} privés clubs"
+    },
+    "tabs": {
+      "workspaces": "Espaces & Abonnements",
+      "players": "Base mondiale joueurs"
+    },
+    "workspaces": {
+      "searchPlaceholder": "Rechercher un club, propriétaire ou e-mail...",
+      "countLabel": "{count} espaces",
+      "empty": "Aucun espace club trouvé.",
+      "noPlan": "Aucun forfait",
+      "activateButton": "Activer le forfait annuel",
+      "suspendButton": "Suspendre",
+      "manageTierButton": "Changer de forfait",
+      "subscriptionUpdated": "Abonnement mis à jour pour {name}.",
+      "subscriptionUpdateError": "Impossible de mettre à jour l'abonnement.",
+      "columns": {
+        "club": "Espace Club",
+        "owner": "Propriétaire / Admin",
+        "members": "Membres",
+        "plan": "Forfait",
+        "status": "Statut",
+        "expires": "Expiration",
+        "actions": "Actions"
+      }
+    },
+    "subscriptionModal": {
+      "title": "Gérer l'abonnement du club",
+      "planLabel": "Palier d'abonnement",
+      "statusLabel": "Statut de l'abonnement",
+      "expiresAtLabel": "Date d'expiration",
+      "paymentStatusLabel": "Statut du paiement",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement...",
+      "success": "Abonnement du club mis à jour.",
+      "error": "Impossible d'enregistrer l'abonnement."
+    },
+    "players": {
+      "searchPlaceholder": "Rechercher joueur ou club...",
+      "positionPlaceholder": "Poste (ex. CM, ST)",
+      "leaguePlaceholder": "Filtrer par championnat...",
+      "addButton": "Ajouter un joueur",
+      "editButton": "Modifier",
+      "deleteButton": "Supprimer le joueur",
+      "empty": "Aucun joueur mondial ne correspond aux filtres.",
+      "pageInfo": "Page {page} sur {totalPages} ({total} joueurs)",
+      "prevPage": "Précédent",
+      "nextPage": "Suivant",
+      "deletedSuccess": "{name} supprimé de la base mondiale.",
+      "deleteError": "Impossible de supprimer le joueur.",
+      "globalScope": "MONDIAL",
+      "scopes": {
+        "ALL": "Tous les joueurs",
+        "GLOBAL": "Catalogue mondial",
+        "PRIVATE": "Privés des clubs"
+      },
+      "columns": {
+        "player": "Joueur",
+        "scope": "Portée",
+        "pos": "Poste",
+        "clubLeague": "Club & Championnat",
+        "marketValue": "Valeur marchande",
+        "minutes": "Minutes",
+        "rating": "ScoutIQ",
+        "actions": "Actions"
+      }
+    },
+    "playerModal": {
+      "addTitle": "Ajouter un joueur global",
+      "editTitle": "Modifier le joueur global",
+      "description": "Créez ou mettez à jour les informations biographiques et les métriques par 90 minutes.",
+      "fullNameLabel": "Nom complet",
+      "ageLabel": "Âge",
+      "nationalityLabel": "Nationalité",
+      "positionLabel": "Poste principal",
+      "marketValueLabel": "Valeur marchande (EUR)",
+      "clubLabel": "Nom du club",
+      "leagueLabel": "Championnat / Compétition",
+      "dataSourceLabel": "Source des données",
+      "statsSectionTitle": "Statistiques saisonnières & par 90 min",
+      "minutesLabel": "Minutes jouées",
+      "ratingLabel": "Note ScoutIQ",
+      "goalsPer90Label": "Buts / 90",
+      "assistsPer90Label": "Passes déc. / 90",
+      "xgPer90Label": "xG / 90",
+      "xaPer90Label": "xA / 90",
+      "progPassesPer90Label": "Passes prog. / 90",
+      "tacklesPer90Label": "Tacles / 90",
+      "interceptionsPer90Label": "Interceptions / 90",
+      "isSyntheticLabel": "Marquer comme données synthétiques / démo",
+      "cancel": "Annuler",
+      "save": "Enregistrer le joueur",
+      "saving": "Enregistrement...",
+      "success": "Joueur enregistré dans la base mondiale.",
+      "error": "Impossible d'enregistrer le joueur."
+    },
+    "deleteDialog": {
+      "title": "Supprimer ce joueur ?",
+      "description": "Supprimer définitivement {name} et toutes ses statistiques saisonnières associées de la base mondiale. Action irréversible.",
+      "cancel": "Annuler",
+      "confirm": "Supprimer",
+      "deleting": "Suppression..."
     }
   }
 }

@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 import type {
   ImportablePosition,
   ImportPlayerRecordDto,
@@ -244,7 +245,11 @@ function estimateDateOfBirth(age?: number): Date | null {
 
 @Injectable()
 export class ImportsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional()
+    private readonly subscriptionEnforcement?: SubscriptionEnforcementService,
+  ) {}
 
   getCsvTemplate(): CsvTemplateResponse {
     const headerLine = TEMPLATE_HEADERS.join(',');
@@ -260,7 +265,10 @@ export class ImportsService {
     };
   }
 
-  async importPlayers(dto: ImportPlayersDto): Promise<ImportPlayersSummary> {
+  async importPlayers(
+    workspaceId: string,
+    dto: ImportPlayersDto,
+  ): Promise<ImportPlayersSummary> {
     const dataSource = dto.dataSource.trim();
     const sourceUrl = dto.sourceUrl?.trim() || null;
     const isSynthetic = dto.isSynthetic ?? false;
@@ -408,11 +416,19 @@ export class ImportsService {
         const dataConfidence = computeDataConfidence(record.minutesPlayed);
         const estimatedDob = estimateDateOfBirth(record.age);
 
-        // 5. Deduplicate & Upsert Player
+        // 5. Deduplicate & Upsert Player scoped strictly to (fullName, club, workspaceId)
         const existingPlayer = await tx.player.findFirst({
           where: {
+            workspaceId,
             fullName: { equals: fullName, mode: 'insensitive' },
-            nationality: { equals: nationality, mode: 'insensitive' },
+            OR: [
+              { currentClubId: clubId },
+              {
+                currentClub: {
+                  name: { equals: clubName, mode: 'insensitive' },
+                },
+              },
+            ],
           },
           select: { id: true, dateOfBirth: true },
         });
@@ -422,6 +438,7 @@ export class ImportsService {
           const updated = await tx.player.update({
             where: { id: existingPlayer.id },
             data: {
+              nationality,
               primaryPosition: record.primaryPosition,
               currentClubId: clubId,
               dateOfBirth: existingPlayer.dateOfBirth ?? estimatedDob,
@@ -438,6 +455,7 @@ export class ImportsService {
         } else {
           const created = await tx.player.create({
             data: {
+              workspaceId,
               fullName,
               dateOfBirth: estimatedDob,
               nationality,
@@ -519,9 +537,22 @@ export class ImportsService {
         cohortKeys.set(`${seasonId}:${group}`, { seasonId, peerGroup: group });
       }
 
+      // Enforce private player quota before committing newly created club-private records
+      if (createdPlayers > 0) {
+        await this.subscriptionEnforcement?.assertPrivatePlayerCapacity(
+          workspaceId,
+          createdPlayers,
+        );
+      }
+
       // 7. Recalculate position-grouped percentiles & ScoutIQ rating across each affected cohort
       for (const { seasonId, peerGroup } of cohortKeys.values()) {
-        await this.recalculateCohortPercentiles(tx, seasonId, peerGroup);
+        await this.recalculateCohortPercentiles(
+          tx,
+          workspaceId,
+          seasonId,
+          peerGroup,
+        );
       }
 
       return {
@@ -535,6 +566,7 @@ export class ImportsService {
 
   private async recalculateCohortPercentiles(
     tx: Prisma.TransactionClient,
+    workspaceId: string,
     seasonId: string,
     peerGroup: PeerGroup,
   ): Promise<void> {
@@ -544,12 +576,18 @@ export class ImportsService {
         seasonId,
         player: {
           primaryPosition: { in: positions },
+          OR: [{ workspaceId: null }, { workspaceId }],
         },
       },
       select: {
         id: true,
         per90Metrics: true,
         sampleSizeSufficient: true,
+        player: {
+          select: {
+            workspaceId: true,
+          },
+        },
       },
     });
 
@@ -572,6 +610,7 @@ export class ImportsService {
       const m = (row.per90Metrics ?? {}) as Partial<Per90MetricsRecord>;
       return {
         id: row.id,
+        ownerWorkspaceId: row.player?.workspaceId,
         sampleSizeSufficient: row.sampleSizeSufficient,
         metrics: {
           goalsPer90: Number(m.goalsPer90 ?? 0),
@@ -597,6 +636,11 @@ export class ImportsService {
     }
 
     for (const row of parsedRows) {
+      // Never mutate shared Global Catalog player ratings from a club-private import
+      if (row.ownerWorkspaceId !== undefined && row.ownerWorkspaceId !== workspaceId) {
+        continue;
+      }
+
       const numericPercentiles = {} as Record<keyof Per90MetricsRecord, number>;
       for (const key of metricKeys) {
         const distribution = peerArrays.get(key) ?? [];

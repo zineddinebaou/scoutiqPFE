@@ -11,6 +11,7 @@ import {
   GitCompareArrows,
   GitPullRequest,
   Loader2,
+  Lock,
   ShieldCheck,
   Sparkles,
   X,
@@ -43,7 +44,10 @@ import { apiClient, ApiError } from "@/lib/api-client";
 import { extractSubscriptionLimitError } from "@/lib/billing-errors";
 import { getPeerGroup, getRatingBadgeClass } from "@/lib/player-metrics";
 import { cn } from "@/lib/utils";
-import type { SubscriptionLimitErrorPayload } from "@/types/billing";
+import type {
+  SubscriptionLimitErrorPayload,
+  WorkspaceUsageResponse,
+} from "@/types/billing";
 import type {
   PlayerProfile,
   PlayerSeasonStatDetail,
@@ -105,6 +109,25 @@ export function PlayerProfileHeader({
   } | null>(null);
   const [limitError, setLimitError] =
     React.useState<SubscriptionLimitErrorPayload | null>(null);
+  const [canExportPdf, setCanExportPdf] = React.useState(true);
+
+  React.useEffect(() => {
+    if (!activeWorkspaceId) return;
+    let cancelled = false;
+    apiClient
+      .get<WorkspaceUsageResponse>("/workspaces/current/usage")
+      .then((res) => {
+        if (!cancelled) {
+          setCanExportPdf(res.usage.canExportPdf);
+        }
+      })
+      .catch(() => {
+        // Keep optimistic default; backend still enforces Export PDF strictly
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeWorkspaceId]);
 
   const rating = activeStat?.scoutIqRating ?? player.latestStat?.scoutIqRating ?? null;
   const minutesPlayed =
@@ -284,6 +307,19 @@ export function PlayerProfileHeader({
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Badge
+            variant="outline"
+            className={cn(
+              "font-mono text-[10px] font-semibold uppercase tracking-wider",
+              player.scope === "CLUB_PRIVATE" || Boolean(player.workspaceId)
+                ? "border-signal-emerald/40 bg-signal-emerald/10 text-signal-emerald"
+                : "border-signal-cyan/40 bg-signal-cyan/10 text-signal-cyan"
+            )}
+          >
+            {player.scope === "CLUB_PRIVATE" || Boolean(player.workspaceId)
+              ? t("dataTransparency.clubPrivateBadge")
+              : t("dataTransparency.globalCatalogBadge")}
+          </Badge>
           {player.dataTransparency.isSynthetic ? (
             <Badge
               variant="outline"
@@ -633,18 +669,34 @@ export function PlayerProfileHeader({
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={exportingPdf}
+                disabled={exportingPdf || !canExportPdf}
+                title={!canExportPdf ? t("exportPdfStarterHint") : undefined}
                 onClick={handleExportPdf}
-                className="h-9 gap-1.5 border-border bg-secondary px-3 text-xs font-medium text-foreground hover:bg-accent"
+                className={cn(
+                  "h-9 gap-1.5 border-border bg-secondary px-3 text-xs font-medium text-foreground hover:bg-accent",
+                  !canExportPdf && "cursor-not-allowed opacity-70"
+                )}
               >
                 {exportingPdf ? (
                   <Loader2 className="size-3.5 animate-spin" />
+                ) : !canExportPdf ? (
+                  <Lock className="size-3.5 text-[#F59E0B]" />
                 ) : (
                   <FileDown className="size-3.5" />
                 )}
-                {exportingPdf
-                  ? t("exportPdfDownloading")
-                  : t("exportPdfDossier")}
+                <span>
+                  {exportingPdf
+                    ? t("exportPdfDownloading")
+                    : t("exportPdfDossier")}
+                </span>
+                {!canExportPdf && (
+                  <Badge
+                    variant="outline"
+                    className="ms-1 rounded border-[#F59E0B]/40 bg-[#F59E0B]/15 px-1.5 py-0 font-mono text-[9px] font-semibold text-[#F59E0B]"
+                  >
+                    {t("exportPdfProBadge")}
+                  </Badge>
+                )}
               </Button>
             </div>
           </div>

@@ -123,7 +123,8 @@ function buildSystemInstruction(locale) {
         '3. NEVER fabricate or extrapolate statistics, match history, transfer fees, injuries, or scouting opinions.',
         '4. If a tool returns empty results, missing metrics (null), or low sample minutes (< 900 min), explicitly acknowledge the missing or limited data.',
         '5. Whenever returned player or statistical records have isSynthetic = true, explicitly note that they are SYNTHETIC demo records.',
-        '6. Keep proper nouns (player names, club names, competition names) intact without translating them.',
+        '6. Distinguish player visibility scope when relevant: records with scope = "CLUB_PRIVATE" are private to the active club workspace, whereas records with scope = "GLOBAL_CATALOG" come from the shared ScoutIQ global database.',
+        '7. Keep proper nouns (player names, club names, competition names) intact without translating them.',
     ].join('\n');
 }
 let AssistantService = AssistantService_1 = class AssistantService {
@@ -213,7 +214,7 @@ let AssistantService = AssistantService_1 = class AssistantService {
     async executeTool(workspaceId, toolName, args, referencedPlayersMap) {
         switch (toolName) {
             case 'search_players':
-                return this.toolSearchPlayers({
+                return this.toolSearchPlayers(workspaceId, {
                     position: typeof args.position === 'string' ? args.position : undefined,
                     maxAge: typeof args.maxAge === 'number' ? args.maxAge : undefined,
                     minMinutes: typeof args.minMinutes === 'number'
@@ -238,8 +239,10 @@ let AssistantService = AssistantService_1 = class AssistantService {
         }
     }
     registerReferencedPlayer(map, player) {
+        const scope = player.workspaceId ? 'CLUB_PRIVATE' : 'GLOBAL_CATALOG';
         const summary = {
             id: player.id,
+            scope,
             fullName: player.fullName,
             primaryPosition: player.primaryPosition,
             age: computeAge(player.dateOfBirth),
@@ -250,8 +253,10 @@ let AssistantService = AssistantService_1 = class AssistantService {
         map.set(player.id, summary);
         return summary;
     }
-    async toolSearchPlayers(args, referencedPlayersMap) {
-        const andConditions = [];
+    async toolSearchPlayers(workspaceId, args, referencedPlayersMap) {
+        const andConditions = [
+            { OR: [{ workspaceId: null }, { workspaceId }] },
+        ];
         if (args.position) {
             const normalizedPos = args.position.trim().toUpperCase();
             andConditions.push({
@@ -330,9 +335,14 @@ let AssistantService = AssistantService_1 = class AssistantService {
         }
         const player = await this.prisma.player.findFirst({
             where: {
-                OR: [
-                    { id: query },
-                    { fullName: { contains: query, mode: 'insensitive' } },
+                AND: [
+                    {
+                        OR: [
+                            { id: query },
+                            { fullName: { contains: query, mode: 'insensitive' } },
+                        ],
+                    },
+                    { OR: [{ workspaceId: null }, { workspaceId }] },
                 ],
             },
             include: {
@@ -543,6 +553,7 @@ let AssistantService = AssistantService_1 = class AssistantService {
             };
         }
         const allPlayers = await this.prisma.player.findMany({
+            where: { OR: [{ workspaceId: null }, { workspaceId }] },
             select: { id: true, fullName: true },
         });
         const matchedPlayer = allPlayers.find((p) => {
@@ -561,7 +572,7 @@ let AssistantService = AssistantService_1 = class AssistantService {
             };
         }
         const searchArgs = this.extractSearchArgs(message);
-        const searchData = await this.toolSearchPlayers(searchArgs, referencedPlayersMap);
+        const searchData = await this.toolSearchPlayers(workspaceId, searchArgs, referencedPlayersMap);
         return {
             reply: this.formatSearchFallback(searchData, searchArgs, locale),
             referencedPlayers: [...referencedPlayersMap.values()],

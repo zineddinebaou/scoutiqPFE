@@ -15,6 +15,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { SubscriptionLimitBanner } from "@/components/billing/SubscriptionLimitBanner";
 import { AppShell } from "@/components/layout/AppShell";
 import { PlayerRadarChart } from "@/components/players/PlayerRadarChart";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +32,11 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { Link, useRouter } from "@/i18n/navigation";
 import { apiClient, ApiError } from "@/lib/api-client";
+import { extractSubscriptionLimitError } from "@/lib/billing-errors";
+import type {
+  SubscriptionLimitErrorPayload,
+  WorkspaceUsageResponse,
+} from "@/types/billing";
 import {
   COMPARISON_COLORS,
   formatPer90MetricValue,
@@ -71,11 +77,35 @@ export function PlayerComparisonView() {
   const t = useTranslations("Comparison");
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { isHydrated, isAuthenticated } = useAuth();
+  const { isHydrated, isAuthenticated, activeWorkspaceId } = useAuth();
+
+  const [maxAllowedPlayers, setMaxAllowedPlayers] = React.useState(MAX_PLAYERS);
+  const [limitError, setLimitError] =
+    React.useState<SubscriptionLimitErrorPayload | null>(null);
+
+  React.useEffect(() => {
+    if (!isHydrated || !isAuthenticated || !activeWorkspaceId) return;
+    let cancelled = false;
+    apiClient
+      .get<WorkspaceUsageResponse>("/workspaces/current/usage")
+      .then((res) => {
+        if (cancelled) return;
+        const cap = res.limits.maxComparePlayers;
+        setMaxAllowedPlayers(
+          typeof cap === "number" && cap >= 2 ? Math.min(cap, MAX_PLAYERS) : MAX_PLAYERS
+        );
+      })
+      .catch(() => {
+        // Fallback cleanly to default MAX_PLAYERS
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isHydrated, isAuthenticated, activeWorkspaceId]);
 
   const urlIds = React.useMemo(
-    () => parseIdsParam(searchParams.get("ids")),
-    [searchParams]
+    () => parseIdsParam(searchParams.get("ids")).slice(0, maxAllowedPlayers),
+    [searchParams, maxAllowedPlayers]
   );
 
   const [catalog, setCatalog] = React.useState<PlayerListItem[]>([]);
@@ -133,6 +163,14 @@ export function PlayerComparisonView() {
       .catch((err: unknown) => {
         if (cancelled) return;
         if (err instanceof ApiError && err.status === 401) return;
+        const limitPayload = extractSubscriptionLimitError(err);
+        if (limitPayload) {
+          setLimitError(limitPayload);
+          setError(null);
+          setComparison(null);
+          setResolvedKey(requestKey);
+          return;
+        }
         setError(err instanceof Error ? err.message : t("errorTitle"));
         setComparison(null);
         setResolvedKey(requestKey);
@@ -158,7 +196,8 @@ export function PlayerComparisonView() {
   );
 
   const handleAddPlayer = (playerId: string) => {
-    if (urlIds.includes(playerId) || urlIds.length >= MAX_PLAYERS) return;
+    if (urlIds.includes(playerId) || urlIds.length >= maxAllowedPlayers) return;
+    setLimitError(null);
     updateUrlIds([...urlIds, playerId]);
     setSearchTerm("");
   };
@@ -290,11 +329,11 @@ export function PlayerComparisonView() {
               <Input
                 type="search"
                 value={searchTerm}
-                disabled={urlIds.length >= MAX_PLAYERS}
+                disabled={urlIds.length >= maxAllowedPlayers}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={
-                  urlIds.length >= MAX_PLAYERS
-                    ? t("maxPlayersReached")
+                  urlIds.length >= maxAllowedPlayers
+                    ? t("maxPlayersReached", { max: maxAllowedPlayers })
                     : t("addPlayerPlaceholder")
                 }
                 aria-label={t("addPlayerPlaceholder")}
@@ -302,6 +341,27 @@ export function PlayerComparisonView() {
               />
             </div>
           </div>
+
+          {maxAllowedPlayers < MAX_PLAYERS && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-signal-amber/35 bg-signal-amber/10 px-3.5 py-2 text-xs text-signal-amber">
+              <span>
+                {t("planCompareCapNotice", { max: maxAllowedPlayers })}
+              </span>
+              <Link
+                href="/billing"
+                className="font-semibold underline hover:opacity-85"
+              >
+                {t("upgradePlanButton")}
+              </Link>
+            </div>
+          )}
+
+          {limitError && (
+            <SubscriptionLimitBanner
+              limitError={limitError}
+              onDismiss={() => setLimitError(null)}
+            />
+          )}
 
           {/* Selected Candidate Pills */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -343,7 +403,7 @@ export function PlayerComparisonView() {
           </div>
 
           {/* Quick-Add Candidate Suggestions */}
-          {urlIds.length < MAX_PLAYERS && (
+          {urlIds.length < maxAllowedPlayers && (
             <div className="space-y-2 border-t border-border pt-3">
               {availableCandidates.length === 0 ? (
                 <p className="text-xs text-muted-foreground">

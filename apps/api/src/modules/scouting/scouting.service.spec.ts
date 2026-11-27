@@ -24,7 +24,7 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
   const shortlistPlayerDeleteMany = vi.fn();
   const shortlistPlayerCount = vi.fn();
   const shortlistPlayerFindMany = vi.fn();
-  const playerFindUnique = vi.fn();
+  const playerFindFirst = vi.fn();
   const playerCount = vi.fn();
   const reportCreate = vi.fn();
   const reportFindMany = vi.fn();
@@ -60,7 +60,7 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
       findMany: shortlistPlayerFindMany,
     },
     player: {
-      findUnique: playerFindUnique,
+      findFirst: playerFindFirst,
       count: playerCount,
     },
     scoutingReport: {
@@ -130,7 +130,7 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
 
   it('prevents adding a player to a shortlist owned by another workspace', async () => {
     shortlistFindFirst.mockResolvedValue(null);
-    playerFindUnique.mockResolvedValue({ id: 'seed-player-09' });
+    playerFindFirst.mockResolvedValue({ id: 'seed-player-09' });
 
     await expect(
       service.addPlayerToShortlist('ws-b', 'sl-owned-by-ws-a', {
@@ -148,7 +148,7 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
 
   it('prevents duplicate player additions to the same shortlist', async () => {
     shortlistFindFirst.mockResolvedValue({ id: 'sl-1' });
-    playerFindUnique.mockResolvedValue({ id: 'seed-player-09' });
+    playerFindFirst.mockResolvedValue({ id: 'seed-player-09' });
     shortlistPlayerFindFirst.mockResolvedValue({ id: 'existing-sp' });
 
     await expect(
@@ -160,7 +160,7 @@ describe('ScoutingService (Tenant Isolation & Workflows)', () => {
   });
 
   it('creates a scouting report scoped by workspaceId and authorId and computes overallRating if omitted', async () => {
-    playerFindUnique.mockResolvedValue({ id: 'seed-player-09' });
+    playerFindFirst.mockResolvedValue({ id: 'seed-player-09' });
     reportCreate.mockResolvedValue({
       id: 'rep-1',
       workspaceId: 'ws-a',

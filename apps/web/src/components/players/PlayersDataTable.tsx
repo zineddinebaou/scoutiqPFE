@@ -113,15 +113,30 @@ export function PlayersDataTable({
           header: () => <span>{t("columns.player")}</span>,
           cell: ({ row }) => {
             const player = row.original;
+            const isClubPrivate =
+              player.scope === "CLUB_PRIVATE" || Boolean(player.workspaceId);
             return (
               <div className="flex min-w-[200px] flex-col py-0.5">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <Link
                     href={`/players/${player.id}`}
                     className="font-heading text-[13px] font-semibold text-foreground transition-colors hover:text-primary hover:underline"
                   >
                     {player.fullName}
                   </Link>
+                  <Badge
+                    variant="outline"
+                    className={cn(
+                      "rounded px-1.5 py-0 font-mono text-[9px] font-medium",
+                      isClubPrivate
+                        ? "border-signal-emerald/35 bg-signal-emerald/10 text-signal-emerald"
+                        : "border-signal-cyan/30 bg-signal-cyan/10 text-signal-cyan"
+                    )}
+                  >
+                    {isClubPrivate
+                      ? t("scopeBadges.CLUB_PRIVATE")
+                      : t("scopeBadges.GLOBAL_CATALOG")}
+                  </Badge>
                   {player.dataTransparency.isSynthetic && (
                     <Badge
                       variant="outline"

@@ -146,7 +146,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         workspaces: response.workspaces,
         activeWorkspaceId: resolveActiveWorkspaceId(response.workspaces, null),
       });
-      router.replace("/");
+      router.replace(response.user.isSuperAdmin === true ? "/admin" : "/");
     },
     [router]
   );

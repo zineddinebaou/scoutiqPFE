@@ -37,21 +37,21 @@ export declare class ScoutingController {
                 isSynthetic: boolean;
                 fullName: string;
                 nationality: string;
-                dateOfBirth: Date | null;
                 primaryPosition: string;
                 dataSource: string;
+                seasonStats: {
+                    minutesPlayed: number | null;
+                    scoutIqRating: number | null;
+                    per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                    percentiles: import("@prisma/client/runtime/client").JsonValue;
+                    sampleSizeSufficient: boolean;
+                }[];
                 currentClub: {
                     id: string;
                     name: string;
                     shortName: string | null;
                 } | null;
-                seasonStats: {
-                    minutesPlayed: number | null;
-                    per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                    percentiles: import("@prisma/client/runtime/client").JsonValue;
-                    scoutIqRating: number | null;
-                    sampleSizeSufficient: boolean;
-                }[];
+                dateOfBirth: Date | null;
             };
         } & {
             id: string;
@@ -64,8 +64,8 @@ export declare class ScoutingController {
             addedAt: Date;
         })[];
         createdBy: {
-            id: string;
             email: string;
+            id: string;
             fullName: string;
         };
         id: string;
@@ -83,21 +83,21 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
-            dateOfBirth: Date | null;
             primaryPosition: string;
             dataSource: string;
+            seasonStats: {
+                minutesPlayed: number | null;
+                scoutIqRating: number | null;
+                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                sampleSizeSufficient: boolean;
+            }[];
             currentClub: {
                 id: string;
                 name: string;
                 shortName: string | null;
             } | null;
-            seasonStats: {
-                minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
-                scoutIqRating: number | null;
-                sampleSizeSufficient: boolean;
-            }[];
+            dateOfBirth: Date | null;
         };
     } & {
         id: string;
@@ -122,25 +122,25 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
-            dateOfBirth: Date | null;
             primaryPosition: string;
             dataSource: string;
+            seasonStats: {
+                minutesPlayed: number | null;
+                scoutIqRating: number | null;
+                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                sampleSizeSufficient: boolean;
+            }[];
             currentClub: {
                 id: string;
                 name: string;
                 shortName: string | null;
             } | null;
-            seasonStats: {
-                minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
-                scoutIqRating: number | null;
-                sampleSizeSufficient: boolean;
-            }[];
+            dateOfBirth: Date | null;
         };
         author: {
-            id: string;
             email: string;
+            id: string;
             fullName: string;
         };
         id: string;
@@ -171,25 +171,25 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
-            dateOfBirth: Date | null;
             primaryPosition: string;
             dataSource: string;
+            seasonStats: {
+                minutesPlayed: number | null;
+                scoutIqRating: number | null;
+                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                sampleSizeSufficient: boolean;
+            }[];
             currentClub: {
                 id: string;
                 name: string;
                 shortName: string | null;
             } | null;
-            seasonStats: {
-                minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
-                scoutIqRating: number | null;
-                sampleSizeSufficient: boolean;
-            }[];
+            dateOfBirth: Date | null;
         };
         author: {
-            id: string;
             email: string;
+            id: string;
             fullName: string;
         };
         id: string;
@@ -219,25 +219,25 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
-            dateOfBirth: Date | null;
             primaryPosition: string;
             dataSource: string;
+            seasonStats: {
+                minutesPlayed: number | null;
+                scoutIqRating: number | null;
+                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                sampleSizeSufficient: boolean;
+            }[];
             currentClub: {
                 id: string;
                 name: string;
                 shortName: string | null;
             } | null;
-            seasonStats: {
-                minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
-                scoutIqRating: number | null;
-                sampleSizeSufficient: boolean;
-            }[];
+            dateOfBirth: Date | null;
         };
         assignedScout: {
-            id: string;
             email: string;
+            id: string;
             fullName: string;
         } | null;
     } & {
@@ -258,25 +258,25 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
-            dateOfBirth: Date | null;
             primaryPosition: string;
             dataSource: string;
+            seasonStats: {
+                minutesPlayed: number | null;
+                scoutIqRating: number | null;
+                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                sampleSizeSufficient: boolean;
+            }[];
             currentClub: {
                 id: string;
                 name: string;
                 shortName: string | null;
             } | null;
-            seasonStats: {
-                minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
-                scoutIqRating: number | null;
-                sampleSizeSufficient: boolean;
-            }[];
+            dateOfBirth: Date | null;
         };
         assignedScout: {
-            id: string;
             email: string;
+            id: string;
             fullName: string;
         } | null;
     } & {
@@ -297,25 +297,25 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
-            dateOfBirth: Date | null;
             primaryPosition: string;
             dataSource: string;
+            seasonStats: {
+                minutesPlayed: number | null;
+                scoutIqRating: number | null;
+                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                sampleSizeSufficient: boolean;
+            }[];
             currentClub: {
                 id: string;
                 name: string;
                 shortName: string | null;
             } | null;
-            seasonStats: {
-                minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
-                scoutIqRating: number | null;
-                sampleSizeSufficient: boolean;
-            }[];
+            dateOfBirth: Date | null;
         };
         assignedScout: {
-            id: string;
             email: string;
+            id: string;
             fullName: string;
         } | null;
     } & {
@@ -336,30 +336,30 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
-            dateOfBirth: Date | null;
             primaryPosition: string;
             dataSource: string;
+            seasonStats: {
+                minutesPlayed: number | null;
+                scoutIqRating: number | null;
+                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                sampleSizeSufficient: boolean;
+            }[];
             currentClub: {
                 id: string;
                 name: string;
                 shortName: string | null;
             } | null;
-            seasonStats: {
-                minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
-                scoutIqRating: number | null;
-                sampleSizeSufficient: boolean;
-            }[];
+            dateOfBirth: Date | null;
         };
         assignedBy: {
-            id: string;
             email: string;
+            id: string;
             fullName: string;
         };
         assignedTo: {
-            id: string;
             email: string;
+            id: string;
             fullName: string;
         };
     } & {
@@ -382,30 +382,30 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
-            dateOfBirth: Date | null;
             primaryPosition: string;
             dataSource: string;
+            seasonStats: {
+                minutesPlayed: number | null;
+                scoutIqRating: number | null;
+                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                sampleSizeSufficient: boolean;
+            }[];
             currentClub: {
                 id: string;
                 name: string;
                 shortName: string | null;
             } | null;
-            seasonStats: {
-                minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
-                scoutIqRating: number | null;
-                sampleSizeSufficient: boolean;
-            }[];
+            dateOfBirth: Date | null;
         };
         assignedBy: {
-            id: string;
             email: string;
+            id: string;
             fullName: string;
         };
         assignedTo: {
-            id: string;
             email: string;
+            id: string;
             fullName: string;
         };
     } & {
@@ -428,30 +428,30 @@ export declare class ScoutingController {
             isSynthetic: boolean;
             fullName: string;
             nationality: string;
-            dateOfBirth: Date | null;
             primaryPosition: string;
             dataSource: string;
+            seasonStats: {
+                minutesPlayed: number | null;
+                scoutIqRating: number | null;
+                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                percentiles: import("@prisma/client/runtime/client").JsonValue;
+                sampleSizeSufficient: boolean;
+            }[];
             currentClub: {
                 id: string;
                 name: string;
                 shortName: string | null;
             } | null;
-            seasonStats: {
-                minutesPlayed: number | null;
-                per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                percentiles: import("@prisma/client/runtime/client").JsonValue;
-                scoutIqRating: number | null;
-                sampleSizeSufficient: boolean;
-            }[];
+            dateOfBirth: Date | null;
         };
         assignedBy: {
-            id: string;
             email: string;
+            id: string;
             fullName: string;
         };
         assignedTo: {
-            id: string;
             email: string;
+            id: string;
             fullName: string;
         };
     } & {
@@ -553,21 +553,21 @@ export declare class ScoutingController {
                 isSynthetic: boolean;
                 fullName: string;
                 nationality: string;
-                dateOfBirth: Date | null;
                 primaryPosition: string;
                 dataSource: string;
+                seasonStats: {
+                    minutesPlayed: number | null;
+                    scoutIqRating: number | null;
+                    per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                    percentiles: import("@prisma/client/runtime/client").JsonValue;
+                    sampleSizeSufficient: boolean;
+                }[];
                 currentClub: {
                     id: string;
                     name: string;
                     shortName: string | null;
                 } | null;
-                seasonStats: {
-                    minutesPlayed: number | null;
-                    per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                    percentiles: import("@prisma/client/runtime/client").JsonValue;
-                    scoutIqRating: number | null;
-                    sampleSizeSufficient: boolean;
-                }[];
+                dateOfBirth: Date | null;
             };
         }[];
         recentReports: {
@@ -577,21 +577,21 @@ export declare class ScoutingController {
                 isSynthetic: boolean;
                 fullName: string;
                 nationality: string;
-                dateOfBirth: Date | null;
                 primaryPosition: string;
                 dataSource: string;
+                seasonStats: {
+                    minutesPlayed: number | null;
+                    scoutIqRating: number | null;
+                    per90Metrics: import("@prisma/client/runtime/client").JsonValue;
+                    percentiles: import("@prisma/client/runtime/client").JsonValue;
+                    sampleSizeSufficient: boolean;
+                }[];
                 currentClub: {
                     id: string;
                     name: string;
                     shortName: string | null;
                 } | null;
-                seasonStats: {
-                    minutesPlayed: number | null;
-                    per90Metrics: import("@prisma/client/runtime/client").JsonValue;
-                    percentiles: import("@prisma/client/runtime/client").JsonValue;
-                    scoutIqRating: number | null;
-                    sampleSizeSufficient: boolean;
-                }[];
+                dateOfBirth: Date | null;
             };
             author: {
                 id: string;

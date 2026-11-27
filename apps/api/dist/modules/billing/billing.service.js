@@ -38,8 +38,8 @@ let BillingService = class BillingService {
         }
         const monthly = getMonthlyPeriodKey();
         const annual = getAnnualPeriodKey();
-        const limits = resolvePlanLimits(subscription.plan.limits);
-        const [aiUsageRow, reportUsageRow, exportUsageRow, shortlistCount, shortlistPlayerCount, memberCount,] = await Promise.all([
+        const limits = resolvePlanLimits(subscription.plan.limits, subscription.plan.code, subscription.status);
+        const [aiUsageRow, reportUsageRow, exportUsageRow, shortlistCount, shortlistPlayerCount, memberCount, privatePlayerCount,] = await Promise.all([
             this.prisma.subscriptionUsage.findUnique({
                 where: {
                     subscriptionId_metricType_periodKey: {
@@ -73,6 +73,7 @@ let BillingService = class BillingService {
             this.prisma.shortlist.count({ where: { workspaceId } }),
             this.prisma.shortlistPlayer.count({ where: { workspaceId } }),
             this.prisma.workspaceMember.count({ where: { workspaceId } }),
+            this.prisma.player.count({ where: { workspaceId } }),
         ]);
         return {
             subscription: {
@@ -114,7 +115,12 @@ let BillingService = class BillingService {
                     used: memberCount,
                     limit: limits.maxMembers,
                 },
+                privatePlayers: {
+                    used: privatePlayerCount,
+                    limit: limits.maxPrivatePlayers,
+                },
             },
+            limits,
         };
     }
     async subscribeWorkspace(workspaceId, dto, actorUserId) {

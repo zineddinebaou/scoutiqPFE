@@ -64,7 +64,7 @@ export function LoginView() {
   const tAuth = useTranslations("Authentication");
   const tPricing = useTranslations("Pricing");
   const searchParams = useSearchParams();
-  const { login, register, isAuthenticated, isHydrated } = useAuth();
+  const { login, register, isAuthenticated, isHydrated, user } = useAuth();
 
   const initialQueryMode: AuthMode =
     searchParams.get("mode") === "register" ? "register" : "login";
@@ -86,9 +86,9 @@ export function LoginView() {
 
   React.useEffect(() => {
     if (isHydrated && isAuthenticated) {
-      router.replace("/");
+      router.replace(user?.isSuperAdmin === true ? "/admin" : "/");
     }
-  }, [isHydrated, isAuthenticated, router]);
+  }, [isHydrated, isAuthenticated, user?.isSuperAdmin, router]);
 
   const handleLocaleSwitch = (nextLocale: AppLocale) => {
     if (nextLocale !== locale) {

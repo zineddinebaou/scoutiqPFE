@@ -4,6 +4,7 @@ import type { Request } from 'express';
 export interface JwtPayload {
   sub: string;
   email: string;
+  isSuperAdmin?: boolean;
 }
 
 export interface AuthenticatedUser {
@@ -12,6 +13,7 @@ export interface AuthenticatedUser {
   fullName: string;
   preferredLocale: string;
   isActive: boolean;
+  isSuperAdmin?: boolean;
 }
 
 export interface WorkspaceSummary {

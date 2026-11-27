@@ -55,8 +55,8 @@ let PlayersService = class PlayersService {
         this.prisma = prisma;
         this.subscriptionEnforcement = subscriptionEnforcement;
     }
-    async findAll(query) {
-        const where = this.buildWhereClause(query);
+    async findAll(workspaceId, query) {
+        const where = this.buildWhereClause(workspaceId, query);
         const { page, limit, sortBy, sortOrder } = query;
         const skip = (page - 1) * limit;
         if (sortBy === 'minutesPlayed' || sortBy === 'scoutIqRating') {
@@ -116,9 +116,183 @@ let PlayersService = class PlayersService {
             },
         };
     }
-    async findOne(id) {
-        const player = await this.prisma.player.findUnique({
-            where: { id },
+    async createPrivatePlayer(workspaceId, dto) {
+        await this.subscriptionEnforcement?.assertPrivatePlayerCapacity(workspaceId, 1);
+        const country = dto.nationality.trim();
+        const dataSource = dto.dataSource?.trim() || 'CLUB_PRIVATE_ENTRY';
+        const isSynthetic = dto.isSynthetic ?? false;
+        const now = new Date();
+        const estimatedDob = dto.age !== undefined
+            ? new Date(Date.UTC(now.getUTCFullYear() - dto.age, 0, 1))
+            : null;
+        const createdId = await this.prisma.$transaction(async (tx) => {
+            let competitionId = null;
+            if (dto.leagueName?.trim()) {
+                const leagueName = dto.leagueName.trim();
+                const existingComp = await tx.competition.findFirst({
+                    where: { name: { equals: leagueName, mode: 'insensitive' } },
+                    select: { id: true },
+                });
+                competitionId = existingComp
+                    ? existingComp.id
+                    : (await tx.competition.create({
+                        data: {
+                            name: leagueName,
+                            country,
+                            dataSource,
+                            isSynthetic,
+                        },
+                        select: { id: true },
+                    })).id;
+            }
+            let clubId = null;
+            if (dto.clubName?.trim()) {
+                const clubName = dto.clubName.trim();
+                const existingClub = await tx.club.findFirst({
+                    where: { name: { equals: clubName, mode: 'insensitive' } },
+                    select: { id: true },
+                });
+                clubId = existingClub
+                    ? existingClub.id
+                    : (await tx.club.create({
+                        data: {
+                            name: clubName,
+                            country,
+                            competitionId,
+                            dataSource,
+                            isSynthetic,
+                        },
+                        select: { id: true },
+                    })).id;
+            }
+            const player = await tx.player.create({
+                data: {
+                    workspaceId,
+                    fullName: dto.fullName.trim(),
+                    dateOfBirth: estimatedDob,
+                    nationality: country,
+                    primaryPosition: dto.primaryPosition.trim().toUpperCase(),
+                    secondaryPositions: (dto.secondaryPositions ?? []).map((p) => p.trim().toUpperCase()),
+                    heightCm: dto.heightCm ?? null,
+                    preferredFoot: dto.preferredFoot ?? null,
+                    currentClubId: clubId,
+                    marketValueEur: dto.marketValueEur ?? null,
+                    dataSource,
+                    isSynthetic,
+                    dataConfidence: dto.minutesPlayed !== undefined
+                        ? round2(Math.min(0.98, Math.max(0.35, 0.35 + (Math.min(dto.minutesPlayed, 1800) / 1800) * 0.63)))
+                        : 0.7,
+                    dataUpdatedAt: now,
+                },
+                select: { id: true },
+            });
+            if (dto.minutesPlayed !== undefined ||
+                dto.goals !== undefined ||
+                dto.assists !== undefined ||
+                dto.scoutIqRating !== undefined) {
+                const effectiveCompetitionId = competitionId ??
+                    (await tx.competition.findFirst({
+                        where: {
+                            name: { equals: 'Club Private League', mode: 'insensitive' },
+                        },
+                        select: { id: true },
+                    }))?.id ??
+                    (await tx.competition.create({
+                        data: {
+                            name: 'Club Private League',
+                            country,
+                            dataSource,
+                            isSynthetic,
+                        },
+                        select: { id: true },
+                    })).id;
+                const effectiveClubId = clubId ??
+                    (await tx.club.findFirst({
+                        where: { name: { equals: 'Unattached', mode: 'insensitive' } },
+                        select: { id: true },
+                    }))?.id ??
+                    (await tx.club.create({
+                        data: {
+                            name: 'Unattached',
+                            country,
+                            competitionId: effectiveCompetitionId,
+                            dataSource,
+                            isSynthetic,
+                        },
+                        select: { id: true },
+                    })).id;
+                const seasonLabel = dto.seasonLabel?.trim() || '2025/2026';
+                const match = seasonLabel.match(/(\d{4})\s*[/-]\s*(\d{2,4})/);
+                const startYear = match?.[1]
+                    ? Number.parseInt(match[1], 10)
+                    : now.getUTCFullYear();
+                const endYear = match?.[2]
+                    ? match[2].length === 2
+                        ? Number.parseInt(`${match[1].slice(0, 2)}${match[2]}`, 10)
+                        : Number.parseInt(match[2], 10)
+                    : startYear + 1;
+                const season = await tx.season.upsert({
+                    where: { label: seasonLabel },
+                    update: {},
+                    create: { label: seasonLabel, startYear, endYear, isCurrent: false },
+                    select: { id: true },
+                });
+                const minutesPlayed = dto.minutesPlayed ?? 0;
+                const nineties = minutesPlayed / 90;
+                const goals = dto.goals ?? 0;
+                const assists = dto.assists ?? 0;
+                const per90Metrics = {
+                    goalsPer90: nineties > 0 ? round2(goals / nineties) : 0,
+                    assistsPer90: nineties > 0 ? round2(assists / nineties) : 0,
+                    xgPer90: 0,
+                    xaPer90: 0,
+                    progressivePassesPer90: 0,
+                    progressiveCarriesPer90: 0,
+                    pressuresPer90: 0,
+                    interceptionsPer90: 0,
+                    tacklesWonPer90: 0,
+                    aerialWinPct: 0,
+                };
+                await tx.playerSeasonStat.create({
+                    data: {
+                        playerId: player.id,
+                        seasonId: season.id,
+                        clubId: effectiveClubId,
+                        competitionId: effectiveCompetitionId,
+                        minutesPlayed,
+                        goals,
+                        assists,
+                        per90Metrics: per90Metrics,
+                        percentiles: {
+                            peerGroup: dto.primaryPosition.trim().toUpperCase(),
+                            goalsPer90: 50,
+                            assistsPer90: 50,
+                            xgPer90: 50,
+                            xaPer90: 50,
+                            progressivePassesPer90: 50,
+                            progressiveCarriesPer90: 50,
+                            pressuresPer90: 50,
+                            interceptionsPer90: 50,
+                            tacklesWonPer90: 50,
+                            aerialWinPct: 50,
+                        },
+                        scoutIqRating: dto.scoutIqRating ?? null,
+                        sampleSizeSufficient: minutesPlayed >= 450,
+                        dataSource,
+                        dataConfidence: minutesPlayed >= 450 ? 0.75 : 0.45,
+                        isSynthetic,
+                    },
+                });
+            }
+            return player.id;
+        });
+        return this.findOne(createdId, workspaceId);
+    }
+    async findOne(id, workspaceId) {
+        const player = await this.prisma.player.findFirst({
+            where: {
+                AND: [{ id }, this.buildVisibilityWhere(workspaceId)],
+            },
             include: PLAYER_INCLUDE,
         });
         if (!player) {
@@ -126,9 +300,12 @@ let PlayersService = class PlayersService {
         }
         return this.serializeFullProfile(player);
     }
-    async comparePlayers(ids) {
+    async comparePlayers(ids, workspaceId) {
+        await this.subscriptionEnforcement?.assertCompareCapacity(workspaceId, ids.length);
         const players = await this.prisma.player.findMany({
-            where: { id: { in: ids } },
+            where: {
+                AND: [{ id: { in: ids } }, this.buildVisibilityWhere(workspaceId)],
+            },
             include: PLAYER_INCLUDE,
         });
         const byId = new Map(players.map((p) => [p.id, p]));
@@ -153,12 +330,17 @@ let PlayersService = class PlayersService {
             },
         };
     }
-    async getDiscoveryCohorts() {
+    async getDiscoveryCohorts(workspaceId, scope = 'ALL') {
         const players = await this.prisma.player.findMany({
             where: {
-                seasonStats: {
-                    some: { minutesPlayed: { gte: DISCOVERY_MIN_MINUTES } },
-                },
+                AND: [
+                    {
+                        seasonStats: {
+                            some: { minutesPlayed: { gte: DISCOVERY_MIN_MINUTES } },
+                        },
+                    },
+                    this.buildScopeWhere(workspaceId, scope),
+                ],
             },
             include: PLAYER_INCLUDE,
         });
@@ -181,6 +363,8 @@ let PlayersService = class PlayersService {
             .filter((entry) => entry !== null);
         const toDiscoveryItem = (entry, highlightMetric) => ({
             id: entry.player.id,
+            workspaceId: entry.player.workspaceId ?? null,
+            scope: entry.player.workspaceId ? 'CLUB_PRIVATE' : 'GLOBAL_CATALOG',
             fullName: entry.player.fullName,
             age: entry.age,
             nationality: entry.player.nationality,
@@ -280,8 +464,13 @@ let PlayersService = class PlayersService {
         };
     }
     async exportPlayerPdfDossier(playerId, workspaceMember, actorUserId) {
-        const player = await this.prisma.player.findUnique({
-            where: { id: playerId },
+        const player = await this.prisma.player.findFirst({
+            where: {
+                AND: [
+                    { id: playerId },
+                    this.buildVisibilityWhere(workspaceMember.workspaceId),
+                ],
+            },
             include: PLAYER_INCLUDE,
         });
         if (!player) {
@@ -291,6 +480,7 @@ let PlayersService = class PlayersService {
             actorUserId,
             entityTitle: player.fullName,
             entityLink: `/players/${player.id}`,
+            format: 'PDF',
         });
         const workspaceReports = await this.prisma.scoutingReport.findMany({
             where: {
@@ -362,7 +552,22 @@ let PlayersService = class PlayersService {
             filename: `scoutiq-dossier-${player.id}.pdf`,
         };
     }
-    buildWhereClause(query) {
+    buildVisibilityWhere(workspaceId) {
+        return {
+            OR: [{ workspaceId: null }, { workspaceId }],
+        };
+    }
+    buildScopeWhere(workspaceId, scope = 'ALL') {
+        const visibilityWhere = this.buildVisibilityWhere(workspaceId);
+        if (scope === 'GLOBAL') {
+            return { AND: [visibilityWhere, { workspaceId: null }] };
+        }
+        if (scope === 'PRIVATE') {
+            return { AND: [visibilityWhere, { workspaceId }] };
+        }
+        return visibilityWhere;
+    }
+    buildWhereClause(workspaceId, query) {
         const andConditions = [];
         if (query.search?.trim()) {
             const term = query.search.trim();
@@ -424,7 +629,11 @@ let PlayersService = class PlayersService {
                 },
             });
         }
-        return andConditions.length > 0 ? { AND: andConditions } : {};
+        const existingFilters = andConditions.length > 0 ? { AND: andConditions } : {};
+        const scopeWhere = this.buildScopeWhere(workspaceId, query.scope);
+        return andConditions.length > 0
+            ? { AND: [existingFilters, scopeWhere] }
+            : scopeWhere;
     }
     buildSqlOrderBy(sortBy, sortOrder) {
         if (sortBy === 'age') {
@@ -440,6 +649,10 @@ let PlayersService = class PlayersService {
         const latestStat = player.seasonStats[0] ?? null;
         return {
             id: player.id,
+            workspaceId: player.workspaceId ?? null,
+            scope: player.workspaceId
+                ? 'CLUB_PRIVATE'
+                : 'GLOBAL_CATALOG',
             fullName: player.fullName,
             age: computeAge(player.dateOfBirth),
             dateOfBirth: player.dateOfBirth,

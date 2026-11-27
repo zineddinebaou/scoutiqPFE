@@ -2,14 +2,18 @@ import type { Prisma } from '@prisma/client';
 import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
-import type { QueryPlayersDto } from './dto/query-players.dto.js';
+import type { CreateClubPlayerDto } from './dto/create-player.dto.js';
+import type { PlayerScopeFilter, QueryPlayersDto } from './dto/query-players.dto.js';
 export interface DiscoveryHighlightMetric {
     key: 'scoutIqRating' | 'progressivePassesPer90' | 'xgPlusXaPer90' | 'tacklesPlusInterceptionsPer90';
     value: number;
     per90: number | null;
 }
+export type PlayerScopeLabel = 'GLOBAL_CATALOG' | 'CLUB_PRIVATE';
 export interface DiscoveryPlayerItem {
     id: string;
+    workspaceId: string | null;
+    scope: PlayerScopeLabel;
     fullName: string;
     age: number | null;
     nationality: string;
@@ -31,9 +35,11 @@ export declare class PlayersService {
     private readonly prisma;
     private readonly subscriptionEnforcement?;
     constructor(prisma: PrismaService, subscriptionEnforcement?: SubscriptionEnforcementService | undefined);
-    findAll(query: QueryPlayersDto): Promise<{
+    findAll(workspaceId: string, query: QueryPlayersDto): Promise<{
         data: {
             id: string;
+            workspaceId: string | null;
+            scope: "GLOBAL_CATALOG" | "CLUB_PRIVATE";
             fullName: string;
             age: number | null;
             dateOfBirth: Date | null;
@@ -85,7 +91,7 @@ export declare class PlayersService {
             totalPages: number;
         };
     }>;
-    findOne(id: string): Promise<{
+    createPrivatePlayer(workspaceId: string, dto: CreateClubPlayerDto): Promise<{
         imageUrl: string | null;
         seasonStats: {
             id: string;
@@ -132,6 +138,8 @@ export declare class PlayersService {
             };
         }[];
         id: string;
+        workspaceId: string | null;
+        scope: "GLOBAL_CATALOG" | "CLUB_PRIVATE";
         fullName: string;
         age: number | null;
         dateOfBirth: Date | null;
@@ -176,7 +184,100 @@ export declare class PlayersService {
             dataUpdatedAt: Date | null;
         };
     }>;
-    comparePlayers(ids: string[]): Promise<{
+    findOne(id: string, workspaceId: string): Promise<{
+        imageUrl: string | null;
+        seasonStats: {
+            id: string;
+            season: {
+                id: string;
+                label: string;
+                isCurrent: boolean;
+            };
+            club: {
+                id: string;
+                name: string;
+                shortName: string | null;
+            };
+            competition: {
+                id: string;
+                name: string;
+                shortName: string | null;
+            };
+            rawStats: {
+                appearances: number | null;
+                starts: number | null;
+                minutesPlayed: number | null;
+                goals: number | null;
+                assists: number | null;
+                expectedGoals: number | null;
+                expectedAssists: number | null;
+                progressivePasses: number | null;
+                progressiveCarries: number | null;
+                pressures: number | null;
+                interceptions: number | null;
+                tacklesWon: number | null;
+                aerialDuelsWon: number | null;
+                aerialDuelsTotal: number | null;
+            };
+            per90Metrics: Prisma.JsonValue;
+            percentiles: Prisma.JsonValue;
+            scoutIqRating: number | null;
+            sampleSizeSufficient: boolean;
+            dataTransparency: {
+                dataSource: string;
+                isSynthetic: boolean;
+                dataConfidence: number | null;
+                updatedAt: Date;
+            };
+        }[];
+        id: string;
+        workspaceId: string | null;
+        scope: "GLOBAL_CATALOG" | "CLUB_PRIVATE";
+        fullName: string;
+        age: number | null;
+        dateOfBirth: Date | null;
+        nationality: string;
+        primaryPosition: string;
+        secondaryPositions: string[];
+        heightCm: number | null;
+        preferredFoot: import("@prisma/client").$Enums.PreferredFoot | null;
+        marketValueEur: number | null;
+        contractExpiresAt: Date | null;
+        currentClub: {
+            id: string;
+            name: string;
+            shortName: string | null;
+            country: string;
+            competition: {
+                id: string;
+                name: string;
+                shortName: string | null;
+            } | null;
+        } | null;
+        latestStat: {
+            id: string;
+            seasonLabel: string;
+            competitionName: string;
+            appearances: number | null;
+            starts: number | null;
+            minutesPlayed: number | null;
+            goals: number | null;
+            assists: number | null;
+            per90Metrics: Prisma.JsonValue;
+            percentiles: Prisma.JsonValue;
+            scoutIqRating: number | null;
+            sampleSizeSufficient: boolean;
+            dataConfidence: number | null;
+        } | null;
+        dataTransparency: {
+            dataSource: string;
+            sourceUrl: string | null;
+            isSynthetic: boolean;
+            dataConfidence: number | null;
+            dataUpdatedAt: Date | null;
+        };
+    }>;
+    comparePlayers(ids: string[], workspaceId: string): Promise<{
         players: {
             imageUrl: string | null;
             seasonStats: {
@@ -224,6 +325,8 @@ export declare class PlayersService {
                 };
             }[];
             id: string;
+            workspaceId: string | null;
+            scope: "GLOBAL_CATALOG" | "CLUB_PRIVATE";
             fullName: string;
             age: number | null;
             dateOfBirth: Date | null;
@@ -275,11 +378,13 @@ export declare class PlayersService {
             positionsRepresented: string[];
         };
     }>;
-    getDiscoveryCohorts(): Promise<DiscoveryCohortsResponse>;
+    getDiscoveryCohorts(workspaceId: string, scope?: PlayerScopeFilter): Promise<DiscoveryCohortsResponse>;
     exportPlayerPdfDossier(playerId: string, workspaceMember: WorkspaceMemberContext, actorUserId?: string): Promise<{
         buffer: Buffer;
         filename: string;
     }>;
+    private buildVisibilityWhere;
+    private buildScopeWhere;
     private buildWhereClause;
     private buildSqlOrderBy;
     private serializeListItem;

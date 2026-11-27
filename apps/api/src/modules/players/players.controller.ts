@@ -1,46 +1,77 @@
 import {
+  Body,
   Controller,
   Get,
   Param,
+  Post,
   Query,
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { WorkspaceRole } from '@prisma/client';
 import type { Response } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { CurrentWorkspace } from '../../common/decorators/current-workspace.decorator.js';
+import { Roles } from '../../common/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { WorkspaceGuard } from '../../common/guards/workspace.guard.js';
 import type { WorkspaceMemberContext } from '../../common/types/auth.types.js';
 import { ComparePlayersDto } from './dto/compare-players.dto.js';
-import { QueryPlayersDto } from './dto/query-players.dto.js';
+import { CreateClubPlayerDto } from './dto/create-player.dto.js';
+import {
+  QueryDiscoveryDto,
+  QueryPlayersDto,
+} from './dto/query-players.dto.js';
 import { PlayersService } from './players.service.js';
 
 @Controller('players')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, WorkspaceGuard)
 export class PlayersController {
   constructor(private readonly playersService: PlayersService) {}
 
   @Get()
-  findAll(@Query() query: QueryPlayersDto) {
-    return this.playersService.findAll(query);
+  findAll(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @Query() query: QueryPlayersDto,
+  ) {
+    return this.playersService.findAll(workspaceId, query);
+  }
+
+  @Post()
+  @UseGuards(RolesGuard)
+  @Roles(
+    WorkspaceRole.CLUB_ADMIN,
+    WorkspaceRole.SPORTING_DIRECTOR,
+    WorkspaceRole.HEAD_SCOUT,
+    WorkspaceRole.ANALYST,
+  )
+  createPrivatePlayer(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @Body() dto: CreateClubPlayerDto,
+  ) {
+    return this.playersService.createPrivatePlayer(workspaceId, dto);
   }
 
   // Declared before :id so "discovery" is never captured as a player ID param
   @Get('discovery')
-  @UseGuards(WorkspaceGuard)
-  discovery() {
-    return this.playersService.getDiscoveryCohorts();
+  discovery(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @Query() query: QueryDiscoveryDto,
+  ) {
+    return this.playersService.getDiscoveryCohorts(workspaceId, query.scope);
   }
 
   // Declared before :id so "compare" is never captured as a player ID param
   @Get('compare')
-  compare(@Query() query: ComparePlayersDto) {
-    return this.playersService.comparePlayers(query.ids);
+  compare(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @Query() query: ComparePlayersDto,
+  ) {
+    return this.playersService.comparePlayers(query.ids, workspaceId);
   }
 
   @Get(':id/export/pdf')
-  @UseGuards(WorkspaceGuard)
   async exportPdf(
     @Param('id') id: string,
     @CurrentWorkspace() workspaceMember: WorkspaceMemberContext,
@@ -61,7 +92,10 @@ export class PlayersController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.playersService.findOne(id);
+  findOne(
+    @CurrentWorkspace('workspaceId') workspaceId: string,
+    @Param('id') id: string,
+  ) {
+    return this.playersService.findOne(id, workspaceId);
   }
 }

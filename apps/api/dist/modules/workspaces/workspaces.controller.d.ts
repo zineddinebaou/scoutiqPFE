@@ -9,6 +9,62 @@ export declare class WorkspacesController {
     private readonly activityService;
     private readonly analyticsService;
     constructor(workspacesService: WorkspacesService, activityService: ActivityService, analyticsService: WorkspaceAnalyticsService);
+    getCurrentUsage(workspaceId: string): Promise<{
+        workspaceId: string;
+        plan: {
+            code: null;
+            canonicalTier: "STARTER";
+            name: string;
+            annualPriceEur: null;
+            currency: string;
+        };
+        subscription: {
+            status: "PENDING";
+            isTrial: boolean;
+            expiresAt: null;
+            renewalDate: null;
+        };
+        limits: import("../../common/constants/plan-limits.js").PlanQuotaLimits;
+        usage: {
+            membersUsed: number;
+            privatePlayersUsed: number;
+            shortlistsUsed: number;
+            aiQueriesUsedThisMonth: number;
+            aiQuotaResetsAt: string;
+            canExportPdf: boolean;
+        };
+    } | {
+        workspaceId: string;
+        plan: {
+            code: import("@prisma/client").$Enums.PlanTier;
+            canonicalTier: import("../../common/constants/plan-limits.js").CanonicalPlanTier;
+            name: string;
+            annualPriceEur: number | null;
+            currency: string;
+        };
+        subscription: {
+            status: import("@prisma/client").$Enums.SubscriptionStatus;
+            isTrial: boolean;
+            expiresAt: Date;
+            renewalDate: Date;
+        };
+        limits: {
+            maxMembers: number | null;
+            maxPrivatePlayers: number | null;
+            maxShortlists: number | null;
+            maxComparePlayers: number | null;
+            monthlyAiQueries: number | null;
+            canExportPdf: boolean;
+        };
+        usage: {
+            membersUsed: number;
+            privatePlayersUsed: number;
+            shortlistsUsed: number;
+            aiQueriesUsedThisMonth: number;
+            aiQuotaResetsAt: string;
+            canExportPdf: boolean;
+        };
+    }>;
     updateCurrentWorkspace(workspaceId: string, actorUserId: string, dto: UpdateWorkspaceDto): Promise<{
         id: string;
         updatedAt: Date;
@@ -66,8 +122,8 @@ export declare class WorkspacesController {
             createdAt: Date;
             isRead: boolean;
             actor: {
-                id: string;
                 email: string;
+                id: string;
                 fullName: string;
             } | null;
         }[];

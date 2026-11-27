@@ -131,6 +131,7 @@ model Workspace {
 
   members             WorkspaceMember[]
   subscription        Subscription?
+  players             Player[]
   shortlists          Shortlist[]
   shortlistPlayers    ShortlistPlayer[]
   scoutingReports     ScoutingReport[]
@@ -271,6 +272,7 @@ model Club {
 
 model Player {
   id                 String         @id @default(cuid())
+  workspaceId        String?
   fullName           String
   dateOfBirth        DateTime?
   nationality        String
@@ -290,6 +292,7 @@ model Player {
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
 
+  workspace           Workspace?           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   currentClub         Club?                @relation(fields: [currentClubId], references: [id], onDelete: SetNull)
   seasonStats         PlayerSeasonStat[]
   shortlistEntries    ShortlistPlayer[]
@@ -299,6 +302,7 @@ model Player {
   pipelineEntries     PipelineEntry[]
   matchScoutingLogs   MatchScoutingLog[]
 
+  @@index([workspaceId])
   @@index([fullName])
   @@index([primaryPosition])
   @@index([nationality])

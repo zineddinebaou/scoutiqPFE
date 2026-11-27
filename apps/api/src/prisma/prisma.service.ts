@@ -5,7 +5,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 
 function resolveDatabaseUrl(): string {
-  if (!process.env.DATABASE_URL) {
+  if (!process.env.DATABASE_URL || process.env.SUPER_ADMIN_EMAILS === undefined) {
     const envPath = resolve(import.meta.dirname, '../../.env');
     if (existsSync(envPath)) {
       process.loadEnvFile(envPath);

@@ -84,12 +84,14 @@ describe('PlayersModule DTOs & PlayersService', () => {
 
   describe('PlayersService', () => {
     const findUniqueMock = vi.fn();
+    const findFirstMock = vi.fn();
     const findManyMock = vi.fn();
     const countMock = vi.fn();
 
     const prismaMock = {
       player: {
         findUnique: findUniqueMock,
+        findFirst: findFirstMock,
         findMany: findManyMock,
         count: countMock,
       },
@@ -99,20 +101,36 @@ describe('PlayersModule DTOs & PlayersService', () => {
 
     beforeEach(() => {
       findUniqueMock.mockReset();
+      findFirstMock.mockReset();
       findManyMock.mockReset();
       countMock.mockReset();
     });
 
-    it('throws NotFoundException when player profile is missing', async () => {
-      findUniqueMock.mockResolvedValue(null);
-      await expect(service.findOne('non-existent')).rejects.toThrow(
+    it('throws NotFoundException when player profile is missing or belongs to another workspace', async () => {
+      findFirstMock.mockResolvedValue(null);
+      await expect(service.findOne('non-existent', 'ws-a')).rejects.toThrow(
         NotFoundException,
+      );
+      expect(findFirstMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            AND: [
+              { id: 'non-existent' },
+              { OR: [{ workspaceId: null }, { workspaceId: 'ws-a' }] },
+            ],
+          },
+        }),
       );
     });
 
     it('preserves caller ID order and flags low-sample players in comparePlayers', async () => {
-      const makeRecord = (id: string, minutesPlayed: number) => ({
+      const makeRecord = (
+        id: string,
+        minutesPlayed: number,
+        workspaceId: string | null = null,
+      ) => ({
         id,
+        workspaceId,
         fullName: `Player ${id}`,
         dateOfBirth: new Date('2004-05-01T00:00:00Z'),
         nationality: 'Algeria',
@@ -180,21 +198,23 @@ describe('PlayersModule DTOs & PlayersService', () => {
       });
 
       findManyMock.mockResolvedValue([
-        makeRecord('p2', 450),
-        makeRecord('p1', 1800),
+        makeRecord('p2', 450, 'ws-a'),
+        makeRecord('p1', 1800, null),
       ]);
 
-      const result = await service.comparePlayers(['p1', 'p2']);
+      const result = await service.comparePlayers(['p1', 'p2'], 'ws-a');
       expect(result.players.map((p) => p.id)).toEqual(['p1', 'p2']);
+      expect(result.players[0].scope).toBe('GLOBAL_CATALOG');
+      expect(result.players[1].scope).toBe('CLUB_PRIVATE');
       expect(result.comparisonContext.count).toBe(2);
       expect(result.comparisonContext.hasLowSamplePlayer).toBe(true);
     });
 
     it('throws NotFoundException if any compared player ID does not exist', async () => {
       findManyMock.mockResolvedValue([]);
-      await expect(service.comparePlayers(['p1', 'missing'])).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.comparePlayers(['p1', 'missing'], 'ws-a'),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('builds 4 discovery cohorts excluding sub-270-minute samples and capping at 4 per cohort', async () => {
@@ -212,6 +232,7 @@ describe('PlayersModule DTOs & PlayersService', () => {
         } = {},
       ) => ({
         id,
+        workspaceId: null,
         fullName: `Player ${id}`,
         dateOfBirth: new Date(`${birthYear}-05-01T00:00:00Z`),
         nationality: 'Algeria',
@@ -306,7 +327,7 @@ describe('PlayersModule DTOs & PlayersService', () => {
         makeCandidate('extra-4', 2006, 1200, { scoutIqRating: 77 }),
       ]);
 
-      const discovery = await service.getDiscoveryCohorts();
+      const discovery = await service.getDiscoveryCohorts('ws-a');
 
       expect(discovery.minMinutesThreshold).toBe(270);
       expect(discovery.u21Talents).toHaveLength(4);

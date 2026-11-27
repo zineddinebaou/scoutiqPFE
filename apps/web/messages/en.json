@@ -73,7 +73,8 @@
       "notifications": "Notifications",
       "team": "Club Team",
       "billing": "Subscription & Billing",
-      "settings": "Settings"
+      "settings": "Settings",
+      "platformAdmin": "Platform Admin"
     },
     "badges": {
       "assignmentsCount": "8",
@@ -241,8 +242,18 @@
     "emptyDescription": "Try widening the age range, lowering minimum minutes played, or resetting active filters.",
     "syntheticTag": "SYNTHETIC",
     "lowSampleTag": "Low sample",
+    "scopeBadges": {
+      "GLOBAL_CATALOG": "Global Catalog",
+      "CLUB_PRIVATE": "Club Private"
+    },
     "filters": {
       "searchPlaceholder": "Search player name, club, or nationality...",
+      "scopeLabel": "Catalog Scope",
+      "scopes": {
+        "ALL": "All Players",
+        "GLOBAL": "Global Catalog",
+        "PRIVATE": "My Club Private"
+      },
       "positionLabel": "Position",
       "allPositions": "All",
       "maxAgeLabel": "Max Age",
@@ -329,6 +340,8 @@
     "dataTransparency": {
       "syntheticBadge": "SYNTHETIC DEMO DATA",
       "verifiedBadge": "VERIFIED SOURCE",
+      "globalCatalogBadge": "GLOBAL CATALOG",
+      "clubPrivateBadge": "CLUB PRIVATE",
       "sourceLabel": "Source: {source}",
       "confidenceLabel": "Confidence: {pct}%",
       "lowSampleBadge": "Low sample (< 900 min)",
@@ -343,6 +356,8 @@
     "exportPdfSuccess": "Scouting dossier for {name} downloaded.",
     "exportPdfError": "Unable to export PDF scouting dossier.",
     "exportPdfLimitReached": "Annual export limit reached ({currentUsage}/{limit}). Upgrade your plan to export more dossiers.",
+    "exportPdfProBadge": "PRO",
+    "exportPdfStarterHint": "PDF dossier export is available on PRO and ENTERPRISE plans.",
     "shortlistDialogTitle": "Add {name} to Shortlist",
     "shortlistDialogDescription": "Choose a workspace shortlist, recruitment priority, and optional context note.",
     "selectShortlistLabel": "Target Shortlist",
@@ -468,7 +483,9 @@
     "addPlayerPlaceholder": "Search or choose a player to add...",
     "addPlayerButton": "Add Player",
     "removePlayer": "Remove {name}",
-    "maxPlayersReached": "Maximum of 4 players selected.",
+    "maxPlayersReached": "Maximum of {max} players selected for your current plan.",
+    "planCompareCapNotice": "Your current plan supports up to {max} players per comparison. Upgrade to PRO for 4-player comparison.",
+    "upgradePlanButton": "Upgrade Plan",
     "needMoreTitle": "Select at least 2 players to compare",
     "needMoreDescription": "Add candidates using the selector above or select checkboxes in the Player Database.",
     "noSearchResults": "No matching players found.",
@@ -738,6 +755,43 @@
       "SCOUT": "Scout",
       "ANALYST": "Analyst",
       "VIEWER": "Viewer"
+    },
+    "usage": {
+      "cardTitle": "Subscription Plan & Usage Quotas",
+      "cardSubtitle": "Live workspace resource consumption and tier entitlements",
+      "manageBillingButton": "Manage / Upgrade Plan",
+      "unlimitedLabel": "Unlimited",
+      "usedOfLimit": "{used} / {limit}",
+      "resetsOn": "Resets {date}",
+      "pdfFeatureLabel": "PDF Scouting Dossiers",
+      "pdfEnabledBadge": "Unlocked",
+      "pdfLockedBadge": "PRO / ENTERPRISE",
+      "metrics": {
+        "members": "Team Seats",
+        "privatePlayers": "Club-Private Players",
+        "shortlists": "Active Shortlists",
+        "aiQueries": "Monthly AI Queries"
+      },
+      "comparisonTitle": "B2B Plan Tiers Comparison",
+      "columns": {
+        "feature": "Capability",
+        "starter": "STARTER",
+        "pro": "PRO",
+        "enterprise": "ENTERPRISE"
+      },
+      "rows": {
+        "seats": "Team Seats",
+        "privatePlayers": "Private Club Players",
+        "shortlists": "Active Shortlists",
+        "compare": "Side-by-Side Compare",
+        "ai": "Monthly AI Queries",
+        "pdf": "PDF Dossier Export"
+      },
+      "values": {
+        "compareCount": "Up to {count}",
+        "enabled": "Included",
+        "disabled": "Locked"
+      }
     }
   },
   "Imports": {
@@ -1028,15 +1082,19 @@
     "limitBanner": {
       "title": "Subscription Limit Reached",
       "description": "Your plan quota for {metric} ({currentUsage}/{limit}) has been reached.",
+      "pdfExportLocked": "PDF scouting dossier exports require a PRO or ENTERPRISE plan.",
       "resetsAt": "Quota resets on {date}.",
       "upgradeButton": "Upgrade Subscription",
       "metricLabels": {
         "AI_REQUEST": "Monthly AI Requests",
         "SCOUTING_REPORT": "Annual Scouting Reports",
         "DATA_EXPORT": "Annual PDF & Data Exports",
+        "PDF_EXPORT": "PDF Dossier Exports",
         "SHORTLISTS": "Active Shortlists",
         "SHORTLIST_PLAYERS": "Saved Shortlist Players",
-        "WORKSPACE_MEMBERS": "Workspace Members"
+        "WORKSPACE_MEMBERS": "Workspace Members",
+        "PRIVATE_PLAYERS": "Club-Private Players",
+        "COMPARE_PLAYERS": "Simultaneous Comparison Players"
       }
     }
   },
@@ -1164,6 +1222,12 @@
     "title": "Smart Player Discovery",
     "subtitle": "Data-backed scouting cohorts surfacing U21 prospects, elite ball progressors, clinical forwards, and defensive ball-winners",
     "sampleFilterNotice": "Minimum sample threshold: {minutes}+ minutes played",
+    "scopeLabel": "Catalog Scope",
+    "scopes": {
+      "ALL": "All Players",
+      "GLOBAL": "Global Catalog",
+      "PRIVATE": "My Club Private"
+    },
     "loading": "Scanning player telemetry cohorts...",
     "errorTitle": "Unable to load discovery cohorts",
     "retry": "Retry",
@@ -1203,6 +1267,8 @@
       "rawTotal": "Season total: {value}",
       "ratingLabel": "ScoutIQ",
       "syntheticBadge": "SYNTHETIC",
+      "globalBadge": "Global Catalog",
+      "privateBadge": "Club Private",
       "viewProfile": "View Profile",
       "compare": "Compare",
       "unknownClub": "Club unlisted"
@@ -1398,6 +1464,128 @@
       "submitting": "Saving...",
       "success": "Match observation logged successfully.",
       "error": "Unable to save match observation."
+    }
+  },
+  "Admin": {
+    "badge": "SUPER ADMIN SAAS CONSOLE",
+    "title": "Platform Super Admin Console",
+    "subtitle": "Monitor SaaS annual recurring revenue, override workspace subscriptions, and curate the global ScoutIQ player database",
+    "refresh": "Refresh",
+    "logout": "Sign Out",
+    "redirecting": "Restricted area. Redirecting to club dashboard...",
+    "errorTitle": "Unable to load platform admin console",
+    "kpi": {
+      "totalClubs": "Total Clubs",
+      "usersHint": "{count} registered users",
+      "activeSubscriptions": "Active Subscriptions",
+      "inactiveHint": "{count} inactive / pending",
+      "arr": "Annual Recurring Revenue",
+      "arrHint": "Sum of active annual club plans",
+      "totalPlayers": "Global Player Database",
+      "playersHint": "Curated global football records",
+      "globalPlayersHint": "{global} global · {private} club private"
+    },
+    "tabs": {
+      "workspaces": "Workspaces & Subscriptions",
+      "players": "Global Player Database"
+    },
+    "workspaces": {
+      "searchPlaceholder": "Search club name, owner, or email...",
+      "countLabel": "{count} workspaces",
+      "empty": "No matching club workspaces found.",
+      "noPlan": "No Plan",
+      "activateButton": "Activate Annual Plan",
+      "suspendButton": "Suspend",
+      "manageTierButton": "Change Tier",
+      "subscriptionUpdated": "Subscription updated for {name}.",
+      "subscriptionUpdateError": "Unable to update workspace subscription.",
+      "columns": {
+        "club": "Club Workspace",
+        "owner": "Owner / Admin",
+        "members": "Members",
+        "plan": "Plan Tier",
+        "status": "Status",
+        "expires": "Expires",
+        "actions": "Actions"
+      }
+    },
+    "subscriptionModal": {
+      "title": "Manage Workspace Subscription",
+      "planLabel": "Plan Tier",
+      "statusLabel": "Subscription Status",
+      "expiresAtLabel": "Expiration Date",
+      "paymentStatusLabel": "Payment Status",
+      "cancel": "Cancel",
+      "save": "Save Subscription",
+      "saving": "Saving...",
+      "success": "Workspace subscription updated.",
+      "error": "Unable to save workspace subscription."
+    },
+    "players": {
+      "searchPlaceholder": "Search player or club...",
+      "positionPlaceholder": "Position (e.g., CM, ST)",
+      "leaguePlaceholder": "Filter by league...",
+      "addButton": "Add Player",
+      "editButton": "Edit",
+      "deleteButton": "Delete player",
+      "empty": "No global players match the active filters.",
+      "pageInfo": "Page {page} of {totalPages} ({total} players)",
+      "prevPage": "Previous",
+      "nextPage": "Next",
+      "deletedSuccess": "Deleted {name} from global database.",
+      "deleteError": "Unable to delete player record.",
+      "globalScope": "GLOBAL",
+      "scopes": {
+        "ALL": "All Players",
+        "GLOBAL": "Global Catalog",
+        "PRIVATE": "Club Private"
+      },
+      "columns": {
+        "player": "Player",
+        "scope": "Scope",
+        "pos": "Pos",
+        "clubLeague": "Club & League",
+        "marketValue": "Market Value",
+        "minutes": "Minutes",
+        "rating": "ScoutIQ",
+        "actions": "Actions"
+      }
+    },
+    "playerModal": {
+      "addTitle": "Add Global Player",
+      "editTitle": "Edit Global Player",
+      "description": "Create or update verified global player metadata and per-90 scouting telemetry.",
+      "fullNameLabel": "Full Name",
+      "ageLabel": "Age",
+      "nationalityLabel": "Nationality",
+      "positionLabel": "Primary Position",
+      "marketValueLabel": "Market Value (EUR)",
+      "clubLabel": "Club Name",
+      "leagueLabel": "League / Competition",
+      "dataSourceLabel": "Data Source",
+      "statsSectionTitle": "Season & Per-90 Scouting Metrics",
+      "minutesLabel": "Minutes Played",
+      "ratingLabel": "ScoutIQ Rating",
+      "goalsPer90Label": "Goals / 90",
+      "assistsPer90Label": "Assists / 90",
+      "xgPer90Label": "xG / 90",
+      "xaPer90Label": "xA / 90",
+      "progPassesPer90Label": "Prog. Passes / 90",
+      "tacklesPer90Label": "Tackles / 90",
+      "interceptionsPer90Label": "Interceptions / 90",
+      "isSyntheticLabel": "Mark record as Synthetic / Demo Data",
+      "cancel": "Cancel",
+      "save": "Save Player",
+      "saving": "Saving...",
+      "success": "Global player saved successfully.",
+      "error": "Unable to save global player."
+    },
+    "deleteDialog": {
+      "title": "Delete Global Player?",
+      "description": "Permanently remove {name} and all associated season telemetry from the global database. This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete Player",
+      "deleting": "Deleting..."
     }
   }
 }

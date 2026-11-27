@@ -13,17 +13,21 @@ export function extractSubscriptionLimitError(
   }
   const payload = details as Partial<SubscriptionLimitErrorPayload>;
   if (
-    payload.code === "SUBSCRIPTION_LIMIT_REACHED" &&
-    typeof payload.metric === "string" &&
-    typeof payload.currentUsage === "number" &&
-    typeof payload.limit === "number"
+    (payload.code === "PLAN_LIMIT_EXCEEDED" ||
+      payload.code === "SUBSCRIPTION_LIMIT_REACHED") &&
+    typeof payload.metric === "string"
   ) {
     return {
-      code: "SUBSCRIPTION_LIMIT_REACHED",
+      code: payload.code,
       metric: payload.metric,
-      currentUsage: payload.currentUsage,
-      limit: payload.limit,
+      currentUsage:
+        typeof payload.currentUsage === "number" ? payload.currentUsage : 0,
+      limit: typeof payload.limit === "number" ? payload.limit : 0,
       resetsAt: typeof payload.resetsAt === "string" ? payload.resetsAt : null,
+      upgradeHint:
+        typeof payload.upgradeHint === "string"
+          ? payload.upgradeHint
+          : undefined,
       message:
         typeof payload.message === "string" ? payload.message : err.message,
     };

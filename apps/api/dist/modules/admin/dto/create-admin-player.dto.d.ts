@@ -1,0 +1,33 @@
+import { PreferredFoot } from '@prisma/client';
+export declare class CreateAdminPlayerDto {
+    fullName: string;
+    age?: number;
+    nationality: string;
+    primaryPosition: string;
+    secondaryPositions?: string[];
+    heightCm?: number;
+    preferredFoot?: PreferredFoot;
+    clubName?: string;
+    leagueName?: string;
+    country?: string;
+    marketValueEur?: number;
+    dataSource?: string;
+    isSynthetic?: boolean;
+    seasonLabel?: string;
+    minutesPlayed?: number;
+    goals?: number;
+    assists?: number;
+    expectedGoals?: number;
+    expectedAssists?: number;
+    progressivePasses?: number;
+    tacklesWon?: number;
+    interceptions?: number;
+    goalsPer90?: number;
+    assistsPer90?: number;
+    xgPer90?: number;
+    xaPer90?: number;
+    progressivePassesPer90?: number;
+    tacklesWonPer90?: number;
+    interceptionsPer90?: number;
+    scoutIqRating?: number;
+}

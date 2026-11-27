@@ -11,6 +11,7 @@ describe('SubscriptionEnforcementService', () => {
   const shortlistCount = vi.fn();
   const shortlistPlayerCount = vi.fn();
   const memberCount = vi.fn();
+  const playerCount = vi.fn();
 
   const prismaMock = {
     subscription: { findUnique: subscriptionFindUnique },
@@ -21,6 +22,7 @@ describe('SubscriptionEnforcementService', () => {
     shortlist: { count: shortlistCount },
     shortlistPlayer: { count: shortlistPlayerCount },
     workspaceMember: { count: memberCount },
+    player: { count: playerCount },
   } as unknown as PrismaService;
 
   const service = new SubscriptionEnforcementService(prismaMock);
@@ -89,12 +91,13 @@ describe('SubscriptionEnforcementService', () => {
         unknown
       >;
       expect(response).toMatchObject({
-        code: 'SUBSCRIPTION_LIMIT_REACHED',
+        code: 'PLAN_LIMIT_EXCEEDED',
         metric: UsageMetricType.AI_REQUEST,
         currentUsage: 30,
         limit: 30,
       });
       expect(typeof response.resetsAt).toBe('string');
+      expect(typeof response.upgradeHint).toBe('string');
     }
   });
 
@@ -193,5 +196,41 @@ describe('SubscriptionEnforcementService', () => {
     await expect(service.assertShortlistCapacity('ws-ent')).resolves.toBeUndefined();
     await expect(service.assertMemberCapacity('ws-ent')).resolves.toBeUndefined();
     await expect(service.assertAndRecordAiUsage('ws-ent')).resolves.toBeUndefined();
+    await expect(
+      service.assertPrivatePlayerCapacity('ws-ent', 500),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.assertCompareCapacity('ws-ent', 4),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.assertAndRecordExportUsage('ws-ent', { format: 'PDF' }),
+    ).resolves.toBeUndefined();
+  });
+
+  it('enforces B2B STARTER caps (3 members, 50 private players, 2 compare, no PDF export) with PLAN_LIMIT_EXCEEDED', async () => {
+    subscriptionFindUnique.mockResolvedValue({
+      id: 'sub-starter',
+      status: SubscriptionStatus.ACTIVE,
+      startDate: new Date(Date.now() - 86_400_000),
+      expiresAt: futureDate,
+      plan: {
+        code: PlanTier.CLUB_STARTER,
+        name: 'Club Starter',
+        limits: {},
+      },
+    });
+
+    playerCount.mockResolvedValue(50);
+    await expect(
+      service.assertPrivatePlayerCapacity('ws-starter', 1),
+    ).rejects.toThrow(ForbiddenException);
+
+    await expect(
+      service.assertCompareCapacity('ws-starter', 3),
+    ).rejects.toThrow(ForbiddenException);
+
+    await expect(
+      service.assertAndRecordExportUsage('ws-starter', { format: 'PDF' }),
+    ).rejects.toThrow(ForbiddenException);
   });
 });

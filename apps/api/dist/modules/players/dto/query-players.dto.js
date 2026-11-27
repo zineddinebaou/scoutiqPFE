@@ -16,6 +16,15 @@ export const PLAYER_SORT_FIELDS = [
     'scoutIqRating',
     'marketValueEur',
 ];
+export const PLAYER_SCOPE_FILTERS = ['ALL', 'GLOBAL', 'PRIVATE'];
+export class QueryDiscoveryDto {
+    scope = 'ALL';
+}
+__decorate([
+    IsOptional(),
+    IsIn(PLAYER_SCOPE_FILTERS),
+    __metadata("design:type", String)
+], QueryDiscoveryDto.prototype, "scope", void 0);
 export class QueryPlayersDto {
     search;
     position;
@@ -25,6 +34,7 @@ export class QueryPlayersDto {
     minAge;
     maxAge;
     minMinutes;
+    scope = 'ALL';
     sortBy = 'scoutIqRating';
     sortOrder = 'desc';
     page = 1;
@@ -78,6 +88,11 @@ __decorate([
     Min(0),
     __metadata("design:type", Number)
 ], QueryPlayersDto.prototype, "minMinutes", void 0);
+__decorate([
+    IsOptional(),
+    IsIn(PLAYER_SCOPE_FILTERS),
+    __metadata("design:type", String)
+], QueryPlayersDto.prototype, "scope", void 0);
 __decorate([
     IsOptional(),
     IsIn(PLAYER_SORT_FIELDS),

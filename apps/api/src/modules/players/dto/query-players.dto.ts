@@ -18,6 +18,16 @@ export const PLAYER_SORT_FIELDS = [
 
 export type PlayerSortField = (typeof PLAYER_SORT_FIELDS)[number];
 
+export const PLAYER_SCOPE_FILTERS = ['ALL', 'GLOBAL', 'PRIVATE'] as const;
+
+export type PlayerScopeFilter = (typeof PLAYER_SCOPE_FILTERS)[number];
+
+export class QueryDiscoveryDto {
+  @IsOptional()
+  @IsIn(PLAYER_SCOPE_FILTERS)
+  scope: PlayerScopeFilter = 'ALL';
+}
+
 export class QueryPlayersDto {
   @IsOptional()
   @IsString()
@@ -58,6 +68,10 @@ export class QueryPlayersDto {
   @IsInt()
   @Min(0)
   minMinutes?: number;
+
+  @IsOptional()
+  @IsIn(PLAYER_SCOPE_FILTERS)
+  scope: PlayerScopeFilter = 'ALL';
 
   @IsOptional()
   @IsIn(PLAYER_SORT_FIELDS)

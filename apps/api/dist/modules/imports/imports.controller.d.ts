@@ -4,5 +4,5 @@ export declare class ImportsController {
     private readonly importsService;
     constructor(importsService: ImportsService);
     getTemplate(): CsvTemplateResponse;
-    importPlayers(dto: ImportPlayersDto): Promise<ImportPlayersSummary>;
+    importPlayers(workspaceId: string, dto: ImportPlayersDto): Promise<ImportPlayersSummary>;
 }

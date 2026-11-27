@@ -18,6 +18,7 @@ export type SubscriptionStatus =
 export interface PlanLimits {
   maxMembers?: number | null;
   maxUsers?: number | null;
+  maxPrivatePlayers?: number | null;
   maxShortlists?: number | null;
   maxShortlistPlayers?: number | null;
   maxPipelineEntries?: number | null;
@@ -28,6 +29,7 @@ export interface PlanLimits {
   maxExportsPerYear?: number | null;
   maxAnnualDataExports?: number | null;
   maxComparePlayers?: number | null;
+  canExportPdf?: boolean;
 }
 
 export interface PlanFeatures {
@@ -78,14 +80,49 @@ export interface WorkspaceBillingResponse {
     shortlists: UsageMetricBucket;
     shortlistPlayers: UsageMetricBucket;
     members: UsageMetricBucket;
+    privatePlayers?: UsageMetricBucket;
+  };
+}
+
+export interface WorkspaceUsageResponse {
+  workspaceId: string;
+  plan: {
+    code: PlanTier | null;
+    canonicalTier: "STARTER" | "PRO" | "ENTERPRISE";
+    name: string;
+    annualPriceEur: number | null;
+    currency: string;
+  };
+  subscription: {
+    status: SubscriptionStatus;
+    isTrial: boolean;
+    expiresAt: string | null;
+    renewalDate: string | null;
+  };
+  limits: {
+    maxMembers: number | null;
+    maxPrivatePlayers: number | null;
+    maxShortlists: number | null;
+    maxComparePlayers: number | null;
+    monthlyAiQueries: number | null;
+    canExportPdf: boolean;
+  };
+  usage: {
+    membersUsed: number;
+    privatePlayersUsed: number;
+    shortlistsUsed: number;
+    aiQueriesUsedThisMonth: number;
+    aiQuotaResetsAt: string;
+    canExportPdf: boolean;
   };
 }
 
 export interface SubscriptionLimitErrorPayload {
-  code: "SUBSCRIPTION_LIMIT_REACHED";
+  code: "SUBSCRIPTION_LIMIT_REACHED" | "PLAN_LIMIT_EXCEEDED";
   metric: string;
   currentUsage: number;
   limit: number;
   resetsAt: string | null;
+  upgradeHint?: string;
   message: string;
 }

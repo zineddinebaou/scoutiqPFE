@@ -31,6 +31,11 @@ export class WorkspacesController {
     private readonly analyticsService: WorkspaceAnalyticsService,
   ) {}
 
+  @Get('current/usage')
+  getCurrentUsage(@CurrentWorkspace('workspaceId') workspaceId: string) {
+    return this.workspacesService.getCurrentUsage(workspaceId);
+  }
+
   @Patch('current')
   @Roles(WorkspaceRole.CLUB_ADMIN, WorkspaceRole.SPORTING_DIRECTOR)
   updateCurrentWorkspace(

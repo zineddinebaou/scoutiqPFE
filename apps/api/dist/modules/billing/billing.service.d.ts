@@ -74,6 +74,21 @@ export declare class BillingService {
                 used: number;
                 limit: number | null;
             };
+            privatePlayers: {
+                used: number;
+                limit: number | null;
+            };
+        };
+        limits: {
+            maxMembers: number | null;
+            maxPrivatePlayers: number | null;
+            maxShortlists: number | null;
+            maxShortlistPlayers: number | null;
+            maxReportsPerYear: number | null;
+            maxAiRequestsPerMonth: number | null;
+            maxExportsPerYear: number | null;
+            maxComparePlayers: number | null;
+            canExportPdf: boolean;
         };
     }>;
     subscribeWorkspace(workspaceId: string, dto: SubscribePlanDto, actorUserId?: string): Promise<{
@@ -130,6 +145,21 @@ export declare class BillingService {
                 used: number;
                 limit: number | null;
             };
+            privatePlayers: {
+                used: number;
+                limit: number | null;
+            };
+        };
+        limits: {
+            maxMembers: number | null;
+            maxPrivatePlayers: number | null;
+            maxShortlists: number | null;
+            maxShortlistPlayers: number | null;
+            maxReportsPerYear: number | null;
+            maxAiRequestsPerMonth: number | null;
+            maxExportsPerYear: number | null;
+            maxComparePlayers: number | null;
+            canExportPdf: boolean;
         };
     }>;
 }

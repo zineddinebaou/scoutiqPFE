@@ -147,7 +147,8 @@ function buildSystemInstruction(locale: AssistantLocale): string {
     '3. NEVER fabricate or extrapolate statistics, match history, transfer fees, injuries, or scouting opinions.',
     '4. If a tool returns empty results, missing metrics (null), or low sample minutes (< 900 min), explicitly acknowledge the missing or limited data.',
     '5. Whenever returned player or statistical records have isSynthetic = true, explicitly note that they are SYNTHETIC demo records.',
-    '6. Keep proper nouns (player names, club names, competition names) intact without translating them.',
+    '6. Distinguish player visibility scope when relevant: records with scope = "CLUB_PRIVATE" are private to the active club workspace, whereas records with scope = "GLOBAL_CATALOG" come from the shared ScoutIQ global database.',
+    '7. Keep proper nouns (player names, club names, competition names) intact without translating them.',
   ].join('\n');
 }
 
@@ -293,6 +294,7 @@ export class AssistantService {
     switch (toolName) {
       case 'search_players':
         return this.toolSearchPlayers(
+          workspaceId,
           {
             position:
               typeof args.position === 'string' ? args.position : undefined,
@@ -344,6 +346,7 @@ export class AssistantService {
     map: Map<string, ReferencedPlayerSummary>,
     player: {
       id: string;
+      workspaceId?: string | null;
       fullName: string;
       primaryPosition: string;
       dateOfBirth: Date | null;
@@ -352,8 +355,10 @@ export class AssistantService {
       seasonStats: Array<{ scoutIqRating: number | null }>;
     },
   ): ReferencedPlayerSummary {
+    const scope = player.workspaceId ? 'CLUB_PRIVATE' : 'GLOBAL_CATALOG';
     const summary: ReferencedPlayerSummary = {
       id: player.id,
+      scope,
       fullName: player.fullName,
       primaryPosition: player.primaryPosition,
       age: computeAge(player.dateOfBirth),
@@ -366,10 +371,13 @@ export class AssistantService {
   }
 
   private async toolSearchPlayers(
+    workspaceId: string,
     args: SearchPlayersToolArgs,
     referencedPlayersMap: Map<string, ReferencedPlayerSummary>,
   ) {
-    const andConditions: Prisma.PlayerWhereInput[] = [];
+    const andConditions: Prisma.PlayerWhereInput[] = [
+      { OR: [{ workspaceId: null }, { workspaceId }] },
+    ];
 
     if (args.position) {
       const normalizedPos = args.position.trim().toUpperCase();
@@ -470,9 +478,14 @@ export class AssistantService {
 
     const player = await this.prisma.player.findFirst({
       where: {
-        OR: [
-          { id: query },
-          { fullName: { contains: query, mode: 'insensitive' } },
+        AND: [
+          {
+            OR: [
+              { id: query },
+              { fullName: { contains: query, mode: 'insensitive' } },
+            ],
+          },
+          { OR: [{ workspaceId: null }, { workspaceId }] },
         ],
       },
       include: {
@@ -728,8 +741,9 @@ export class AssistantService {
       };
     }
 
-    // 3. Direct player lookup if user mentions an existing player name
+    // 3. Direct player lookup if user mentions an existing visible player name
     const allPlayers = await this.prisma.player.findMany({
+      where: { OR: [{ workspaceId: null }, { workspaceId }] },
       select: { id: true, fullName: true },
     });
     const matchedPlayer = allPlayers.find((p) => {
@@ -755,6 +769,7 @@ export class AssistantService {
     // 4. Parametric player search intent
     const searchArgs = this.extractSearchArgs(message);
     const searchData = await this.toolSearchPlayers(
+      workspaceId,
       searchArgs,
       referencedPlayersMap,
     );

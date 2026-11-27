@@ -7,8 +7,12 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { Injectable } from '@nestjs/common';
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+import { Injectable, Optional } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { SubscriptionEnforcementService } from '../billing/subscription-enforcement.service.js';
 const TEMPLATE_HEADERS = [
     'fullName',
     'age',
@@ -184,8 +188,10 @@ function estimateDateOfBirth(age) {
 }
 let ImportsService = class ImportsService {
     prisma;
-    constructor(prisma) {
+    subscriptionEnforcement;
+    constructor(prisma, subscriptionEnforcement) {
         this.prisma = prisma;
+        this.subscriptionEnforcement = subscriptionEnforcement;
     }
     getCsvTemplate() {
         const headerLine = TEMPLATE_HEADERS.join(',');
@@ -197,7 +203,7 @@ let ImportsService = class ImportsService {
             csv: `${headerLine}\n${sampleLine}\n`,
         };
     }
-    async importPlayers(dto) {
+    async importPlayers(workspaceId, dto) {
         const dataSource = dto.dataSource.trim();
         const sourceUrl = dto.sourceUrl?.trim() || null;
         const isSynthetic = dto.isSynthetic ?? false;
@@ -324,8 +330,16 @@ let ImportsService = class ImportsService {
                 const estimatedDob = estimateDateOfBirth(record.age);
                 const existingPlayer = await tx.player.findFirst({
                     where: {
+                        workspaceId,
                         fullName: { equals: fullName, mode: 'insensitive' },
-                        nationality: { equals: nationality, mode: 'insensitive' },
+                        OR: [
+                            { currentClubId: clubId },
+                            {
+                                currentClub: {
+                                    name: { equals: clubName, mode: 'insensitive' },
+                                },
+                            },
+                        ],
                     },
                     select: { id: true, dateOfBirth: true },
                 });
@@ -334,6 +348,7 @@ let ImportsService = class ImportsService {
                     const updated = await tx.player.update({
                         where: { id: existingPlayer.id },
                         data: {
+                            nationality,
                             primaryPosition: record.primaryPosition,
                             currentClubId: clubId,
                             dateOfBirth: existingPlayer.dateOfBirth ?? estimatedDob,
@@ -351,6 +366,7 @@ let ImportsService = class ImportsService {
                 else {
                     const created = await tx.player.create({
                         data: {
+                            workspaceId,
                             fullName,
                             dateOfBirth: estimatedDob,
                             nationality,
@@ -428,8 +444,11 @@ let ImportsService = class ImportsService {
                 const group = toPeerGroup(record.primaryPosition);
                 cohortKeys.set(`${seasonId}:${group}`, { seasonId, peerGroup: group });
             }
+            if (createdPlayers > 0) {
+                await this.subscriptionEnforcement?.assertPrivatePlayerCapacity(workspaceId, createdPlayers);
+            }
             for (const { seasonId, peerGroup } of cohortKeys.values()) {
-                await this.recalculateCohortPercentiles(tx, seasonId, peerGroup);
+                await this.recalculateCohortPercentiles(tx, workspaceId, seasonId, peerGroup);
             }
             return {
                 createdPlayers,
@@ -439,19 +458,25 @@ let ImportsService = class ImportsService {
             };
         });
     }
-    async recalculateCohortPercentiles(tx, seasonId, peerGroup) {
+    async recalculateCohortPercentiles(tx, workspaceId, seasonId, peerGroup) {
         const positions = peerGroupPositions(peerGroup);
         const cohortRows = await tx.playerSeasonStat.findMany({
             where: {
                 seasonId,
                 player: {
                     primaryPosition: { in: positions },
+                    OR: [{ workspaceId: null }, { workspaceId }],
                 },
             },
             select: {
                 id: true,
                 per90Metrics: true,
                 sampleSizeSufficient: true,
+                player: {
+                    select: {
+                        workspaceId: true,
+                    },
+                },
             },
         });
         if (cohortRows.length === 0)
@@ -472,6 +497,7 @@ let ImportsService = class ImportsService {
             const m = (row.per90Metrics ?? {});
             return {
                 id: row.id,
+                ownerWorkspaceId: row.player?.workspaceId,
                 sampleSizeSufficient: row.sampleSizeSufficient,
                 metrics: {
                     goalsPer90: Number(m.goalsPer90 ?? 0),
@@ -492,6 +518,9 @@ let ImportsService = class ImportsService {
             peerArrays.set(key, parsedRows.map((r) => r.metrics[key]));
         }
         for (const row of parsedRows) {
+            if (row.ownerWorkspaceId !== undefined && row.ownerWorkspaceId !== workspaceId) {
+                continue;
+            }
             const numericPercentiles = {};
             for (const key of metricKeys) {
                 const distribution = peerArrays.get(key) ?? [];
@@ -513,7 +542,9 @@ let ImportsService = class ImportsService {
 };
 ImportsService = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [PrismaService])
+    __param(1, Optional()),
+    __metadata("design:paramtypes", [PrismaService,
+        SubscriptionEnforcementService])
 ], ImportsService);
 export { ImportsService };
 //# sourceMappingURL=imports.service.js.map

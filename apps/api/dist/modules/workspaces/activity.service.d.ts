@@ -24,8 +24,8 @@ export declare class ActivityService {
             createdAt: Date;
             isRead: boolean;
             actor: {
-                id: string;
                 email: string;
+                id: string;
                 fullName: string;
             } | null;
         }[];

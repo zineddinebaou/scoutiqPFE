@@ -8,6 +8,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { PlanTier, SubscriptionStatus, WorkspaceRole } from '@prisma/client';
 import bcrypt from 'bcrypt';
+import { isSuperAdminEmail } from '../../common/config/super-admin.config.js';
 import type {
   AuthenticatedUser,
   JwtPayload,
@@ -143,11 +144,15 @@ export class AuthService {
       };
     });
 
-    const accessToken = await this.signToken(created.user);
+    const authenticatedUser: AuthenticatedUser = {
+      ...created.user,
+      isSuperAdmin: isSuperAdminEmail(created.user.email),
+    };
+    const accessToken = await this.signToken(authenticatedUser);
 
     return {
       accessToken,
-      user: created.user,
+      user: authenticatedUser,
       workspaces: created.workspaces,
     };
   }
@@ -201,6 +206,7 @@ export class AuthService {
       fullName: record.fullName,
       preferredLocale: record.preferredLocale,
       isActive: record.isActive,
+      isSuperAdmin: isSuperAdminEmail(record.email),
     };
 
     const workspaces: WorkspaceSummary[] = record.memberships.map((m) => ({
@@ -248,7 +254,11 @@ export class AuthService {
       throw new UnauthorizedException('Account not found or inactive.');
     }
 
-    const { memberships, ...user } = record;
+    const { memberships, ...rawUser } = record;
+    const user: AuthenticatedUser = {
+      ...rawUser,
+      isSuperAdmin: isSuperAdminEmail(rawUser.email),
+    };
     const workspaces: WorkspaceSummary[] = memberships.map((m) => ({
       ...m.workspace,
       role: m.role,
@@ -324,7 +334,7 @@ export class AuthService {
       );
     }
 
-    return this.prisma.user.update({
+    const updatedUser = await this.prisma.user.update({
       where: { id: userId },
       data: updateData,
       select: {
@@ -335,12 +345,18 @@ export class AuthService {
         isActive: true,
       },
     });
+
+    return {
+      ...updatedUser,
+      isSuperAdmin: isSuperAdminEmail(updatedUser.email),
+    };
   }
 
   private signToken(user: AuthenticatedUser): Promise<string> {
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
+      isSuperAdmin: user.isSuperAdmin ?? isSuperAdminEmail(user.email),
     };
     return this.jwtService.signAsync(payload);
   }

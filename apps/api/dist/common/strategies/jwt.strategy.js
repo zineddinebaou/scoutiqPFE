@@ -12,6 +12,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { getJwtSecret } from '../config/jwt.config.js';
+import { isSuperAdminEmail } from '../config/super-admin.config.js';
 let JwtStrategy = class JwtStrategy extends PassportStrategy(Strategy) {
     prisma;
     constructor(prisma) {
@@ -39,7 +40,10 @@ let JwtStrategy = class JwtStrategy extends PassportStrategy(Strategy) {
         if (!user || !user.isActive) {
             throw new UnauthorizedException('Account not found or inactive.');
         }
-        return user;
+        return {
+            ...user,
+            isSuperAdmin: isSuperAdminEmail(user.email),
+        };
     }
 };
 JwtStrategy = __decorate([

@@ -14,9 +14,12 @@ const KNOWN_METRICS = new Set([
   "AI_REQUEST",
   "SCOUTING_REPORT",
   "DATA_EXPORT",
+  "PDF_EXPORT",
   "SHORTLISTS",
   "SHORTLIST_PLAYERS",
   "WORKSPACE_MEMBERS",
+  "PRIVATE_PLAYERS",
+  "COMPARE_PLAYERS",
 ]);
 
 export function SubscriptionLimitBanner({
@@ -46,13 +49,20 @@ export function SubscriptionLimitBanner({
         <div className="space-y-0.5">
           <p className="font-semibold text-signal-amber">{t("title")}</p>
           <p className="text-foreground/90">
-            {t("description", {
-              metric: metricLabel,
-              currentUsage: limitError.currentUsage,
-              limit: limitError.limit,
-            })}
+            {limitError.metric === "PDF_EXPORT"
+              ? t("pdfExportLocked")
+              : t("description", {
+                  metric: metricLabel,
+                  currentUsage: limitError.currentUsage,
+                  limit: limitError.limit,
+                })}
             {formattedReset ? ` ${t("resetsAt", { date: formattedReset })}` : ""}
           </p>
+          {limitError.upgradeHint && (
+            <p className="text-[11px] text-muted-foreground">
+              {limitError.upgradeHint}
+            </p>
+          )}
         </div>
       </div>
 
