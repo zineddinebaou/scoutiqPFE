@@ -907,7 +907,20 @@
         "isolated": "MULTI-TENANT ISOLATED",
         "metrics": "PER-90 & PERCENTILES",
         "locales": "EN / FR / AR"
-      }
+      },
+      "socialProofCount": "120+ Clubs",
+      "socialProofLabel": "Trusted by recruitment directors & chief scouts",
+      "heroImageAlt": "Sunlit football stadium pitch during professional match play"
+    },
+    "editorial": {
+      "eyebrow": "RECRUITMENT EDITORIAL",
+      "headlineStrong": "Every decisive pass, duel, and contract window.",
+      "headlineMuted": "Measured with clarity across your entire scouting room.",
+      "body": "Move beyond fragmented spreadsheets. Combine high-resolution match observations, normalized per-90 benchmarks, and 8 tactical formation blueprints inside one club-isolated system.",
+      "metricClubs": "120+ Clubs",
+      "metricFormations": "8 Tactical Systems",
+      "metricLocales": "EN · FR · AR Ready",
+      "imageAlt": "Close-up of a footballer controlling a match ball on natural stadium grass"
     },
     "workbench": {
       "title": "scoutiq / scouting-terminal",

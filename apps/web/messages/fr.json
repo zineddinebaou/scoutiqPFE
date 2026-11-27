@@ -907,7 +907,20 @@
         "isolated": "ISOLATION MULTI-TENANT",
         "metrics": "PAR 90 MIN & PERCENTILES",
         "locales": "EN / FR / AR"
-      }
+      },
+      "socialProofCount": "120+ Clubs",
+      "socialProofLabel": "Adopté par les directions sportives et cellules de recrutement",
+      "heroImageAlt": "Terrain d'un stade de football professionnel baigné de lumière naturelle"
+    },
+    "editorial": {
+      "eyebrow": "APPROCHE ÉDITORIALE DU RECRUTEMENT",
+      "headlineStrong": "Chaque passe décisive, duel et fin de contrat.",
+      "headlineMuted": "Mesuré avec clarté pour toute votre cellule scouting.",
+      "body": "Dépassez les tableurs dispersés. Réunissez observations de match, ratios par 90 minutes normalisés et 8 schémas tactiques dans un espace strictement privé par club.",
+      "metricClubs": "120+ Clubs",
+      "metricFormations": "8 Systèmes tactiques",
+      "metricLocales": "EN · FR · AR Natif",
+      "imageAlt": "Gros plan d'un footballeur contrôlant le ballon sur pelouse naturelle"
     },
     "workbench": {
       "title": "scoutiq / terminal-scouting",

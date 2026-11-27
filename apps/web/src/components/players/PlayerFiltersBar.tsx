@@ -104,7 +104,7 @@ export function PlayerFiltersBar({
             onChange={(e) => handleSearchInput(e.target.value)}
             placeholder={t("filters.searchPlaceholder")}
             aria-label={t("filters.searchPlaceholder")}
-            className="h-9 w-full rounded-md border border-border bg-secondary ps-9 pe-3 text-xs text-foreground placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
+            className="h-9 w-full rounded-md border border-slate-200 bg-slate-100/80 ps-9 pe-3 text-xs text-slate-900 placeholder:text-slate-500 focus-visible:border-emerald-700 focus-visible:ring-1 focus-visible:ring-emerald-700/25 dark:border-border dark:bg-secondary dark:text-foreground dark:placeholder:text-muted-foreground/70 dark:focus-visible:border-ring dark:focus-visible:ring-ring"
           />
         </div>
 
@@ -119,7 +119,7 @@ export function PlayerFiltersBar({
           >
             <SelectTrigger
               aria-label={t("filters.contractStatusLabel")}
-              className="h-9 min-w-[165px] rounded-md border-border bg-secondary text-xs text-foreground"
+              className="h-9 min-w-[165px] rounded-md border-slate-200 bg-slate-100/80 text-xs text-slate-900 dark:border-border dark:bg-secondary dark:text-foreground"
             >
               <SelectValue className="text-start">
                 {t(`filters.contractOptions.${filters.contractStatus}`)}
@@ -149,7 +149,7 @@ export function PlayerFiltersBar({
           >
             <SelectTrigger
               aria-label={t("filters.maxAgeLabel")}
-              className="h-9 min-w-[130px] rounded-md border-border bg-secondary text-xs text-foreground"
+              className="h-9 min-w-[130px] rounded-md border-slate-200 bg-slate-100/80 text-xs text-slate-900 dark:border-border dark:bg-secondary dark:text-foreground"
             >
               <SelectValue className="text-start">
                 {filters.maxAge
@@ -180,7 +180,7 @@ export function PlayerFiltersBar({
           >
             <SelectTrigger
               aria-label={t("filters.minMinutesLabel")}
-              className="h-9 min-w-[140px] rounded-md border-border bg-secondary text-xs text-foreground"
+              className="h-9 min-w-[140px] rounded-md border-slate-200 bg-slate-100/80 text-xs text-slate-900 dark:border-border dark:bg-secondary dark:text-foreground"
             >
               <SelectValue className="text-start">
                 {filters.minMinutes
@@ -216,7 +216,7 @@ export function PlayerFiltersBar({
           >
             <SelectTrigger
               aria-label={t("filters.sortByLabel")}
-              className="h-9 min-w-[155px] rounded-md border-border bg-secondary text-xs text-foreground"
+              className="h-9 min-w-[155px] rounded-md border-slate-200 bg-slate-100/80 text-xs text-slate-900 dark:border-border dark:bg-secondary dark:text-foreground"
             >
               <SelectValue className="text-start">
                 {t(`filters.sortOptions.${filters.sortBy}`)}

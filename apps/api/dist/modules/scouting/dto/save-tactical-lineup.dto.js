@@ -8,7 +8,16 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { IsIn, IsObject, IsOptional, IsString, MaxLength, MinLength, } from 'class-validator';
-export const TACTICAL_FORMATIONS = ['4-3-3', '4-2-3-1', '3-5-2'];
+export const TACTICAL_FORMATIONS = [
+    '4-3-3',
+    '4-2-3-1',
+    '3-5-2',
+    '4-4-2',
+    '3-4-3',
+    '4-1-4-1',
+    '5-3-2',
+    '4-3-2-1',
+];
 export class SaveTacticalLineupDto {
     id;
     name;

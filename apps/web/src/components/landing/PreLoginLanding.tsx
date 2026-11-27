@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
@@ -173,15 +174,15 @@ export function PreLoginLanding() {
   return (
     <div
       dir={dir}
-      className="min-h-screen bg-[#090D16] text-[#F1F5F9] selection:bg-[#10B981]/25"
+      className="min-h-screen bg-[#F8FAFC] text-[#0F172A] selection:bg-[#15803D]/20 dark:bg-[#090D16] dark:text-[#F1F5F9] dark:selection:bg-[#10B981]/25"
     >
-      {/* Sticky Architectural Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[#1E293B] bg-[#090D16]">
+      {/* Sticky Top Navigation (Frosted White Editorial in Light Mode, Architectural Dark in Dark Mode) */}
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-md dark:border-[#1E293B] dark:bg-[#090D16] dark:backdrop-blur-none">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
             <Link
               href="/"
-              className="flex cursor-pointer items-center rounded-[6px] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none"
+              className="flex cursor-pointer items-center rounded-[6px] focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:outline-none dark:focus-visible:ring-[#0EA5E9]"
             >
               <ScoutIqLogo variant="compact" />
             </Link>
@@ -189,7 +190,7 @@ export function PreLoginLanding() {
             <nav aria-label={t("nav.pricing")} className="hidden sm:block">
               <Link
                 href="/pricing"
-                className="cursor-pointer rounded-[6px] px-2 py-1 text-xs font-medium text-[#94A3B8] transition-colors duration-200 hover:text-[#F1F5F9] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
+                className="cursor-pointer rounded-[6px] px-2 py-1 text-xs font-medium text-slate-600 transition-colors duration-200 hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:outline-none motion-reduce:transition-none dark:text-[#94A3B8] dark:hover:text-[#F1F5F9] dark:focus-visible:ring-[#0EA5E9]"
               >
                 {t("nav.pricing")}
               </Link>
@@ -197,13 +198,16 @@ export function PreLoginLanding() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <ThemeSwitcher className="bg-[#0F1623]" />
+            <ThemeSwitcher className="border-slate-200 bg-slate-100/80 dark:border-[#1E293B] dark:bg-[#0F1623]" />
 
-            <CurrencySwitcher compact className="h-8 bg-[#0F1623]" />
+            <CurrencySwitcher
+              compact
+              className="h-8 border-slate-200 bg-slate-100/80 dark:border-[#1E293B] dark:bg-[#0F1623]"
+            />
 
             <nav
               aria-label={t("nav.languageAria")}
-              className="flex items-center rounded-[6px] border border-[#1E293B] bg-[#0F1623] p-0.5"
+              className="flex items-center rounded-[6px] border border-slate-200 bg-slate-100/80 p-0.5 dark:border-[#1E293B] dark:bg-[#0F1623]"
             >
               {routing.locales.map((code) => (
                 <button
@@ -211,10 +215,10 @@ export function PreLoginLanding() {
                   type="button"
                   onClick={() => handleLocaleSwitch(code)}
                   className={cn(
-                    "cursor-pointer rounded-[4px] px-2 py-1 font-mono text-[11px] font-semibold uppercase transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none",
+                    "cursor-pointer rounded-[4px] px-2 py-1 font-mono text-[11px] font-semibold uppercase transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:outline-none motion-reduce:transition-none dark:focus-visible:ring-[#0EA5E9]",
                     locale === code
-                      ? "bg-[#151E2E] text-[#F1F5F9]"
-                      : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                      ? "bg-white text-slate-900 shadow-xs dark:bg-[#151E2E] dark:text-[#F1F5F9] dark:shadow-none"
+                      : "text-slate-600 hover:text-slate-950 dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]"
                   )}
                 >
                   {code}
@@ -224,14 +228,14 @@ export function PreLoginLanding() {
 
             <Link
               href="/login"
-              className="inline-flex h-8 cursor-pointer items-center rounded-[6px] border border-[#1E293B] bg-[#0F1623] px-3 text-xs font-medium text-[#F1F5F9] transition-colors duration-200 hover:border-[#334155] hover:bg-[#151E2E] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
+              className="inline-flex h-8 cursor-pointer items-center rounded-full border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-900 transition-colors duration-200 hover:border-slate-300 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:outline-none motion-reduce:transition-none dark:rounded-[6px] dark:border-[#1E293B] dark:bg-[#0F1623] dark:px-3 dark:text-[#F1F5F9] dark:hover:border-[#334155] dark:hover:bg-[#151E2E] dark:focus-visible:ring-[#0EA5E9]"
             >
               {t("nav.signIn")}
             </Link>
 
             <Link
               href="/login?mode=register"
-              className="hidden h-8 cursor-pointer items-center gap-1.5 rounded-[6px] bg-[#10B981] px-3 text-xs font-semibold text-[#06281E] transition-colors duration-200 hover:bg-[#059669] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none sm:inline-flex"
+              className="hidden h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#111111] px-4 text-xs font-semibold text-white transition-colors duration-200 hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:outline-none motion-reduce:transition-none dark:rounded-[6px] dark:bg-[#10B981] dark:px-3 dark:text-[#06281E] dark:hover:bg-[#059669] dark:focus-visible:ring-[#0EA5E9] sm:inline-flex"
             >
               <span>{t("nav.createWorkspace")}</span>
               <ArrowRight className="size-3.5 rtl:rotate-180" />
@@ -240,28 +244,47 @@ export function PreLoginLanding() {
         </div>
       </header>
 
-      {/* Editorial Hero + Live Scouting Terminal */}
-      <section className="tactical-grid-bg border-b border-[#1E293B]">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:px-8 lg:py-20">
-          {/* Left 5 Cols: Editorial Copy */}
+      {/* Editorial Hero + Blended Stadium Action + Live Scouting Terminal */}
+      <section className="relative overflow-hidden border-b border-slate-200 bg-white dark:border-[#1E293B] dark:bg-[#090D16] dark:tactical-grid-bg">
+        {/* Light Mode Editorial Blended Stadium Backdrop */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden dark:hidden"
+        >
+          <div className="relative h-full w-full lg:ms-auto lg:w-[68%] rtl:lg:ms-0 rtl:lg:me-auto">
+            <Image
+              src="/images/hero-stadium.jpg"
+              alt={t("hero.heroImageAlt")}
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 68vw"
+              className="object-cover object-right opacity-90"
+            />
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/92 via-42% to-transparent rtl:bg-gradient-to-l" />
+          <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-white/50" />
+        </div>
+
+        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:px-8 lg:py-20">
+          {/* Left 5 Cols: Editorial Copy + Solid Ink CTA + Social Proof */}
           <div className="space-y-6 lg:col-span-5">
-            <div className="inline-flex items-center gap-2 rounded-[6px] border border-[#1E293B] bg-[#0F1623] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#94A3B8]">
-              <span className="size-1.5 rounded-full bg-[#10B981]" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-emerald-800 dark:rounded-[6px] dark:border-[#1E293B] dark:bg-[#0F1623] dark:px-2.5 dark:text-[#94A3B8]">
+              <span className="size-1.5 rounded-full bg-[#15803D] dark:bg-[#10B981]" />
               <span>{t("hero.badge")}</span>
             </div>
 
-            <h1 className="font-heading text-3xl font-bold tracking-tight text-[#F1F5F9] sm:text-4xl lg:leading-[1.12]">
+            <h1 className="font-heading text-3xl font-bold tracking-tight text-slate-950 dark:text-[#F1F5F9] sm:text-4xl lg:leading-[1.1]">
               {t("hero.headline")}
             </h1>
 
-            <p className="max-w-lg text-sm leading-relaxed text-[#94A3B8] sm:text-base">
+            <p className="max-w-lg text-sm leading-relaxed text-slate-600 dark:text-[#94A3B8] sm:text-base">
               {t("hero.subheadline")}
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/login?mode=register"
-                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[6px] bg-[#10B981] px-4 text-xs font-semibold text-[#06281E] transition-colors duration-200 hover:bg-[#059669] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[#111111] px-5 text-xs font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:outline-none motion-reduce:transition-none dark:rounded-[6px] dark:bg-[#10B981] dark:px-4 dark:text-[#06281E] dark:shadow-none dark:hover:bg-[#059669] dark:focus-visible:ring-[#0EA5E9]"
               >
                 <span>{t("hero.primaryCta")}</span>
                 <ArrowRight className="size-3.5 rtl:rotate-180" />
@@ -269,32 +292,54 @@ export function PreLoginLanding() {
 
               <Link
                 href="/login"
-                className="inline-flex h-10 cursor-pointer items-center rounded-[6px] border border-[#1E293B] bg-[#0F1623] px-4 text-xs font-medium text-[#F1F5F9] transition-colors duration-200 hover:border-[#334155] hover:bg-[#151E2E] focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
+                className="inline-flex h-10 cursor-pointer items-center rounded-full border border-slate-300 bg-white/95 px-5 text-xs font-medium text-slate-900 transition-colors duration-200 hover:border-slate-400 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:outline-none motion-reduce:transition-none dark:rounded-[6px] dark:border-[#1E293B] dark:bg-[#0F1623] dark:px-4 dark:text-[#F1F5F9] dark:hover:border-[#334155] dark:hover:bg-[#151E2E] dark:focus-visible:ring-[#0EA5E9]"
               >
                 {t("hero.secondaryCta")}
               </Link>
 
               <Link
                 href="/pricing"
-                className="inline-flex h-10 cursor-pointer items-center gap-1 px-1.5 font-mono text-[11px] font-medium text-[#10B981] transition-colors duration-200 hover:underline focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
+                className="inline-flex h-10 cursor-pointer items-center gap-1 px-1.5 font-mono text-[11px] font-semibold text-[#15803D] transition-colors duration-200 hover:underline focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:outline-none motion-reduce:transition-none dark:font-medium dark:text-[#10B981] dark:focus-visible:ring-[#0EA5E9]"
               >
                 <span>{t("hero.pricingCtaDynamic", { price: formatMoney(99) })}</span>
                 <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
               </Link>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#1E293B] pt-4 font-mono text-[11px] font-medium text-[#94A3B8] tabular-nums">
+            {/* Compact Social-Proof Club Cluster */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex -space-x-2 rtl:space-x-reverse">
+                {(["FC", "OM", "AC", "SL"] as const).map((code) => (
+                  <span
+                    key={code}
+                    className="inline-flex size-7 items-center justify-center rounded-full border-2 border-white bg-slate-900 font-mono text-[9px] font-bold text-white shadow-xs dark:border-[#090D16] dark:bg-[#151E2E] dark:text-[#10B981]"
+                  >
+                    {code}
+                  </span>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-800 dark:border-[#10B981]/35 dark:bg-[#10B981]/10 dark:text-[#10B981]">
+                  {t("hero.socialProofCount")}
+                </span>
+                <span className="text-slate-600 dark:text-[#94A3B8]">
+                  {t("hero.socialProofLabel")}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-200 pt-4 font-mono text-[11px] font-medium text-slate-500 tabular-nums dark:border-[#1E293B] dark:text-[#94A3B8]">
               <span>{t("hero.trust.isolated")}</span>
-              <span className="text-[#334155]">·</span>
+              <span className="text-slate-300 dark:text-[#334155]">·</span>
               <span>{t("hero.trust.metrics")}</span>
-              <span className="text-[#334155]">·</span>
-              <span className="text-[#F1F5F9]">{t("hero.trust.locales")}</span>
+              <span className="text-slate-300 dark:text-[#334155]">·</span>
+              <span className="text-slate-900 dark:text-[#F1F5F9]">{t("hero.trust.locales")}</span>
             </div>
           </div>
 
           {/* Right 7 Cols: Live Scouting Terminal Preview */}
           <div className="lg:col-span-7">
-            <div className="overflow-hidden rounded-[6px] border border-[#1E293B] bg-[#0F1623]">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-lg backdrop-blur-xs dark:rounded-[6px] dark:border-[#1E293B] dark:bg-[#0F1623] dark:shadow-none">
               {/* Terminal Chrome & Tabs */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#090D16] px-4 py-2.5">
                 <div className="flex items-center gap-2">
@@ -649,6 +694,52 @@ export function PreLoginLanding() {
                   </p>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Asymmetric Sports Editorial Section */}
+      <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:rounded-[6px] dark:border-[#1E293B] dark:bg-[#0F1623] dark:shadow-none sm:p-8 lg:grid-cols-12 lg:gap-12">
+          <div className="space-y-5 lg:col-span-7">
+            <p className="font-mono text-[11px] font-semibold tracking-wider text-[#15803D] uppercase dark:text-[#10B981]">
+              {t("editorial.eyebrow")}
+            </p>
+            <h2 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl lg:leading-[1.15]">
+              <span className="text-slate-950 dark:text-[#F1F5F9]">
+                {t("editorial.headlineStrong")}{" "}
+              </span>
+              <span className="text-slate-400 dark:text-[#64748B]">
+                {t("editorial.headlineMuted")}
+              </span>
+            </h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-[#94A3B8]">
+              {t("editorial.body")}
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-800 dark:border-[#10B981]/35 dark:bg-[#10B981]/10 dark:text-[#10B981]">
+                {t("editorial.metricClubs")}
+              </span>
+              <span className="rounded-full border border-slate-200 bg-slate-100/80 px-3 py-1 font-mono text-[11px] font-medium text-slate-700 dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]">
+                {t("editorial.metricFormations")}
+              </span>
+              <span className="rounded-full border border-slate-200 bg-slate-100/80 px-3 py-1 font-mono text-[11px] font-medium text-slate-700 dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#94A3B8]">
+                {t("editorial.metricLocales")}
+              </span>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-slate-200 shadow-sm dark:border-[#1E293B]">
+              <Image
+                src="/images/editorial-scouting.jpg"
+                alt={t("editorial.imageAlt")}
+                fill
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                className="object-cover"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/20 via-transparent to-transparent dark:from-[#090D16]/45" />
             </div>
           </div>
         </div>
