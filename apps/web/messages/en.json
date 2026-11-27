@@ -48,6 +48,14 @@
       "en": "EN",
       "fr": "FR",
       "ar": "AR"
+    },
+    "currency": {
+      "label": "Currency",
+      "rateNotice": "1 EUR = 260 DZD",
+      "short": {
+        "EUR": "EUR €",
+        "DZD": "DZD DA"
+      }
     }
   },
   "Navigation": {
@@ -294,6 +302,7 @@
       "goalsPer90": "G / 90",
       "assistsPer90": "A / 90",
       "progPassesPer90": "Prog P / 90",
+      "marketValue": "Est. Value",
       "rating": "ScoutIQ"
     },
     "pagination": {
@@ -507,6 +516,7 @@
       "club": "Club",
       "position": "Position",
       "age": "Age",
+      "marketValue": "Market Value",
       "minutesPlayed": "Minutes Played",
       "scoutIqRating": "ScoutIQ Rating",
       "peerGroup": "Peer Group",
@@ -555,6 +565,7 @@
       "player": "Player",
       "club": "Club",
       "position": "Pos",
+      "marketValue": "Est. Value",
       "rating": "ScoutIQ",
       "priority": "Priority",
       "notes": "Notes",
@@ -773,6 +784,7 @@
         "aiQueries": "Monthly AI Queries"
       },
       "comparisonTitle": "B2B Plan Tiers Comparison",
+      "perYearSuffix": "/ yr",
       "columns": {
         "feature": "Capability",
         "starter": "STARTER",
@@ -780,6 +792,7 @@
         "enterprise": "ENTERPRISE"
       },
       "rows": {
+        "annualPrice": "Annual Price",
         "seats": "Team Seats",
         "privatePlayers": "Private Club Players",
         "shortlists": "Active Shortlists",
@@ -790,7 +803,8 @@
       "values": {
         "compareCount": "Up to {count}",
         "enabled": "Included",
-        "disabled": "Locked"
+        "disabled": "Locked",
+        "custom": "Custom"
       }
     }
   },
@@ -851,6 +865,7 @@
       "primaryCta": "Create Club Workspace",
       "secondaryCta": "Sign In",
       "pricingCta": "Annual plans from €99/yr",
+      "pricingCtaDynamic": "Annual plans from {price}/yr",
       "trust": {
         "isolated": "MULTI-TENANT ISOLATED",
         "metrics": "PER-90 & PERCENTILES",
@@ -948,6 +963,8 @@
     "pricingBanner": {
       "eyebrow": "ANNUAL SUBSCRIPTIONS ONLY · NO FREE TIER",
       "title": "Transparent Annual Club Plans Starting at €99/yr",
+      "titleDynamic": "Transparent Annual Club Plans Starting at {price}/yr",
+      "perYearShort": "/yr",
       "description": "Every ScoutIQ workspace operates on an annual EUR subscription with backend-enforced seat capacities, shortlist caps, and AI quotas—built for serious recruitment departments.",
       "tiers": {
         "scoutLabel": "Scout",
@@ -1012,6 +1029,7 @@
       "notIncluded": "Not included",
       "rows": {
         "annualPrice": "Annual Price (EUR)",
+        "annualPriceDynamic": "Annual Price ({currency})",
         "maxMembers": "Workspace Members",
         "maxShortlists": "Active Shortlists",
         "maxShortlistPlayers": "Saved Shortlist Players Cap",
@@ -1043,6 +1061,7 @@
     "priceLabel": "Annual Rate",
     "customPrice": "Custom",
     "perYear": "EUR / year",
+    "perYearUnit": "/ year",
     "startDateLabel": "Start Date",
     "renewalDateLabel": "Next Renewal",
     "paymentStatusLabel": "Payment Status",

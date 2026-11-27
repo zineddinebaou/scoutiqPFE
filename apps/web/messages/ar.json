@@ -48,6 +48,14 @@
       "en": "EN",
       "fr": "FR",
       "ar": "AR"
+    },
+    "currency": {
+      "label": "العملة",
+      "rateNotice": "1 يورو = 260 د.ج",
+      "short": {
+        "EUR": "EUR €",
+        "DZD": "DZD د.ج"
+      }
     }
   },
   "Navigation": {
@@ -294,6 +302,7 @@
       "goalsPer90": "أهداف / 90",
       "assistsPer90": "تمريرات حاسمة / 90",
       "progPassesPer90": "تمريرات تقدمية / 90",
+      "marketValue": "القيمة",
       "rating": "ScoutIQ"
     },
     "pagination": {
@@ -507,6 +516,7 @@
       "club": "النادي",
       "position": "المركز",
       "age": "العمر",
+      "marketValue": "القيمة السوقية",
       "minutesPlayed": "الدقائق الملعوبة",
       "scoutIqRating": "تقييم ScoutIQ",
       "peerGroup": "فئة المقارنة",
@@ -555,6 +565,7 @@
       "player": "اللاعب",
       "club": "النادي",
       "position": "المركز",
+      "marketValue": "القيمة",
       "rating": "ScoutIQ",
       "priority": "الأولوية",
       "notes": "الملاحظات",
@@ -773,6 +784,7 @@
         "aiQueries": "طلبات الذكاء الاصطناعي الشهرية"
       },
       "comparisonTitle": "مقارنة باقات الأندية B2B",
+      "perYearSuffix": "/ سنة",
       "columns": {
         "feature": "الميزة",
         "starter": "STARTER",
@@ -780,6 +792,7 @@
         "enterprise": "ENTERPRISE"
       },
       "rows": {
+        "annualPrice": "السعر السنوي",
         "seats": "مقاعد الفريق",
         "privatePlayers": "اللاعبون الخاصون بالنادي",
         "shortlists": "القوائم المختصرة النشطة",
@@ -790,7 +803,8 @@
       "values": {
         "compareCount": "حتى {count}",
         "enabled": "مشمول",
-        "disabled": "مقفول"
+        "disabled": "مقفول",
+        "custom": "مخصص"
       }
     }
   },
@@ -851,6 +865,7 @@
       "primaryCta": "إنشاء مساحة نادي",
       "secondaryCta": "تسجيل الدخول",
       "pricingCta": "باقات سنوية ابتداءً من €99/سنة",
+      "pricingCtaDynamic": "باقات سنوية ابتداءً من {price}/سنة",
       "trust": {
         "isolated": "عزل تام لكل نادٍ",
         "metrics": "معدلات 90د والمئينات",
@@ -948,6 +963,8 @@
     "pricingBanner": {
       "eyebrow": "اشتراكات سنوية فقط · دون باقة مجانية",
       "title": "باقات سنوية شفافة للأندية ابتداءً من €99/سنة",
+      "titleDynamic": "باقات سنوية شفافة للأندية ابتداءً من {price}/سنة",
+      "perYearShort": "/سنة",
       "description": "تعمل كل مساحة عمل في ScoutIQ باشتراك سنوي باليورو مع حدود مقاعد وقوائم مختصرة وحصص ذكاء اصطناعي مفروضة على الخادم.",
       "tiers": {
         "scoutLabel": "كشاف",
@@ -1012,6 +1029,7 @@
       "notIncluded": "غير مشمول",
       "rows": {
         "annualPrice": "السعر السنوي (EUR)",
+        "annualPriceDynamic": "السعر السنوي ({currency})",
         "maxMembers": "أعضاء مساحة العمل",
         "maxShortlists": "القوائم المختصرة النشطة",
         "maxShortlistPlayers": "سقف اللاعبين في القوائم",
@@ -1043,6 +1061,7 @@
     "priceLabel": "التعرفة السنوية",
     "customPrice": "مخصص",
     "perYear": "يورو / سنة",
+    "perYearUnit": "/ سنة",
     "startDateLabel": "تاريخ البدء",
     "renewalDateLabel": "موعد التجديد القادم",
     "paymentStatusLabel": "حالة الدفع",

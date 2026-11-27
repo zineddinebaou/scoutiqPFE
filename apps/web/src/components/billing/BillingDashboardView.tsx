@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/context/AuthContext";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import { Link } from "@/i18n/navigation";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -46,8 +47,10 @@ function getStatusBadgeClass(status: SubscriptionStatus): string {
 
 export function BillingDashboardView() {
   const locale = useLocale();
+  const tCommon = useTranslations("Common");
   const t = useTranslations("Billing");
   const tSettings = useTranslations("Settings");
+  const { currency, formatMoney } = useCurrency();
   const { isHydrated, isAuthenticated, activeWorkspace, activeWorkspaceId } =
     useAuth();
 
@@ -280,12 +283,12 @@ export function BillingDashboardView() {
                   </p>
                   <p className="mt-1 font-mono text-base font-bold tabular-nums text-foreground">
                     {billing.plan.annualPriceEur !== null
-                      ? `€${billing.plan.annualPriceEur.toLocaleString(locale)}`
+                      ? formatMoney(billing.plan.annualPriceEur)
                       : t("customPrice")}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
                     {billing.plan.annualPriceEur !== null
-                      ? t("perYear")
+                      ? `${currency} ${t("perYearUnit")}`
                       : billing.plan.billingPeriod}
                   </p>
                 </div>
@@ -399,6 +402,9 @@ export function BillingDashboardView() {
                 </h2>
                 <p className="text-xs text-muted-foreground">
                   {t("upgradeSectionSubtitle")}
+                  {currency === "DZD"
+                    ? ` · ${tCommon("currency.rateNotice")}`
+                    : ""}
                 </p>
               </div>
 
@@ -450,11 +456,11 @@ export function BillingDashboardView() {
                         </h3>
                         <p className="font-mono text-lg font-bold tabular-nums text-foreground">
                           {plan.annualPriceEur !== null
-                            ? `€${plan.annualPriceEur.toLocaleString(locale)} `
+                            ? `${formatMoney(plan.annualPriceEur)} `
                             : t("customPrice")}
                           {plan.annualPriceEur !== null && (
                             <span className="text-xs font-normal text-muted-foreground">
-                              {t("perYear")}
+                              {t("perYearUnit")}
                             </span>
                           )}
                         </p>

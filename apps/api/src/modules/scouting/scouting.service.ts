@@ -69,6 +69,7 @@ const PLAYER_SUMMARY_SELECT = {
   nationality: true,
   primaryPosition: true,
   dateOfBirth: true,
+  marketValueEur: true,
   isSynthetic: true,
   dataSource: true,
   currentClub: {

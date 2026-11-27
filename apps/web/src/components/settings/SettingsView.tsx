@@ -34,6 +34,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAuth } from "@/context/AuthContext";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import { Link } from "@/i18n/navigation";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { extractSubscriptionLimitError } from "@/lib/billing-errors";
@@ -62,8 +63,10 @@ const MAX_PREVIEW_ROWS = 25;
 
 export function SettingsView() {
   const locale = useLocale();
+  const tCommon = useTranslations("Common");
   const tSettings = useTranslations("Settings");
   const tImports = useTranslations("Imports");
+  const { currency, formatMoney } = useCurrency();
   const { user, activeWorkspace, activeWorkspaceId, isHydrated, isAuthenticated, refreshSession } =
     useAuth();
 
@@ -447,10 +450,16 @@ export function SettingsView() {
                     className="rounded-[4px] border-[#10B981]/35 bg-[#10B981]/10 font-mono text-[10px] font-semibold text-[#10B981]"
                   >
                     {usageSummary.plan.canonicalTier} · {usageSummary.plan.name}
+                    {usageSummary.plan.annualPriceEur !== null
+                      ? ` · ${formatMoney(usageSummary.plan.annualPriceEur)} ${tSettings("usage.perYearSuffix")}`
+                      : ""}
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {tSettings("usage.cardSubtitle")}
+                  {currency === "DZD"
+                    ? ` · ${tCommon("currency.rateNotice")}`
+                    : ""}
                 </p>
               </div>
 
@@ -586,6 +595,12 @@ export function SettingsView() {
                   </TableHeader>
                   <TableBody>
                     {[
+                      {
+                        row: "annualPrice",
+                        starter: `${formatMoney(499)} ${tSettings("usage.perYearSuffix")}`,
+                        pro: `${formatMoney(999)} ${tSettings("usage.perYearSuffix")}`,
+                        ent: tSettings("usage.values.custom"),
+                      },
                       {
                         row: "seats",
                         starter: "3",

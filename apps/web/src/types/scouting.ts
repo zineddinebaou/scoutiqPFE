@@ -47,6 +47,7 @@ export interface DashboardPlayerSummary {
   nationality: string;
   primaryPosition: string;
   dateOfBirth: string | null;
+  marketValueEur?: number | null;
   isSynthetic: boolean;
   dataSource: string;
   currentClub: {

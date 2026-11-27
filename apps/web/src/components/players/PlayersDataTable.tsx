@@ -20,6 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import type { PlayerListItem } from "@/types/players";
@@ -62,6 +63,7 @@ export function PlayersDataTable({
   onRowSelectionChange,
 }: PlayersDataTableProps) {
   const t = useTranslations("Players");
+  const { formatMoney } = useCurrency();
   const selectedCount = Object.keys(rowSelection).length;
 
   const translateNationality = React.useCallback(
@@ -244,6 +246,18 @@ export function PlayersDataTable({
             </span>
           ),
         }),
+        columnHelper.accessor("marketValueEur", {
+          id: "marketValue",
+          header: () => <span>{t("columns.marketValue")}</span>,
+          cell: ({ row }) => {
+            const val = row.original.marketValueEur;
+            return (
+              <span className="tabular-metric font-mono text-xs text-foreground">
+                {val !== null ? formatMoney(val, { compact: true }) : "—"}
+              </span>
+            );
+          },
+        }),
         columnHelper.display({
           id: "rating",
           header: () => <span>{t("columns.rating")}</span>,
@@ -265,7 +279,7 @@ export function PlayersDataTable({
           },
         }),
       ]),
-    [t, translateNationality]
+    [t, translateNationality, formatMoney]
   );
 
   const table = useTable(
@@ -288,6 +302,7 @@ export function PlayersDataTable({
     "goalsPer90",
     "assistsPer90",
     "progPassesPer90",
+    "marketValue",
     "rating",
   ]);
 

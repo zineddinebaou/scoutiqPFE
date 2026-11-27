@@ -11,6 +11,8 @@ import {
   Terminal,
 } from "lucide-react";
 import { ScoutIqLogo } from "@/components/brand/ScoutIqLogo";
+import { CurrencySwitcher } from "@/components/currency/CurrencySwitcher";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { isRtlLocale, routing, type AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -134,6 +136,8 @@ export function PreLoginLanding() {
   const pathname = usePathname();
 
   const t = useTranslations("Landing");
+  const tCommon = useTranslations("Common");
+  const { currency, formatMoney } = useCurrency();
 
   const [activeTab, setActiveTab] = React.useState<WorkbenchTab>("table");
   const [posFilter, setPosFilter] = React.useState<PosFilter>("ALL");
@@ -192,6 +196,8 @@ export function PreLoginLanding() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <CurrencySwitcher compact className="h-8 bg-[#0F1623]" />
+
             <nav
               aria-label={t("nav.languageAria")}
               className="flex items-center rounded-[6px] border border-[#1E293B] bg-[#0F1623] p-0.5"
@@ -269,7 +275,7 @@ export function PreLoginLanding() {
                 href="/pricing"
                 className="inline-flex h-10 cursor-pointer items-center gap-1 px-1.5 font-mono text-[11px] font-medium text-[#10B981] transition-colors duration-200 hover:underline focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:outline-none motion-reduce:transition-none"
               >
-                <span>{t("hero.pricingCta")}</span>
+                <span>{t("hero.pricingCtaDynamic", { price: formatMoney(99) })}</span>
                 <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
               </Link>
             </div>
@@ -803,7 +809,7 @@ export function PreLoginLanding() {
                 {t("pricingBanner.eyebrow")}
               </p>
               <h2 className="font-heading text-xl font-bold tracking-tight text-[#F1F5F9] sm:text-2xl">
-                {t("pricingBanner.title")}
+                {t("pricingBanner.titleDynamic", { price: formatMoney(99) })}
               </h2>
               <p className="text-xs leading-relaxed text-[#94A3B8] sm:text-sm">
                 {t("pricingBanner.description")}
@@ -815,22 +821,22 @@ export function PreLoginLanding() {
                 [
                   {
                     labelKey: "scoutLabel",
-                    priceKey: "scoutPrice",
+                    priceEur: 99,
                     featured: false,
                   },
                   {
                     labelKey: "agentLabel",
-                    priceKey: "agentPrice",
+                    priceEur: 249,
                     featured: false,
                   },
                   {
                     labelKey: "starterLabel",
-                    priceKey: "starterPrice",
+                    priceEur: 499,
                     featured: true,
                   },
                   {
                     labelKey: "proLabel",
-                    priceKey: "proPrice",
+                    priceEur: 999,
                     featured: false,
                   },
                 ] as const
@@ -851,7 +857,10 @@ export function PreLoginLanding() {
                       tier.featured ? "text-[#10B981]" : "text-[#F1F5F9]"
                     )}
                   >
-                    {t(`pricingBanner.tiers.${tier.priceKey}`)}
+                    {formatMoney(tier.priceEur)}
+                    <span className="text-[11px] font-normal text-[#94A3B8]">
+                      {t("pricingBanner.perYearShort")}
+                    </span>
                   </span>
                 </div>
               ))}
@@ -861,7 +870,11 @@ export function PreLoginLanding() {
           <div className="flex flex-col items-start justify-between gap-4 border-t border-[#1E293B] bg-[#090D16] px-6 py-4 sm:flex-row sm:items-center sm:px-8">
             <div className="flex items-center gap-2 text-xs text-[#94A3B8]">
               <ShieldCheck className="size-4 shrink-0 text-[#10B981]" />
-              <span>{t("pricingBanner.footnote")}</span>
+              <span>
+                {currency === "DZD"
+                  ? `${t("pricingBanner.footnote")} · ${tCommon("currency.rateNotice")}`
+                  : t("pricingBanner.footnote")}
+              </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">

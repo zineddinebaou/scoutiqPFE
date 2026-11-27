@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/context/AuthContext";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import { Link } from "@/i18n/navigation";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { extractSubscriptionLimitError } from "@/lib/billing-errors";
@@ -88,6 +89,7 @@ export function PlayerProfileHeader({
   const t = useTranslations("PlayerProfile");
   const tPlayers = useTranslations("Players");
   const tComparison = useTranslations("Comparison");
+  const { formatMoney } = useCurrency();
   const { activeWorkspaceId } = useAuth();
 
   const [addedToPipeline, setAddedToPipeline] = React.useState(false);
@@ -446,7 +448,7 @@ export function PlayerProfileHeader({
                   </p>
                   <p className="font-mono text-sm font-semibold tabular-nums text-foreground">
                     {player.marketValueEur !== null
-                      ? `€${(player.marketValueEur / 1_000_000).toFixed(2)}M`
+                      ? formatMoney(player.marketValueEur, { compact: true })
                       : "—"}
                   </p>
                 </div>

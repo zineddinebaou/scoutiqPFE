@@ -48,6 +48,7 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/context/AuthContext";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import { Link } from "@/i18n/navigation";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { extractSubscriptionLimitError } from "@/lib/billing-errors";
@@ -74,6 +75,7 @@ function getPriorityBadgeClass(priority: PriorityLevel): string {
 export function ShortlistsView() {
   const locale = useLocale();
   const t = useTranslations("Shortlists");
+  const { formatMoney } = useCurrency();
   const { isHydrated, isAuthenticated, activeWorkspaceId } = useAuth();
 
   const [shortlists, setShortlists] = React.useState<WorkspaceShortlist[]>([]);
@@ -600,6 +602,9 @@ export function ShortlistsView() {
                               {t("tableHeaders.position")}
                             </TableHead>
                             <TableHead className="text-end text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                              {t("tableHeaders.marketValue")}
+                            </TableHead>
+                            <TableHead className="text-end text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                               {t("tableHeaders.rating")}
                             </TableHead>
                             <TableHead className="text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -656,6 +661,14 @@ export function ShortlistsView() {
                                   >
                                     {entry.player.primaryPosition}
                                   </Badge>
+                                </TableCell>
+                                <TableCell className="text-end font-mono text-xs tabular-nums text-foreground">
+                                  {entry.player.marketValueEur !== null &&
+                                  entry.player.marketValueEur !== undefined
+                                    ? formatMoney(entry.player.marketValueEur, {
+                                        compact: true,
+                                      })
+                                    : "—"}
                                 </TableCell>
                                 <TableCell className="text-end">
                                   <span

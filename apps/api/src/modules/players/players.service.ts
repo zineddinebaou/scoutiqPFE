@@ -36,6 +36,7 @@ export interface DiscoveryPlayerItem {
   primaryPosition: string;
   clubName: string | null;
   minutesPlayed: number;
+  marketValueEur: number | null;
   scoutIqRating: number | null;
   isSynthetic: boolean;
   highlightMetric: DiscoveryHighlightMetric;
@@ -492,6 +493,7 @@ export class PlayersService {
       primaryPosition: entry.player.primaryPosition,
       clubName: entry.player.currentClub?.name ?? null,
       minutesPlayed: entry.minutesPlayed,
+      marketValueEur: entry.player.marketValueEur ?? null,
       scoutIqRating: entry.latestStat.scoutIqRating,
       isSynthetic: entry.player.isSynthetic,
       highlightMetric,

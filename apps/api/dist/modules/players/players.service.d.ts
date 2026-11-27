@@ -20,6 +20,7 @@ export interface DiscoveryPlayerItem {
     primaryPosition: string;
     clubName: string | null;
     minutesPlayed: number;
+    marketValueEur: number | null;
     scoutIqRating: number | null;
     isSynthetic: boolean;
     highlightMetric: DiscoveryHighlightMetric;

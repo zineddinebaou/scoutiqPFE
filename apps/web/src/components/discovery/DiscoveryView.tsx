@@ -18,6 +18,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import { Link } from "@/i18n/navigation";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { getRatingBadgeClass } from "@/lib/player-metrics";
@@ -66,6 +67,7 @@ const COHORT_SPECS: Array<{
 export function DiscoveryView() {
   const locale = useLocale();
   const t = useTranslations("Discovery");
+  const { formatMoney } = useCurrency();
   const { isHydrated, isAuthenticated, activeWorkspaceId } = useAuth();
 
   const [scope, setScope] = React.useState<PlayerScopeFilter>("ALL");
@@ -321,6 +323,10 @@ export function DiscoveryView() {
                                   ? `${t("card.ageUnit", { age: player.age })} · `
                                   : ""}
                                 {player.nationality}
+                                {player.marketValueEur !== null &&
+                                player.marketValueEur !== undefined
+                                  ? ` · ${formatMoney(player.marketValueEur, { compact: true })}`
+                                  : ""}
                               </p>
                             </div>
 

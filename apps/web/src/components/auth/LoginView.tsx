@@ -15,7 +15,9 @@ import {
   User,
 } from "lucide-react";
 import { ScoutIqLogo } from "@/components/brand/ScoutIqLogo";
+import { CurrencySwitcher } from "@/components/currency/CurrencySwitcher";
 import { Badge } from "@/components/ui/badge";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -63,6 +65,7 @@ export function LoginView() {
   const tCommon = useTranslations("Common");
   const tAuth = useTranslations("Authentication");
   const tPricing = useTranslations("Pricing");
+  const { formatMoney } = useCurrency();
   const searchParams = useSearchParams();
   const { login, register, isAuthenticated, isHydrated, user } = useAuth();
 
@@ -180,27 +183,31 @@ export function LoginView() {
             imageClassName="w-28 sm:w-32"
           />
 
-          <div
-            role="group"
-            aria-label={tCommon("language")}
-            className="flex items-center gap-1 rounded-md border border-border bg-secondary p-1"
-          >
-            <Globe className="ms-1.5 me-1 size-3.5 text-primary" />
-            {routing.locales.map((code) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => handleLocaleSwitch(code)}
-                className={cn(
-                  "rounded px-2 py-1 font-mono text-[11px] font-semibold transition-colors",
-                  locale === code
-                    ? "bg-card text-primary"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {tCommon(`languages.${code}`)}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <CurrencySwitcher compact className="h-8" />
+
+            <div
+              role="group"
+              aria-label={tCommon("language")}
+              className="flex items-center gap-1 rounded-md border border-border bg-secondary p-1"
+            >
+              <Globe className="ms-1.5 me-1 size-3.5 text-primary" />
+              {routing.locales.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => handleLocaleSwitch(code)}
+                  className={cn(
+                    "rounded px-2 py-1 font-mono text-[11px] font-semibold transition-colors",
+                    locale === code
+                      ? "bg-card text-primary"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {tCommon(`languages.${code}`)}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -339,7 +346,7 @@ export function LoginView() {
                             (p) => p.code === planCode
                           );
                           return found
-                            ? `${found.name} (€${found.price} ${tPricing("cards.perYear")})`
+                            ? `${found.name} (${formatMoney(found.price)} ${tPricing("cards.perYear")})`
                             : planCode;
                         })()}
                       </SelectValue>
@@ -351,7 +358,7 @@ export function LoginView() {
                           value={p.code}
                           className="text-xs"
                         >
-                          {`${p.name} (€${p.price} ${tPricing("cards.perYear")})`}
+                          {`${p.name} (${formatMoney(p.price)} ${tPricing("cards.perYear")})`}
                         </SelectItem>
                       ))}
                     </SelectContent>

@@ -48,6 +48,14 @@
       "en": "EN",
       "fr": "FR",
       "ar": "AR"
+    },
+    "currency": {
+      "label": "Devise",
+      "rateNotice": "1 EUR = 260 DZD",
+      "short": {
+        "EUR": "EUR €",
+        "DZD": "DZD DA"
+      }
     }
   },
   "Navigation": {
@@ -294,6 +302,7 @@
       "goalsPer90": "Buts / 90",
       "assistsPer90": "P.D. / 90",
       "progPassesPer90": "Passes prog. / 90",
+      "marketValue": "Valeur",
       "rating": "ScoutIQ"
     },
     "pagination": {
@@ -507,6 +516,7 @@
       "club": "Club",
       "position": "Poste",
       "age": "Âge",
+      "marketValue": "Valeur marchande",
       "minutesPlayed": "Minutes jouées",
       "scoutIqRating": "Note ScoutIQ",
       "peerGroup": "Groupe de pairs",
@@ -555,6 +565,7 @@
       "player": "Joueur",
       "club": "Club",
       "position": "Poste",
+      "marketValue": "Valeur",
       "rating": "ScoutIQ",
       "priority": "Priorité",
       "notes": "Notes",
@@ -773,6 +784,7 @@
         "aiQueries": "Requêtes IA mensuelles"
       },
       "comparisonTitle": "Comparatif des forfaits B2B",
+      "perYearSuffix": "/ an",
       "columns": {
         "feature": "Fonctionnalité",
         "starter": "STARTER",
@@ -780,6 +792,7 @@
         "enterprise": "ENTERPRISE"
       },
       "rows": {
+        "annualPrice": "Tarif annuel",
         "seats": "Membres d'équipe",
         "privatePlayers": "Joueurs privés du club",
         "shortlists": "Shortlists actives",
@@ -790,7 +803,8 @@
       "values": {
         "compareCount": "Jusqu'à {count}",
         "enabled": "Inclus",
-        "disabled": "Verrouillé"
+        "disabled": "Verrouillé",
+        "custom": "Sur devis"
       }
     }
   },
@@ -851,6 +865,7 @@
       "primaryCta": "Créer un espace club",
       "secondaryCta": "Se connecter",
       "pricingCta": "Forfaits annuels dès 99 €/an",
+      "pricingCtaDynamic": "Forfaits annuels dès {price}/an",
       "trust": {
         "isolated": "ISOLATION MULTI-TENANT",
         "metrics": "PAR 90 MIN & PERCENTILES",
@@ -948,6 +963,8 @@
     "pricingBanner": {
       "eyebrow": "ABONNEMENTS ANNUELS UNIQUEMENT · SANS OFFRE GRATUITE",
       "title": "Des forfaits annuels clairs pour les clubs dès 99 €/an",
+      "titleDynamic": "Des forfaits annuels clairs pour les clubs dès {price}/an",
+      "perYearShort": "/an",
       "description": "Chaque espace ScoutIQ fonctionne sur abonnement annuel en EUR avec des quotas de membres, shortlists et requêtes IA garantis côté serveur—sans offre gratuite.",
       "tiers": {
         "scoutLabel": "Scout",
@@ -1012,6 +1029,7 @@
       "notIncluded": "Non inclus",
       "rows": {
         "annualPrice": "Tarif annuel (EUR)",
+        "annualPriceDynamic": "Tarif annuel ({currency})",
         "maxMembers": "Membres de l'espace",
         "maxShortlists": "Shortlists actives",
         "maxShortlistPlayers": "Plafond de joueurs en shortlist",
@@ -1043,6 +1061,7 @@
     "priceLabel": "Tarif annuel",
     "customPrice": "Sur devis",
     "perYear": "EUR / an",
+    "perYearUnit": "/ an",
     "startDateLabel": "Date de début",
     "renewalDateLabel": "Prochain renouvellement",
     "paymentStatusLabel": "Statut du paiement",

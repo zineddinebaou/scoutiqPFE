@@ -10,9 +10,11 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { ScoutIqLogo } from "@/components/brand/ScoutIqLogo";
+import { CurrencySwitcher } from "@/components/currency/CurrencySwitcher";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { isRtlLocale, routing, type AppLocale } from "@/i18n/routing";
 import { apiClient } from "@/lib/api-client";
@@ -131,6 +133,7 @@ export function PricingView() {
 
   const t = useTranslations("Pricing");
   const tCommon = useTranslations("Common");
+  const { currency, formatMoney } = useCurrency();
 
   const [plans, setPlans] = React.useState<SubscriptionPlanDto[]>([]);
   const [reloadNonce, setReloadNonce] = React.useState(0);
@@ -185,6 +188,8 @@ export function PricingView() {
             >
               {t("nav.home")}
             </Link>
+
+            <CurrencySwitcher compact className="h-8 bg-[#111927]" />
 
             <nav
               aria-label={tCommon("language")}
@@ -250,7 +255,9 @@ export function PricingView() {
             {t("hero.subtitle")}
           </p>
           <p className="font-mono text-xs text-[#94A3B8]">
-            {t("hero.annualOnlyNotice")}
+            {currency === "DZD"
+              ? `${t("hero.annualOnlyNotice")} · ${tCommon("currency.rateNotice")}`
+              : t("hero.annualOnlyNotice")}
           </p>
         </div>
       </section>
@@ -357,7 +364,7 @@ export function PricingView() {
                         <div className="flex items-baseline gap-1.5">
                           <span className="font-mono text-2xl font-bold tabular-nums text-[#F1F5F9]">
                             {plan.annualPriceEur !== null
-                              ? `€${plan.annualPriceEur.toLocaleString(locale)}`
+                              ? formatMoney(plan.annualPriceEur)
                               : t("cards.customPrice")}
                           </span>
                           {plan.annualPriceEur !== null && (
@@ -475,7 +482,9 @@ export function PricingView() {
                         className="transition-colors hover:bg-[#172235]/50"
                       >
                         <td className="px-4 py-3 font-medium text-[#F1F5F9]">
-                          {t(`matrix.rows.${row.key}`)}
+                          {row.kind === "price"
+                            ? t("matrix.rows.annualPriceDynamic", { currency })
+                            : t(`matrix.rows.${row.key}`)}
                         </td>
                         {plans.map((plan) => {
                           if (row.kind === "price") {
@@ -485,7 +494,7 @@ export function PricingView() {
                                 className="px-4 py-3 text-end font-mono font-semibold tabular-nums text-[#10B981]"
                               >
                                 {plan.annualPriceEur !== null
-                                  ? `€${plan.annualPriceEur.toLocaleString(locale)}`
+                                  ? formatMoney(plan.annualPriceEur)
                                   : t("cards.customPrice")}
                               </td>
                             );

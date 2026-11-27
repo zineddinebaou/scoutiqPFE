@@ -28,9 +28,11 @@ import {
 import { AdminCsvImportModal } from "@/components/admin/AdminCsvImportModal";
 import { AdminPlayerModal } from "@/components/admin/AdminPlayerModal";
 import { AdminSubscriptionModal } from "@/components/admin/AdminSubscriptionModal";
+import { CurrencySwitcher } from "@/components/currency/CurrencySwitcher";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import {
   Dialog,
   DialogClose,
@@ -90,6 +92,7 @@ export function AdminDashboardView() {
   const t = useTranslations("Admin");
   const tCommon = useTranslations("Common");
   const tBilling = useTranslations("Billing");
+  const { currency, formatMoney } = useCurrency();
   const { isHydrated, isAuthenticated, user, logout } = useAuth();
 
   const [overview, setOverview] = React.useState<AdminOverviewResponse | null>(
@@ -315,6 +318,8 @@ export function AdminDashboardView() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <CurrencySwitcher className="h-9 bg-[#111921] px-1" />
+
             <div
               role="group"
               aria-label={tCommon("language")}
@@ -456,10 +461,12 @@ export function AdminDashboardView() {
               <DollarSign className="size-4 text-[#10B981]" />
             </div>
             <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-foreground">
-              {overview ? `€${overview.arr.toLocaleString(locale)}` : "—"}
+              {overview ? formatMoney(overview.arr) : "—"}
             </p>
             <p className="mt-1 text-[11px] text-muted-foreground">
-              {t("kpi.arrHint")}
+              {currency === "DZD"
+                ? `${t("kpi.arrHint")} · ${tCommon("currency.rateNotice")}`
+                : t("kpi.arrHint")}
             </p>
           </div>
 
@@ -628,7 +635,7 @@ export function AdminDashboardView() {
                               {sub?.annualPriceEur !== null &&
                                 sub?.annualPriceEur !== undefined && (
                                   <span className="ms-1.5 font-mono text-[10px] tabular-nums text-muted-foreground">
-                                    €{sub.annualPriceEur}
+                                    {formatMoney(sub.annualPriceEur)}
                                   </span>
                                 )}
                             </TableCell>
@@ -902,7 +909,7 @@ export function AdminDashboardView() {
 
                           <TableCell className="text-end font-mono text-xs tabular-nums text-foreground">
                             {player.marketValueEur !== null
-                              ? `€${player.marketValueEur.toLocaleString(locale)}`
+                              ? formatMoney(player.marketValueEur)
                               : "—"}
                           </TableCell>
 

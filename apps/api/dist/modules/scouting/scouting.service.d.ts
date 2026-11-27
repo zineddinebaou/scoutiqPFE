@@ -43,6 +43,7 @@ export declare class ScoutingService {
                 primaryPosition: string;
                 dataSource: string;
                 dateOfBirth: Date | null;
+                marketValueEur: number | null;
                 currentClub: {
                     id: string;
                     name: string;
@@ -89,6 +90,7 @@ export declare class ScoutingService {
             primaryPosition: string;
             dataSource: string;
             dateOfBirth: Date | null;
+            marketValueEur: number | null;
             currentClub: {
                 id: string;
                 name: string;
@@ -131,6 +133,7 @@ export declare class ScoutingService {
             primaryPosition: string;
             dataSource: string;
             dateOfBirth: Date | null;
+            marketValueEur: number | null;
             currentClub: {
                 id: string;
                 name: string;
@@ -180,6 +183,7 @@ export declare class ScoutingService {
             primaryPosition: string;
             dataSource: string;
             dateOfBirth: Date | null;
+            marketValueEur: number | null;
             currentClub: {
                 id: string;
                 name: string;
@@ -228,6 +232,7 @@ export declare class ScoutingService {
             primaryPosition: string;
             dataSource: string;
             dateOfBirth: Date | null;
+            marketValueEur: number | null;
             currentClub: {
                 id: string;
                 name: string;
@@ -267,6 +272,7 @@ export declare class ScoutingService {
             primaryPosition: string;
             dataSource: string;
             dateOfBirth: Date | null;
+            marketValueEur: number | null;
             currentClub: {
                 id: string;
                 name: string;
@@ -306,6 +312,7 @@ export declare class ScoutingService {
             primaryPosition: string;
             dataSource: string;
             dateOfBirth: Date | null;
+            marketValueEur: number | null;
             currentClub: {
                 id: string;
                 name: string;
@@ -345,6 +352,7 @@ export declare class ScoutingService {
             primaryPosition: string;
             dataSource: string;
             dateOfBirth: Date | null;
+            marketValueEur: number | null;
             currentClub: {
                 id: string;
                 name: string;
@@ -391,6 +399,7 @@ export declare class ScoutingService {
             primaryPosition: string;
             dataSource: string;
             dateOfBirth: Date | null;
+            marketValueEur: number | null;
             currentClub: {
                 id: string;
                 name: string;
@@ -437,6 +446,7 @@ export declare class ScoutingService {
             primaryPosition: string;
             dataSource: string;
             dateOfBirth: Date | null;
+            marketValueEur: number | null;
             currentClub: {
                 id: string;
                 name: string;
@@ -502,6 +512,7 @@ export declare class ScoutingService {
                 primaryPosition: string;
                 dataSource: string;
                 dateOfBirth: Date | null;
+                marketValueEur: number | null;
                 currentClub: {
                     id: string;
                     name: string;
@@ -526,6 +537,7 @@ export declare class ScoutingService {
                 primaryPosition: string;
                 dataSource: string;
                 dateOfBirth: Date | null;
+                marketValueEur: number | null;
                 currentClub: {
                     id: string;
                     name: string;

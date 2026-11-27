@@ -30,6 +30,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAuth } from "@/context/AuthContext";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import { Link, useRouter } from "@/i18n/navigation";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { extractSubscriptionLimitError } from "@/lib/billing-errors";
@@ -75,6 +76,7 @@ function parseIdsParam(raw: string | null): string[] {
 export function PlayerComparisonView() {
   const locale = useLocale();
   const t = useTranslations("Comparison");
+  const { formatMoney } = useCurrency();
   const searchParams = useSearchParams();
   const router = useRouter();
   const { isHydrated, isAuthenticated, activeWorkspaceId } = useAuth();
@@ -664,6 +666,23 @@ export function PlayerComparisonView() {
                             className="text-end font-mono text-xs tabular-nums text-foreground"
                           >
                             {p.age ?? "—"}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+
+                      {/* Market Value */}
+                      <TableRow className="border-border">
+                        <TableCell className="text-xs font-medium text-muted-foreground">
+                          {t("attributes.marketValue")}
+                        </TableCell>
+                        {comparedPlayers.map((p) => (
+                          <TableCell
+                            key={p.id}
+                            className="text-end font-mono text-xs tabular-nums text-foreground"
+                          >
+                            {p.marketValueEur !== null
+                              ? formatMoney(p.marketValueEur, { compact: true })
+                              : "—"}
                           </TableCell>
                         ))}
                       </TableRow>
